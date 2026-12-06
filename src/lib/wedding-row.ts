@@ -12,6 +12,7 @@ export type EventRow = {
 };
 
 export type SectionRow = {
+  id: string;
   type: string;
   title: string | null;
   body_en: string | null;
@@ -38,7 +39,7 @@ export type WeddingRow = {
 export const WEDDING_COLUMNS =
   "subdomain, template, couple_first_en, couple_first_ne, couple_second_en, couple_second_ne, " +
   "date_ad, date_bs, city, venue, map_url, " +
-  "events(id, name, starts_at, venue, dress_code, sort), sections(type, title, body_en, body_ne, sort)";
+  "events(id, name, starts_at, venue, dress_code, sort), sections(id, type, title, body_en, body_ne, sort)";
 
 const TEMPLATES: readonly TemplateId[] = ["sindoor", "dabu"];
 
@@ -85,8 +86,18 @@ export function formatDateBs(dateBs: string | null): string {
   return date ? formatBsNepali(date) : dateBs;
 }
 
+// One order everywhere: sort, then id. Two rows added at the same moment can share a sort value,
+// and Postgres orders them by id (a uuid compares like its lowercase text), so the editor, the move
+// action (order by sort, id) and the guest page all agree.
+export function bySortThenId(a: { sort: number; id: string }, b: { sort: number; id: string }): number {
+  if (a.sort !== b.sort) return a.sort - b.sort;
+  const x = a.id.toLowerCase();
+  const y = b.id.toLowerCase();
+  return x < y ? -1 : x > y ? 1 : 0;
+}
+
 function firstOfType(sections: SectionRow[], type: string): SectionRow | undefined {
-  return sections.filter((s) => s.type === type).sort((a, b) => a.sort - b.sort)[0];
+  return sections.filter((s) => s.type === type).sort(bySortThenId)[0];
 }
 
 export function weddingFromRow(row: WeddingRow): Wedding {
@@ -106,7 +117,7 @@ export function weddingFromRow(row: WeddingRow): Wedding {
     venue: row.venue ?? "",
     mapUrl: row.map_url ?? "",
     events: [...(row.events ?? [])]
-      .sort((a, b) => a.sort - b.sort)
+      .sort(bySortThenId)
       .map((e) => ({
         id: e.id,
         name: e.name,

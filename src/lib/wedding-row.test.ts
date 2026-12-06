@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { nepalLocalToUtc } from "./nepal-time";
-import { formatDateAd, formatDateBs, formatEventTime, weddingFromRow, type WeddingRow } from "./wedding-row";
+import { bySortThenId, formatDateAd, formatDateBs, formatEventTime, weddingFromRow, type WeddingRow } from "./wedding-row";
 
 const full: WeddingRow = {
   subdomain: "hari-gita",
@@ -19,10 +19,10 @@ const full: WeddingRow = {
     { id: "e1", name: "Mehendi", starts_at: "2027-04-21T10:15:00Z", venue: "Home", dress_code: "Green", sort: 1 },
   ],
   sections: [
-    { type: "info", title: "Getting there", body_en: "Parking is free.", body_ne: "पार्किङ निःशुल्क।", sort: 1 },
-    { type: "story", title: null, body_en: "Second story", body_ne: "दोस्रो", sort: 5 },
-    { type: "story", title: null, body_en: "We met in Pokhara.", body_ne: "हामी पोखरामा भेटियौं।", sort: 0 },
-    { type: "faq", title: "FAQ", body_en: "Ignored for now", body_ne: null, sort: 0 },
+    { id: "s1", type: "info", title: "Getting there", body_en: "Parking is free.", body_ne: "पार्किङ निःशुल्क।", sort: 1 },
+    { id: "s2", type: "story", title: null, body_en: "Second story", body_ne: "दोस्रो", sort: 5 },
+    { id: "s3", type: "story", title: null, body_en: "We met in Pokhara.", body_ne: "हामी पोखरामा भेटियौं।", sort: 0 },
+    { id: "s4", type: "faq", title: "FAQ", body_en: "Ignored for now", body_ne: null, sort: 0 },
   ],
 };
 
@@ -74,6 +74,19 @@ describe("weddingFromRow", () => {
     expect(wedding.date).toEqual({ ad: "22 April 2027", bs: "९ बैशाख २०८४" });
     expect(wedding.mapUrl).toBe("https://maps.google.com/?q=Pokhara");
     expect(wedding.events).toEqual([{ id: "e1", name: "Janti", time: "Thu 22 April, 11:00 AM", venue: "Ghar", dressCode: "Daura" }]);
+  });
+
+  it("breaks equal sort values by id, like Postgres order by sort, id", () => {
+    const a = "0b7c6d00-0000-4000-8000-000000000001";
+    const b = "a1000000-0000-4000-8000-000000000002";
+    const c = "F2000000-0000-4000-8000-000000000003"; // upper case still compares as Postgres does
+    const event = (id: string, sort: number) => ({ id, name: id, starts_at: null, venue: null, dress_code: null, sort });
+    for (const events of [[event(c, 0), event(b, 0), event(a, 0)], [event(b, 0), event(a, 0), event(c, 0)]]) {
+      expect(weddingFromRow({ ...full, events }).events.map((e) => e.id)).toEqual([a, b, c]);
+    }
+    expect([event(b, 1), event(a, 2), event(c, 0)].sort(bySortThenId).map((e) => e.id)).toEqual([c, b, a]);
+    const story = (id: string, body: string) => ({ id, type: "story", title: null, body_en: body, body_ne: null, sort: 0 });
+    expect(weddingFromRow({ ...full, sections: [story(b, "second"), story(a, "first")] }).story.en).toBe("first");
   });
 
   it("treats missing events as none", () => {

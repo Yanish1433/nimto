@@ -3,6 +3,7 @@
 import { useId, useState } from "react";
 import { EVENT_QUICK_PICKS, SECTION_TYPES, type SectionType } from "@/lib/editor-fields";
 import { utcToNepalLocal } from "@/lib/nepal-time";
+import { bySortThenId } from "@/lib/wedding-row";
 import {
   addEvent,
   addSection,
@@ -29,7 +30,7 @@ type Row = { id: string; sort: number };
 
 // The list part both editors share: local rows, plus add, delete and up/down that wait for the server.
 function useRows<T extends Row>(initial: T[]) {
-  const [rows, setRows] = useState(() => [...initial].sort((a, b) => a.sort - b.sort));
+  const [rows, setRows] = useState(() => [...initial].sort(bySortThenId));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 

@@ -29,6 +29,11 @@ export default async function EditorPage({ params }: PageProps<"/dashboard/w/[su
     .select(`${EDITOR_COLUMNS}, wedding_members!inner()`)
     .eq("subdomain", subdomain)
     .eq("wedding_members.user_id", auth.user.id)
+    // The same order as the move action and the guest page: sort, then id (see bySortThenId).
+    .order("sort", { referencedTable: "events" })
+    .order("id", { referencedTable: "events" })
+    .order("sort", { referencedTable: "sections" })
+    .order("id", { referencedTable: "sections" })
     .maybeSingle();
   if (error) throw new Error("Could not load your wedding");
   if (!data) notFound();
