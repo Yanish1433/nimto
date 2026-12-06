@@ -1,0 +1,1210 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nimto · Wedding Card Template Previews</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Anek+Devanagari:wght@400;600&family=Cinzel:wght@500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Great+Vibes&family=Kalam:wght@400;700&family=Martel:wght@400;700&family=Mukta:wght@400;600;700&family=Rozha+One&family=Tiro+Devanagari+Hindi:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #e9e0d0;
+      color: #2c231b;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 1.25rem 1rem 2.5rem;
+    }
+
+    /* Reviewer Controls */
+    .controls {
+      width: 100%;
+      max-width: 860px;
+      background: #ffffff;
+      border: 1px solid #dcd1be;
+      border-radius: 16px;
+      padding: 0.95rem 1.1rem;
+      margin-bottom: 1.25rem;
+      box-shadow: 0 6px 20px rgba(35, 26, 22, 0.06);
+    }
+    .controls-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .controls h1 { margin: 0; font-size: 1rem; font-weight: 700; }
+    .controls small { display: block; margin-top: 0.15rem; color: #6b5b52; font-size: 0.78rem; }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-top: 0.8rem;
+    }
+    .tab-btn {
+      border: 1px solid #d9cbb5;
+      background: #faf6ee;
+      color: #2c231b;
+      padding: 0.48rem 0.75rem;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn.active {
+      background: #7b5e36;
+      border-color: #7b5e36;
+      color: #ffffff;
+    }
+    .sub-controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 0.7rem;
+      padding-top: 0.7rem;
+      border-top: 1px solid #eee5d6;
+      font-size: 0.78rem;
+      color: #6b5b52;
+    }
+    .lang-toggle {
+      display: inline-flex;
+      border: 1px solid #d9cbb5;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .lang-toggle button {
+      border: 0;
+      background: transparent;
+      padding: 0.25rem 0.7rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: #4a3c35;
+    }
+    .lang-toggle button.active { background: #2c231b; color: #fff; }
+
+    /* Stage: supports Desktop Full-Screen or Mobile preview */
+    .stage {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 1.5rem;
+      width: 100%;
+      max-width: 1200px;
+    }
+    .phone-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      max-width: 400px;
+    }
+    .desktop-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      max-width: 1040px;
+    }
+    .phone-label {
+      margin: 0 0 0.5rem;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #5b4939;
+    }
+    .phone {
+      width: 100%;
+      height: 785px;
+      background: #1d1714;
+      border-radius: 40px;
+      padding: 12px;
+      box-shadow: 0 24px 60px rgba(35, 26, 22, 0.25);
+      display: flex;
+      flex-direction: column;
+    }
+    .phone-screen {
+      flex: 1;
+      border-radius: 30px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+      position: relative;
+      background: #f8f3ea;
+    }
+    .desktop-screen {
+      width: 100%;
+      border-radius: 16px;
+      border: 1px solid #d5c7b0;
+      box-shadow: 0 20px 50px rgba(35, 26, 22, 0.14);
+      overflow: hidden;
+      position: relative;
+      background: #f8f3ea;
+    }
+    /* Responsive Desktop layout inside .desktop-screen (matches real browser viewing) */
+    .desktop-screen .ref1-card,
+    .desktop-screen .ref2-stage {
+      max-width: 580px;
+      margin: 2.25rem auto 1.5rem;
+    }
+    .desktop-screen .ref1-photo-box,
+    .desktop-screen .ref2-photo-arch {
+      max-width: 440px;
+      margin: 1.75rem auto 0.5rem;
+    }
+    .desktop-screen .sec {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 3rem 2rem;
+    }
+    .desktop-screen .events-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.15rem;
+      align-items: stretch;
+    }
+    .desktop-screen .events-grid .event-card { margin-bottom: 0; }
+    .desktop-screen .gallery-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 0.85rem;
+      max-width: 780px;
+      margin: 0 auto;
+    }
+    .desktop-screen .gallery-grid .wide {
+      grid-column: 1;
+      grid-row: 1 / span 2;
+      aspect-ratio: auto;
+      height: 100%;
+      min-height: 360px;
+    }
+    .desktop-screen .gallery-grid .tile {
+      aspect-ratio: 4 / 3;
+      width: 100%;
+      height: 100%;
+    }
+    @media (max-width: 720px) {
+      .desktop-screen .events-grid { grid-template-columns: 1fr; }
+      .desktop-screen .gallery-grid {
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: auto;
+      }
+      .desktop-screen .gallery-grid .wide {
+        grid-column: span 2;
+        grid-row: auto;
+        aspect-ratio: 16 / 10;
+        min-height: 0;
+      }
+      .desktop-screen .gallery-grid .tile { aspect-ratio: 1 / 1; }
+    }
+    .desktop-screen .rsvp-box { max-width: 520px; margin: 0 auto; }
+    .desktop-screen .sd-photo,
+    .desktop-screen .lk-photo,
+    .desktop-screen .jn-photo { max-width: 360px; margin-left: auto; margin-right: auto; }
+    .desktop-screen .timeline { max-width: 560px; margin: 0 auto; }
+    .phone-screen::-webkit-scrollbar { width: 5px; }
+    .phone-screen::-webkit-scrollbar-thumb { background: rgba(44, 35, 27, 0.22); border-radius: 999px; }
+
+    /* Shared section styling */
+    .mini-nav {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      justify-content: center;
+      gap: 0.9rem;
+      padding: 0.52rem 0.75rem;
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      backdrop-filter: blur(8px);
+    }
+    .mini-nav a { text-decoration: none; color: inherit; opacity: 0.85; }
+    .mini-nav a:hover { opacity: 1; text-decoration: underline; }
+    .sec { padding: 2.15rem 1.3rem; position: relative; }
+    .sec-title { margin: 0 0 0.35rem; text-align: center; font-weight: 400; }
+    .sec-sub { margin: 0 0 1.3rem; text-align: center; font-size: 0.82rem; opacity: 0.75; }
+    .btn-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.8rem;
+      padding: 0.58rem 1.2rem;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .photo-frame { overflow: hidden; position: relative; }
+    .photo-frame img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 22%;
+    }
+    .gallery-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+    .gallery-grid .wide { grid-column: span 2; aspect-ratio: 16 / 10; }
+    .gallery-grid .tile { aspect-ratio: 1 / 1; }
+    .gallery-tile-a img { object-position: center 15%; transform: scale(1.14); }
+    .gallery-tile-b img { object-position: center 55%; transform: scale(1.24); }
+    .rsvp-box { padding: 1.25rem 1.05rem; text-align: center; }
+    .rsvp-input-row { display: flex; gap: 0.45rem; margin-top: 0.85rem; }
+    .rsvp-input-row input { flex: 1; min-width: 0; padding: 0.6rem 0.75rem; font: inherit; font-size: 0.88rem; border-radius: 8px; }
+    .rsvp-input-row button { padding: 0.6rem 1rem; font: inherit; font-size: 0.82rem; font-weight: 600; border-radius: 8px; border: 0; cursor: pointer; }
+    .rsvp-msg { margin-top: 0.6rem; font-size: 0.8rem; min-height: 1.2em; }
+    .nimto-footer { text-align: center; padding: 1.15rem 1rem 2rem; font-size: 0.74rem; opacity: 0.72; }
+
+    /* ============================================================
+       REF #1 INSPIRED: CHAMELI (Rectangular Gold Frame + White Blossoms)
+       Matches ec8cdd8ce7d0205285e86a7687957778.jpg
+       ============================================================ */
+    .theme-ref1 {
+      --paper: #f6f0e4;
+      --card: #faf6ec;
+      --gold: #9a7a47;
+      --gold-soft: rgba(154, 122, 71, 0.4);
+      --bronze: #7f5f31;
+      --ink: #3c3024;
+      --muted: #6e5f4f;
+      background: var(--paper);
+      background-image: radial-gradient(rgba(127, 95, 49, 0.04) 1px, transparent 0);
+      background-size: 16px 16px;
+      color: var(--ink);
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 1rem;
+      line-height: 1.65;
+    }
+    .theme-ref1 .mini-nav {
+      background: rgba(246, 240, 228, 0.93);
+      color: var(--bronze);
+      border-bottom: 1px solid var(--gold-soft);
+      font-family: "Cinzel", Georgia, serif;
+      font-size: 0.66rem;
+    }
+    .ref1-card {
+      position: relative;
+      margin: 0.75rem;
+      padding: 1.4rem 1.15rem 2.15rem;
+      background: var(--card);
+      border: 1.25px solid var(--gold);
+      box-shadow: 0 10px 26px rgba(60, 48, 36, 0.07);
+      text-align: center;
+      overflow: hidden;
+    }
+    .ref1-floral-tl, .ref1-floral-br {
+      position: absolute;
+      width: 142px;
+      height: 142px;
+      pointer-events: none;
+      z-index: 2;
+    }
+    .ref1-floral-tl { top: -6px; left: -6px; }
+    .ref1-floral-br { bottom: -6px; right: -6px; transform: rotate(180deg); }
+    .ref1-corner-tr, .ref1-corner-bl {
+      position: absolute;
+      width: 44px;
+      height: 44px;
+      pointer-events: none;
+      opacity: 0.85;
+    }
+    .ref1-corner-tr { top: 4px; right: 4px; }
+    .ref1-corner-bl { bottom: 4px; left: 4px; transform: rotate(180deg); }
+
+    .ref1-quote-top {
+      margin: 0.25rem 0 1.45rem auto;
+      max-width: 11.5rem;
+      text-align: center;
+      font-style: italic;
+      font-size: 0.82rem;
+      line-height: 1.38;
+      color: var(--muted);
+    }
+    .ref1-heart-rule {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      margin: 0.4rem auto 0;
+      width: 90px;
+      color: var(--bronze);
+      font-size: 0.65rem;
+    }
+    .ref1-heart-rule::before, .ref1-heart-rule::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--gold-soft);
+    }
+    .ref1-kicker {
+      margin: 0 0 0.35rem;
+      font-family: "Cinzel", serif;
+      font-size: 0.66rem;
+      letter-spacing: 0.18em;
+      color: var(--muted);
+    }
+    .ref1-script {
+      margin: 0;
+      font-family: "Alex Brush", "Great Vibes", cursive;
+      font-size: 2.85rem;
+      font-weight: 400;
+      line-height: 1.06;
+      color: var(--bronze);
+    }
+    .ref1-and {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      margin: 0.1rem auto;
+      font-style: italic;
+      color: var(--muted);
+    }
+    .ref1-and::before, .ref1-and::after {
+      content: "";
+      width: 34px;
+      height: 1px;
+      background: var(--gold-soft);
+    }
+    .ref1-names-ne {
+      margin: 0.45rem 0 0.4rem;
+      font-family: "Tiro Devanagari Hindi", serif;
+      font-size: 1.2rem;
+      color: var(--ink);
+    }
+    .ref1-sub-invite {
+      margin: 0 auto 1.2rem;
+      max-width: 14rem;
+      font-size: 0.94rem;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+    .ref1-date-row {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 0.65rem;
+      max-width: 17.5rem;
+      margin: 0 auto 0.45rem;
+    }
+    .ref1-date-side {
+      border-top: 1px solid var(--gold-soft);
+      border-bottom: 1px solid var(--gold-soft);
+      padding: 0.35rem 0;
+      font-family: "Cinzel", serif;
+      font-size: 0.68rem;
+      letter-spacing: 0.13em;
+      color: var(--ink);
+    }
+    .ref1-date-mid {
+      padding: 0 0.65rem;
+      border-left: 1px solid var(--gold);
+      border-right: 1px solid var(--gold);
+      line-height: 1.05;
+    }
+    .ref1-date-mid .mo { display: block; font-family: "Cinzel", serif; font-size: 0.64rem; letter-spacing: 0.16em; color: var(--muted); }
+    .ref1-date-mid .dd { display: block; font-size: 2rem; font-weight: 600; color: var(--bronze); margin: 0.15rem 0; }
+    .ref1-date-mid .yr { display: block; font-family: "Cinzel", serif; font-size: 0.66rem; letter-spacing: 0.18em; color: var(--muted); }
+    .ref1-bs {
+      margin: 0.25rem 0 1rem;
+      font-family: "Tiro Devanagari Hindi", serif;
+      font-size: 0.88rem;
+      color: var(--bronze);
+    }
+    .ref1-venue-title {
+      font-family: "Cinzel", serif;
+      font-size: 0.68rem;
+      letter-spacing: 0.2em;
+      color: var(--muted);
+    }
+    .ref1-venue-text {
+      margin: 0.3rem 0 0.9rem;
+      font-size: 0.98rem;
+      line-height: 1.45;
+    }
+    .ref1-closing {
+      margin: 1rem auto 0;
+      max-width: 15rem;
+      font-style: italic;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+    .theme-ref1 .map-btn {
+      border: 1px solid var(--gold);
+      color: var(--bronze);
+      background: #fffdf8;
+      font-family: "Cinzel", serif;
+      font-size: 0.68rem;
+      letter-spacing: 0.1em;
+    }
+    .ref1-photo-box {
+      margin: 1.35rem 1.1rem 0.25rem;
+      padding: 7px;
+      background: #fffdf8;
+      border: 1px solid var(--gold);
+    }
+    .ref1-photo-box .photo-frame { aspect-ratio: 4/5; }
+    .theme-ref1 .sec-title { font-family: "Alex Brush", cursive; font-size: 2.35rem; color: var(--bronze); }
+    .theme-ref1 .event-card {
+      background: var(--card);
+      border: 1px solid var(--gold-soft);
+      padding: 1.05rem;
+      text-align: center;
+      margin-bottom: 0.85rem;
+    }
+    .theme-ref1 .event-card h3 { margin: 0; font-size: 1.35rem; color: var(--bronze); }
+    .theme-ref1 .event-time { font-family: "Cinzel", serif; font-size: 0.7rem; letter-spacing: 0.08em; color: var(--muted); margin: 0.25rem 0; }
+    .theme-ref1 .event-meta { margin: 0.15rem 0; font-size: 0.94rem; }
+    .theme-ref1 .sec-divider { border-top: 1px solid var(--gold-soft); }
+    .theme-ref1 .photo-frame { border: 1px solid var(--gold-soft); }
+    .theme-ref1 .rsvp-box { background: var(--card); border: 1px solid var(--gold); }
+    .theme-ref1 .rsvp-input-row input { border: 1px solid var(--gold-soft); background: #fff; font-family: system-ui, sans-serif; }
+    .theme-ref1 .rsvp-input-row button { background: var(--bronze); color: #fff; font-family: "Cinzel", serif; font-size: 0.72rem; letter-spacing: 0.1em; }
+
+    /* ============================================================
+       REF #2 INSPIRED: GULAB ARCH (Scalloped Arch + Blush Roses + Ribbon)
+       Matches 4ef3694ae58fcfbaee20c01642be7383.jpg
+       ============================================================ */
+    .theme-ref2 {
+      --paper: #f4ede3;
+      --card: #f9f5ee;
+      --gold: #a58447;
+      --gold-soft: rgba(165, 132, 71, 0.38);
+      --bronze: #856530;
+      --ink: #47392b;
+      --muted: #6f5f4e;
+      background: var(--paper);
+      background-image: linear-gradient(125deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0) 38%, rgba(215, 198, 174, 0.25) 68%, rgba(255, 255, 255, 0.35) 100%);
+      color: var(--ink);
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 1rem;
+      line-height: 1.65;
+    }
+    .theme-ref2 .mini-nav {
+      background: rgba(244, 237, 227, 0.93);
+      color: var(--bronze);
+      border-bottom: 1px solid var(--gold-soft);
+      font-family: "Cinzel", serif;
+      font-size: 0.66rem;
+    }
+    .ref2-stage {
+      position: relative;
+      padding: 0.85rem 0.75rem 0.65rem;
+      overflow: hidden;
+    }
+    /* Soft silk ribbon accents in top-left and bottom-right */
+    .ref2-ribbon-tl {
+      position: absolute;
+      top: -14px;
+      left: -24px;
+      width: 130px;
+      height: 75px;
+      background: linear-gradient(135deg, #e7d8c5 0%, #f5ece0 52%, #d4be9f 100%);
+      transform: rotate(-32deg);
+      box-shadow: 0 6px 14px rgba(71, 57, 43, 0.14);
+      z-index: 1;
+      pointer-events: none;
+    }
+    .ref2-ribbon-br {
+      position: absolute;
+      bottom: -14px;
+      right: -24px;
+      width: 130px;
+      height: 75px;
+      background: linear-gradient(135deg, #d7c3a7 0%, #f5ece0 50%, #e4d4be 100%);
+      transform: rotate(-32deg);
+      box-shadow: 0 -4px 14px rgba(71, 57, 43, 0.14);
+      z-index: 1;
+      pointer-events: none;
+    }
+    .ref2-roses-tr, .ref2-roses-bl {
+      position: absolute;
+      width: 136px;
+      height: 136px;
+      pointer-events: none;
+      z-index: 4;
+    }
+    .ref2-roses-tr { top: -4px; right: -10px; }
+    .ref2-roses-bl { bottom: -4px; left: -10px; transform: rotate(180deg); }
+
+    /* Scalloped baroque arch card using SVG frame overlay */
+    .ref2-arch-card {
+      position: relative;
+      z-index: 2;
+      background: var(--card);
+      border-radius: 175px 175px 175px 175px / 110px 110px 110px 110px;
+      padding: 2.3rem 1.35rem 2.2rem;
+      text-align: center;
+      border: 1.5px solid var(--gold);
+      box-shadow:
+        inset 0 0 0 5px var(--card),
+        inset 0 0 0 6.5px var(--gold),
+        0 12px 32px rgba(71, 57, 43, 0.11);
+    }
+    .ref2-crest {
+      width: 82px;
+      height: 28px;
+      margin: 0 auto 0.55rem;
+      display: block;
+    }
+    .ref2-kicker {
+      margin: 0 0 0.65rem;
+      font-family: "Cinzel", serif;
+      font-size: 0.62rem;
+      letter-spacing: 0.16em;
+      color: var(--muted);
+    }
+    .ref2-serif-title {
+      margin: 0;
+      font-family: "Cormorant Garamond", serif;
+      font-size: 1.9rem;
+      font-weight: 500;
+      line-height: 1.1;
+      color: var(--bronze);
+    }
+    .ref2-of {
+      margin: 0.1rem 0;
+      font-family: "Cormorant Garamond", serif;
+      font-size: 1.15rem;
+      font-style: italic;
+      color: var(--bronze);
+    }
+    .ref2-script-hero {
+      margin: 0;
+      font-family: "Great Vibes", cursive;
+      font-size: 2.95rem;
+      font-weight: 400;
+      line-height: 1.05;
+      color: var(--bronze);
+    }
+    .ref2-names-ne {
+      margin: 0.35rem 0 0.65rem;
+      font-family: "Tiro Devanagari Hindi", serif;
+      font-size: 1.15rem;
+      color: var(--ink);
+    }
+    .ref2-swash {
+      width: 140px;
+      height: 16px;
+      margin: 0 auto 0.85rem;
+      display: block;
+    }
+    .ref2-invite {
+      margin: 0 auto 1.1rem;
+      max-width: 15.5rem;
+      font-family: "Cinzel", serif;
+      font-size: 0.62rem;
+      letter-spacing: 0.11em;
+      line-height: 1.65;
+      color: var(--muted);
+    }
+    .ref2-date-band {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 0.65rem;
+      max-width: 17.2rem;
+      margin: 0 auto 0.35rem;
+    }
+    .ref2-date-col {
+      border-top: 1px solid var(--gold-soft);
+      border-bottom: 1px solid var(--gold-soft);
+      padding: 0.32rem 0;
+      font-family: "Cinzel", serif;
+      font-size: 0.65rem;
+      letter-spacing: 0.14em;
+      color: var(--ink);
+    }
+    .ref2-date-num {
+      font-size: 2.15rem;
+      font-weight: 600;
+      line-height: 1;
+      color: var(--bronze);
+      padding: 0 0.55rem;
+      border-left: 1px solid var(--gold);
+      border-right: 1px solid var(--gold);
+    }
+    .ref2-time {
+      margin: 0.3rem 0 0.25rem;
+      font-family: "Cinzel", serif;
+      font-size: 0.72rem;
+      letter-spacing: 0.16em;
+      color: var(--ink);
+    }
+    .ref2-bs {
+      margin: 0 0 0.7rem;
+      font-family: "Tiro Devanagari Hindi", serif;
+      font-size: 0.86rem;
+      color: var(--bronze);
+    }
+    .ref2-pin {
+      display: inline-block;
+      color: var(--bronze);
+      font-size: 1rem;
+      margin-bottom: 0.15rem;
+    }
+    .ref2-venue-script {
+      display: block;
+      font-family: "Great Vibes", cursive;
+      font-size: 1.75rem;
+      color: var(--bronze);
+      line-height: 1.15;
+    }
+    .ref2-addr {
+      margin: 0.15rem 0 0.95rem;
+      font-family: "Cinzel", serif;
+      font-size: 0.64rem;
+      letter-spacing: 0.14em;
+      color: var(--muted);
+    }
+    .ref2-rsvp-hint {
+      margin: 0.75rem 0 0;
+      font-family: "Cinzel", serif;
+      font-size: 0.64rem;
+      letter-spacing: 0.16em;
+      color: var(--muted);
+    }
+    .theme-ref2 .map-btn {
+      border: 1px solid var(--gold);
+      color: var(--bronze);
+      background: #fffdf9;
+      font-family: "Cinzel", serif;
+      font-size: 0.66rem;
+      letter-spacing: 0.1em;
+    }
+    .ref2-photo-arch {
+      margin: 1.25rem 1.2rem 0.25rem;
+      padding: 7px;
+      background: #fffdf9;
+      border: 1px solid var(--gold);
+      border-radius: 150px 150px 16px 16px;
+      box-shadow: 0 8px 22px rgba(71, 57, 43, 0.08);
+    }
+    .ref2-photo-arch .photo-frame { aspect-ratio: 4/5; border-radius: 142px 142px 12px 12px; }
+    .theme-ref2 .sec-title { font-family: "Great Vibes", cursive; font-size: 2.35rem; color: var(--bronze); }
+    .theme-ref2 .event-card {
+      background: var(--card);
+      border: 1px solid var(--gold-soft);
+      border-radius: 16px;
+      outline: 1px solid rgba(165, 132, 71, 0.2);
+      outline-offset: -5px;
+      padding: 1.1rem;
+      text-align: center;
+      margin-bottom: 0.85rem;
+    }
+    .theme-ref2 .event-card h3 { margin: 0; font-size: 1.38rem; color: var(--bronze); }
+    .theme-ref2 .event-time { font-family: "Cinzel", serif; font-size: 0.68rem; letter-spacing: 0.08em; color: var(--muted); margin: 0.25rem 0; }
+    .theme-ref2 .event-meta { margin: 0.15rem 0; font-size: 0.94rem; }
+    .theme-ref2 .sec-divider { border-top: 1px solid var(--gold-soft); }
+    .theme-ref2 .photo-frame { border-radius: 10px; border: 1px solid var(--gold-soft); }
+    .theme-ref2 .rsvp-box { background: var(--card); border: 1.5px solid var(--gold); border-radius: 18px; }
+    .theme-ref2 .rsvp-input-row input { border: 1px solid var(--gold-soft); background: #fff; font-family: system-ui, sans-serif; }
+    .theme-ref2 .rsvp-input-row button { background: var(--bronze); color: #fff; font-family: "Cinzel", serif; font-size: 0.72rem; letter-spacing: 0.1em; }
+
+    /* ============================================================
+       EXISTING FREE TIER OPTIONS: SINDOOR, LOKTA, JANTI
+       ============================================================ */
+    .theme-sindoor { --bg: #fbf6ec; --ink: #2a1a14; --accent: #b3122e; --gold: #c8a24a; background: var(--bg); color: var(--ink); font-family: "Martel", Georgia, serif; font-size: 0.92rem; line-height: 1.7; }
+    .theme-sindoor .mini-nav { background: rgba(179, 18, 46, 0.94); color: #fbf6ec; }
+    .theme-sindoor .sd-hero { background: var(--accent); color: #fbf6ec; text-align: center; padding: 0 1.25rem 2.2rem; border-bottom: 4px double var(--gold); }
+    .theme-sindoor .sd-garland { height: 36px; margin: 0 -1.25rem 1rem; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='36' viewBox='0 0 56 36'%3E%3Cpath d='M0 5Q14 15 28 5T56 5' fill='none' stroke='%23C8A24A' stroke-width='1.5'/%3E%3Ccircle cx='14' cy='15' r='10' fill='%23F2A007'/%3E%3Ccircle cx='14' cy='15' r='4.2' fill='%23C46A00'/%3E%3Ccircle cx='42' cy='15' r='10' fill='%23F2A007'/%3E%3Ccircle cx='42' cy='15' r='4.2' fill='%23C46A00'/%3E%3C/svg%3E"); background-repeat: repeat-x; }
+    .theme-sindoor .blessing { margin: 0; font-family: "Rozha One", serif; font-size: 1.15rem; color: #f6d57a; }
+    .theme-sindoor .couple-ne { margin: 0.25rem 0 0; font-family: "Rozha One", serif; font-size: 2.3rem; font-weight: 400; line-height: 1.2; }
+    .theme-sindoor .couple-en { margin: 0.15rem 0 1.2rem; font-family: "Cormorant Garamond", serif; font-size: 1.65rem; font-weight: 600; }
+    .theme-sindoor .sd-photo { width: 82%; margin: 0 auto 1.25rem; aspect-ratio: 4/5; border-radius: 140px 140px 14px 14px; border: 3px solid var(--gold); }
+    .theme-sindoor .date-pill { display: inline-block; border: 1px solid rgba(246, 213, 122, 0.7); border-radius: 999px; padding: 0.35rem 1rem; font-size: 0.84rem; font-weight: 700; }
+    .theme-sindoor .venue-line { margin: 0.85rem 0 1rem; font-size: 0.9rem; }
+    .theme-sindoor .map-btn { background: #fbf6ec; color: var(--accent); border: 1.5px solid var(--gold); }
+    .theme-sindoor .sec-title { font-family: "Rozha One", serif; font-size: 1.75rem; color: var(--accent); }
+    .theme-sindoor .event-card { background: #fffdf8; border: 1px solid var(--gold); border-radius: 10px; padding: 1.1rem; text-align: center; margin-bottom: 0.9rem; }
+    .theme-sindoor .event-card h3 { margin: 0; font-family: "Cormorant Garamond", serif; font-size: 1.45rem; color: var(--accent); }
+    .theme-sindoor .event-time { font-weight: 700; font-size: 0.84rem; margin: 0.25rem 0; }
+    .theme-sindoor .event-meta { margin: 0.15rem 0; font-size: 0.84rem; }
+    .theme-sindoor .sec-divider { border-top: 3px double var(--gold); }
+    .theme-sindoor .photo-frame { border-radius: 10px; border: 1.5px solid var(--gold); }
+    .theme-sindoor .rsvp-box { background: #fffdf8; border: 1.5px solid var(--gold); border-radius: 12px; }
+    .theme-sindoor .rsvp-input-row input { border: 1px solid #cbb994; background: #fff; }
+    .theme-sindoor .rsvp-input-row button { background: var(--accent); color: #fbf6ec; }
+
+    .theme-lokta { --bg: #f3eee4; --ink: #1f1d1a; --stone: #7d746b; --accent: #7a1f2b; background: var(--bg); color: var(--ink); font-family: "Anek Devanagari", system-ui, sans-serif; font-size: 0.95rem; line-height: 1.68; }
+    .theme-lokta .mini-nav { background: rgba(243, 238, 228, 0.92); color: var(--ink); border-bottom: 1px solid #dcd3c4; }
+    .theme-lokta .dhaka-band { height: 18px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='18' viewBox='0 0 36 18'%3E%3Crect width='36' height='18' fill='%237A1F2B'/%3E%3Cpath d='M9 2L16 9L9 16L2 9Z M27 2L34 9L27 16L20 9Z' fill='none' stroke='%23F3EEE4' stroke-width='1.5'/%3E%3Ccircle cx='9' cy='9' r='2' fill='%23F3EEE4'/%3E%3Ccircle cx='27' cy='9' r='2' fill='%23F3EEE4'/%3E%3C/svg%3E"); background-repeat: repeat-x; }
+    .theme-lokta .lk-hero { padding: 2rem 1.35rem 2.2rem; text-align: center; border-bottom: 1px solid #d7cebe; }
+    .theme-lokta .blessing { margin: 0; font-size: 0.74rem; letter-spacing: 0.18em; color: var(--stone); }
+    .theme-lokta .couple-en { margin: 0.45rem 0 0; font-family: "Cormorant Garamond", serif; font-size: 2.5rem; font-weight: 600; line-height: 1.05; }
+    .theme-lokta .couple-ne { margin: 0.2rem 0 1.25rem; font-family: "Tiro Devanagari Hindi", serif; font-size: 1.6rem; color: var(--accent); }
+    .theme-lokta .lk-photo { width: 100%; aspect-ratio: 4/5; border-radius: 4px; border: 1px solid #cfc4b2; padding: 6px; background: #fffdf9; margin: 0 auto 1.3rem; }
+    .theme-lokta .hairline { width: 1px; height: 28px; background: var(--accent); margin: 0 auto 0.9rem; }
+    .theme-lokta .date-pill { font-weight: 600; font-size: 0.9rem; }
+    .theme-lokta .venue-line { margin: 0.35rem 0 1rem; color: var(--stone); font-size: 0.88rem; }
+    .theme-lokta .map-btn { border: 1px solid var(--accent); color: var(--accent); background: transparent; }
+    .theme-lokta .sec-title { font-family: "Cormorant Garamond", serif; font-size: 1.85rem; font-weight: 600; }
+    .theme-lokta .timeline { border-left: 1px solid #c9bfb0; margin-left: 0.5rem; padding-left: 1.15rem; }
+    .theme-lokta .event-card { position: relative; margin-bottom: 1.35rem; }
+    .theme-lokta .event-card::before { content: ""; position: absolute; left: -1.42rem; top: 0.45rem; width: 8px; height: 8px; background: var(--accent); }
+    .theme-lokta .event-card h3 { margin: 0; font-family: "Cormorant Garamond", serif; font-size: 1.4rem; }
+    .theme-lokta .event-time { font-size: 0.84rem; color: var(--accent); font-weight: 600; margin: 0.15rem 0; }
+    .theme-lokta .event-meta { margin: 0.1rem 0; font-size: 0.86rem; color: #3a352f; }
+    .theme-lokta .sec-divider { border-top: 1px solid #d7cebe; }
+    .theme-lokta .photo-frame { border-radius: 3px; border: 1px solid #d7cebe; }
+    .theme-lokta .rsvp-box { border: 1px solid #cfc4b2; background: #faf7f0; border-radius: 6px; }
+    .theme-lokta .rsvp-input-row input { border: 1px solid #cfc4b2; background: #fff; }
+    .theme-lokta .rsvp-input-row button { background: var(--accent); color: #fff; border-radius: 999px; }
+
+    .theme-janti { --bg: #fff8ec; --ink: #231a16; --blue: #2e6fd8; --red: #d93a3a; --green: #2e9e5b; --yellow: #f2c230; background: var(--bg); color: var(--ink); font-family: "Mukta", system-ui, sans-serif; font-size: 0.95rem; line-height: 1.65; }
+    .theme-janti .mini-nav { background: rgba(255, 248, 236, 0.94); color: var(--ink); border-bottom: 2px dashed rgba(217, 58, 58, 0.35); }
+    .theme-janti .flags { height: 28px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='28' viewBox='0 0 120 28'%3E%3Cpath d='M0 2Q60 10 120 2' fill='none' stroke='%23231A16' stroke-width='1.4'/%3E%3Cpolygon points='4,3 24,5 13,24' fill='%232E6FD8'/%3E%3Cpolygon points='28,5 48,7 37,25' fill='%23D93A3A'/%3E%3Cpolygon points='52,7 72,7 62,25' fill='%232E9E5B'/%3E%3Cpolygon points='76,7 96,5 86,25' fill='%23F2C230'/%3E%3Cpolygon points='100,5 118,3 109,24' fill='%232E6FD8'/%3E%3C/svg%3E"); background-repeat: repeat-x; }
+    .theme-janti .jn-hero { text-align: center; padding: 0 1.25rem 2rem; border-bottom: 2px dashed #e2d3b8; }
+    .theme-janti .blessing { margin: 0.65rem 0 0; font-family: "Kalam", cursive; font-size: 1rem; color: var(--red); font-weight: 700; }
+    .theme-janti .couple-ne { margin: 0.15rem 0 0; font-family: "Kalam", cursive; font-size: 2.25rem; line-height: 1.2; font-weight: 700; }
+    .theme-janti .couple-en { margin: 0 0 1rem; font-family: "Kalam", cursive; font-size: 1.55rem; color: var(--blue); }
+    .theme-janti .jn-photo { width: 92%; margin: 0 auto 1.15rem; aspect-ratio: 4/4.6; border-radius: 18px; border: 3px solid #231a16; box-shadow: 6px 6px 0 var(--yellow); }
+    .theme-janti .date-pill { display: inline-block; background: var(--yellow); color: #231a16; border: 2px solid #231a16; border-radius: 999px; padding: 0.25rem 0.9rem; font-weight: 700; font-size: 0.84rem; }
+    .theme-janti .venue-line { margin: 0.75rem 0 0.9rem; font-weight: 600; }
+    .theme-janti .map-btn { background: var(--green); color: #ffffff; border: 2px solid #231a16; }
+    .theme-janti .sec-title { font-family: "Kalam", cursive; font-size: 1.75rem; font-weight: 700; color: var(--red); }
+    .theme-janti .event-card { background: #ffffff; border: 2px solid #231a16; border-radius: 14px; padding: 1rem; margin-bottom: 0.85rem; box-shadow: 4px 4px 0 rgba(35, 26, 22, 0.12); display: flex; gap: 0.85rem; align-items: flex-start; text-align: left; }
+    .theme-janti .stamp { width: 44px; height: 44px; flex-shrink: 0; border-radius: 10px; border: 2px solid #231a16; display: grid; place-items: center; font-size: 1.25rem; }
+    .theme-janti .event-card h3 { margin: 0; font-family: "Kalam", cursive; font-size: 1.25rem; }
+    .theme-janti .event-time { font-weight: 700; font-size: 0.83rem; color: var(--blue); margin: 0.1rem 0; }
+    .theme-janti .event-meta { margin: 0.1rem 0; font-size: 0.84rem; }
+    .theme-janti .sec-divider { border-top: 2px dashed #e2d3b8; }
+    .theme-janti .photo-frame { border-radius: 14px; border: 2px solid #231a16; }
+    .theme-janti .rsvp-box { background: #ffffff; border: 2px solid #231a16; border-radius: 16px; box-shadow: 5px 5px 0 var(--blue); }
+    .theme-janti .rsvp-input-row input { border: 2px solid #231a16; }
+    .theme-janti .rsvp-input-row button { background: var(--red); color: #fff; border: 2px solid #231a16; }
+  </style>
+</head>
+<body>
+
+  <div class="controls">
+    <div class="controls-head">
+      <div>
+        <h1>Nimto · Wedding Card Templates (Both References Included)</h1>
+        <small>Compare Ref #1 (Gold Floral Frame) &amp; Ref #2 (Scalloped Arch &amp; Roses) side by side, or switch across all 5</small>
+      </div>
+    </div>
+    <div class="tabs">
+      <button class="tab-btn active" data-mode="ref1">Ref #1 · Chameli Card</button>
+      <button class="tab-btn" data-mode="ref2">Ref #2 · Gulab Arch</button>
+      <button class="tab-btn" data-mode="compare">Compare Ref #1 + #2</button>
+      <button class="tab-btn" data-mode="sindoor">Sindoor (Free)</button>
+      <button class="tab-btn" data-mode="lokta">Lokta (Free)</button>
+      <button class="tab-btn" data-mode="janti">Janti (Free)</button>
+    </div>
+    <div class="sub-controls">
+      <div style="display:flex;align-items:center;gap:0.5rem;">
+        <span>View:</span>
+        <div class="lang-toggle view-toggle">
+          <button class="active" data-view="desktop">Desktop Website</button>
+          <button data-view="mobile">Mobile</button>
+        </div>
+      </div>
+      <div class="lang-toggle">
+        <button class="active" data-lang="en">EN + नेपाली</button>
+        <button data-lang="ne">नेपाली मुख्य</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="stage" class="stage"></div>
+
+  <script>
+    /* White blossom + sage leaf corner spray (Ref #1) */
+    const whiteBlossomSvg = `
+      <svg viewBox="0 0 144 144" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M16 122C16 88 26 56 46 36" stroke="#78855E" stroke-width="1.6"/>
+          <path d="M36 16C64 18 92 28 118 46" stroke="#78855E" stroke-width="1.6"/>
+          <path d="M20 96C8 86 10 72 22 72C26 81 24 90 20 96Z" fill="#8C9970" stroke="#68744E" stroke-width="0.8"/>
+          <path d="M27 72C15 60 19 46 32 49C35 58 32 67 27 72Z" fill="#7C8961" stroke="#68744E" stroke-width="0.8"/>
+          <path d="M56 22C62 10 77 10 79 22C71 26 62 26 56 22Z" fill="#8C9970" stroke="#68744E" stroke-width="0.8"/>
+          <path d="M80 28C90 18 103 22 100 35C92 37 84 33 80 28Z" fill="#7C8961" stroke="#68744E" stroke-width="0.8"/>
+          <path d="M48 48C60 44 68 53 62 63C54 62 49 55 48 48Z" fill="#9AA77F" stroke="#68744E" stroke-width="0.8"/>
+          <circle cx="98" cy="22" r="2.4" fill="#FFFDF8" stroke="#9A7A47" stroke-width="0.7"/>
+          <circle cx="111" cy="34" r="2.1" fill="#FFFDF8" stroke="#9A7A47" stroke-width="0.7"/>
+          <circle cx="20" cy="110" r="2.3" fill="#FFFDF8" stroke="#9A7A47" stroke-width="0.7"/>
+          <g transform="translate(38 38)">
+            <ellipse cx="0" cy="-14" rx="8.5" ry="12.5" fill="#FFFDF8" stroke="#C8B79B" stroke-width="0.8"/>
+            <ellipse cx="13" cy="-4" rx="12.5" ry="8.5" fill="#FAF5EA" stroke="#C8B79B" stroke-width="0.8"/>
+            <ellipse cx="8" cy="12" rx="9" ry="11.5" fill="#FFFDF8" stroke="#C8B79B" stroke-width="0.8"/>
+            <ellipse cx="-9" cy="11" rx="10.5" ry="9" fill="#FAF5EA" stroke="#C8B79B" stroke-width="0.8"/>
+            <ellipse cx="-13" cy="-5" rx="12.5" ry="8.5" fill="#FFFDF8" stroke="#C8B79B" stroke-width="0.8"/>
+            <circle cx="0" cy="0" r="5" fill="#DFC384"/>
+            <circle cx="-2" cy="-1" r="1.1" fill="#9A7A47"/>
+            <circle cx="2" cy="1.5" r="1.1" fill="#9A7A47"/>
+          </g>
+          <g transform="translate(68 26) scale(0.62)">
+            <circle cx="0" cy="-9" r="7" fill="#FFFDF8" stroke="#C8B79B" stroke-width="1"/>
+            <circle cx="9" cy="2" r="7" fill="#FAF5EA" stroke="#C8B79B" stroke-width="1"/>
+            <circle cx="-8" cy="4" r="7" fill="#FFFDF8" stroke="#C8B79B" stroke-width="1"/>
+            <circle cx="0" cy="0" r="4" fill="#DFC384"/>
+          </g>
+        </g>
+      </svg>`;
+
+    const cornerLeafSvg = `
+      <svg viewBox="0 0 44 44" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M40 6C28 6 24 14 24 22C32 22 40 16 40 6Z" fill="none" stroke="#9A7A47" stroke-width="1.2"/>
+        <path d="M36 18C26 20 22 28 24 34C32 32 37 24 36 18Z" fill="none" stroke="#9A7A47" stroke-width="1.1"/>
+        <path d="M24 8C16 10 12 16 14 22C20 20 25 14 24 8Z" fill="none" stroke="#9A7A47" stroke-width="1.1"/>
+      </svg>`;
+
+    /* Blush-champagne roses + baby's breath spray (Ref #2) */
+    const blushRoseSvg = `
+      <svg viewBox="0 0 144 144" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M126 118C122 86 108 58 88 38" stroke="#7E8668" stroke-width="1.4"/>
+          <path d="M24 22C52 24 78 34 100 50" stroke="#7E8668" stroke-width="1.4"/>
+          <path d="M118 92C130 84 128 70 116 70C112 78 114 86 118 92Z" fill="#8F9876" stroke="#6E7758" stroke-width="0.8"/>
+          <path d="M56 26C52 14 40 16 40 28C46 31 52 30 56 26Z" fill="#9AA382" stroke="#6E7758" stroke-width="0.8"/>
+          <circle cx="30" cy="24" r="2.2" fill="#FFFDF9" stroke="#C7B69D" stroke-width="0.7"/>
+          <circle cx="42" cy="18" r="2" fill="#FFFDF9" stroke="#C7B69D" stroke-width="0.7"/>
+          <circle cx="122" cy="108" r="2.2" fill="#FFFDF9" stroke="#C7B69D" stroke-width="0.7"/>
+          <circle cx="130" cy="76" r="2" fill="#FFFDF9" stroke="#C7B69D" stroke-width="0.7"/>
+          <!-- Main champagne blush rose -->
+          <g transform="translate(96 42)">
+            <circle cx="0" cy="0" r="22" fill="#EBD8C8" stroke="#C5A992" stroke-width="0.9"/>
+            <path d="M-16 -4C-10 -16 10 -16 16 -4C12 10 -12 10 -16 -4Z" fill="#F4E6DA" stroke="#C5A992" stroke-width="0.8"/>
+            <path d="M-10 -2C-6 -10 6 -10 10 -2C8 6 -8 6 -10 -2Z" fill="#E6C9B5" stroke="#B99880" stroke-width="0.8"/>
+            <path d="M-5 -1C-3 -5 3 -5 5 -1C4 3 -4 3 -5 -1Z" fill="#D9B39A"/>
+          </g>
+          <!-- Second smaller rose -->
+          <g transform="translate(112 76) scale(0.76)">
+            <circle cx="0" cy="0" r="20" fill="#F2E2D4" stroke="#C5A992" stroke-width="0.9"/>
+            <path d="M-12 -3C-8 -12 8 -12 12 -3C9 8 -9 8 -12 -3Z" fill="#E8CEBA" stroke="#B99880" stroke-width="0.8"/>
+            <circle cx="0" cy="-1" r="4" fill="#D9B39A"/>
+          </g>
+        </g>
+      </svg>`;
+
+    const filigreeCrestSvg = `
+      <svg class="ref2-crest" viewBox="0 0 100 32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M50 3C53 10 57 14 50 22C43 14 47 10 50 3Z" fill="#A58447"/>
+        <path d="M50 20C39 20 34 9 22 15C30 16 34 25 50 24C66 25 70 16 78 15C66 9 61 20 50 20Z" fill="none" stroke="#A58447" stroke-width="1.3"/>
+        <path d="M16 20C10 20 7 15 12 12C15 14 14 18 20 19" fill="none" stroke="#A58447" stroke-width="1.1"/>
+        <path d="M84 20C90 20 93 15 88 12C85 14 86 18 80 19" fill="none" stroke="#A58447" stroke-width="1.1"/>
+      </svg>`;
+
+    const swashSvg = `
+      <svg class="ref2-swash" viewBox="0 0 160 18" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M10 9C38 2 62 16 80 9C98 2 122 16 150 9" fill="none" stroke="#A58447" stroke-width="1.2"/>
+        <circle cx="80" cy="13" r="2.2" fill="#A58447"/>
+      </svg>`;
+
+    const wedding = {
+      firstEn: "Ram", firstNe: "राम",
+      secondEn: "Sita", secondNe: "सीता",
+      dayOfWeek: "Thursday", month: "April", day: "22", year: "2027",
+      dateAd: "22 April 2027", dateBs: "९ बैशाख २०८४",
+      venue: "Bagmati Garden", city: "Lalitpur, Nepal",
+      mapUrl: "https://maps.google.com/?q=Lalitpur,Nepal",
+      contact: "+977 9841000000",
+      events: [
+        { id: "mehendi", name: "Mehendi", nameNe: "मेहेन्दी", time: "Wed 21 April · 4:00 PM", timeNe: "बुधबार ८ बैशाख · दिउँसो ४:०० बजे", venue: "Sita's family home, Pulchowk", dress: "Green or yellow, light and comfortable", badge: "🌿", stampBg: "#F2C230" },
+        { id: "janti", name: "Janti / Swayambar", nameNe: "जन्ती / स्वयम्बर", time: "Thu 22 April · 11:00 AM", timeNe: "बिहीबार ९ बैशाख · बिहान ११:०० बजे", venue: "Bagmati Garden, Lalitpur", dress: "Traditional: sari, daura suruwal or lehenga", badge: "🎺", stampBg: "#2E9E5B" },
+        { id: "reception", name: "Reception", nameNe: "प्रीतिभोज", time: "Thu 22 April · 7:00 PM", timeNe: "बिहीबार ९ बैशाख · बेलुका ७:०० बजे", venue: "Bagmati Garden, Lalitpur", dress: "Formal evening wear", badge: "🏮", stampBg: "#2E6FD8" }
+      ],
+      storyEn: "We met at a cousin's wedding in Pokhara, two strangers arguing over the last plate of sel roti. Five years and many plates later, we are inviting you to share our day.",
+      storyNe: "हामी पोखरामा एक दिदीको विवाहमा भेटियौं, अन्तिम सेल रोटीको लागि झगडा गर्दै। पाँच वर्ष र धेरै थाल पछि, हामी तपाईंलाई हाम्रो खुसीको दिनमा निम्तो गर्दैछौं।",
+      infoTitleEn: "Getting There & Details", infoTitleNe: "पुग्ने र अन्य जानकारी",
+      infoBodyEn: "Parking is free at Bagmati Garden. Lunch is served right after the Janti arrives. Please bring the family; little ones are welcome.",
+      infoBodyNe: "बागमती गार्डेनमा निःशुल्क पार्किङको व्यवस्था छ। जन्ती आइसकेपछि दिउँसोको भोजन हुनेछ। सपरिवार उपस्थित हुन अनुरोध छ।"
+    };
+
+    let currentMode = "ref1";
+    let currentView = "desktop";
+    let currentLang = "en";
+    const stage = document.getElementById("stage");
+
+    function sharedBody(theme, isNe, idx) {
+      const eventsHtml = wedding.events.map(e => {
+        if (theme === "janti") {
+          return `
+            <div class="event-card">
+              <div class="stamp" style="background:${e.stampBg}">${e.badge}</div>
+              <div>
+                <h3>${isNe ? e.nameNe : e.name}</h3>
+                <p class="event-time">${isNe ? e.timeNe : e.time}</p>
+                <p class="event-meta">${e.venue}</p>
+                <p class="event-meta"><strong>${isNe ? "पोशाक:" : "Dress:"}</strong> ${e.dress}</p>
+              </div>
+            </div>`;
+        }
+        return `
+          <div class="event-card">
+            <h3>${isNe ? e.nameNe : e.name}</h3>
+            <p class="event-time">${isNe ? e.timeNe : e.time}</p>
+            <p class="event-meta">${e.venue}</p>
+            <p class="event-meta"><strong>${isNe ? "पोशाक:" : "Dress code:"}</strong> ${e.dress}</p>
+          </div>`;
+      }).join("");
+
+      return `
+        <section id="ev-${idx}" class="sec">
+          <h2 class="sec-title">${isNe ? "विवाह कार्यक्रमहरू" : "Ceremonies"}</h2>
+          <p class="sec-sub">${isNe ? "निम्तो गरिएका कार्यक्रम" : "Times, venues & attire"}</p>
+          <div class="${theme === "lokta" ? "timeline" : "events-grid"}">${eventsHtml}</div>
+        </section>
+
+        <section id="ph-${idx}" class="sec sec-divider">
+          <h2 class="sec-title">${isNe ? "हाम्रा तस्वीरहरू" : "Moments Together"}</h2>
+          <p class="sec-sub">${isNe ? "निःशुल्क योजनामा १५ वटासम्म तस्वीर" : "Cover + up to 15 gallery photos"}</p>
+          <div class="gallery-grid">
+            <div class="photo-frame wide"><img src="./assets/photo_couple_hero.jpg" alt="Ram and Sita portrait"></div>
+            <div class="photo-frame tile gallery-tile-a"><img src="./assets/photo_couple_hero.jpg" alt="Smiling couple"></div>
+            <div class="photo-frame tile gallery-tile-b"><img src="./assets/photo_couple_hero.jpg" alt="Traditional Nepali attire"></div>
+          </div>
+        </section>
+
+        <section class="sec sec-divider">
+          <h2 class="sec-title">${isNe ? "हाम्रो कथा" : "Our Story"}</h2>
+          <p>${isNe ? wedding.storyNe : wedding.storyEn}</p>
+          <p style="opacity:0.82">${isNe ? wedding.storyEn : wedding.storyNe}</p>
+        </section>
+
+        <section id="vn-${idx}" class="sec sec-divider">
+          <h2 class="sec-title">${isNe ? wedding.infoTitleNe : wedding.infoTitleEn}</h2>
+          <p><strong>${isNe ? "स्थान:" : "Venue:"}</strong> ${wedding.venue}, ${wedding.city}</p>
+          <p>${isNe ? wedding.infoBodyNe : wedding.infoBodyEn}</p>
+          <p><strong>${isNe ? "सम्पर्क:" : "Contact:"}</strong> ${wedding.contact}</p>
+          <p style="margin-top:0.85rem">
+            <a class="btn-pill map-btn" href="${wedding.mapUrl}" target="_blank" rel="noreferrer">
+              📍 ${isNe ? "गुगल नक्सामा हेर्नुहोस्" : "Open in Google Maps"}
+            </a>
+          </p>
+        </section>
+
+        <section id="rs-${idx}" class="sec sec-divider">
+          <div class="rsvp-box">
+            <h2 class="sec-title" style="margin-bottom:0.25rem">${isNe ? "के तपाईं आउँदै हुनुहुन्छ?" : "Kindly RSVP"}</h2>
+            <p style="margin:0;font-size:0.88rem;opacity:0.8">
+              ${isNe ? "आफ्नो निम्तो हेर्न फोन नम्बर राख्नुहोस्" : "Enter your phone number to reply per ceremony"}
+            </p>
+            <form class="rsvp-input-row" onsubmit="event.preventDefault(); document.getElementById('msg-${idx}').textContent='✓ Found Sharma Family — select Yes/No per ceremony.';">
+              <input type="tel" placeholder="98XXXXXXXX" aria-label="Phone number">
+              <button type="submit">${isNe ? "हेर्नुहोस्" : "Find"}</button>
+            </form>
+            <div id="msg-${idx}" class="rsvp-msg"></div>
+          </div>
+        </section>
+
+        <footer class="nimto-footer">Made with <strong>Nimto</strong> · ram-sita.nimto.com</footer>
+      `;
+    }
+
+    function buildPhone(theme, label, idx) {
+      const isNe = currentLang === "ne";
+      const coupleNe = `${wedding.firstNe} र ${wedding.secondNe}`;
+      const coupleEn = `${wedding.firstEn} & ${wedding.secondEn}`;
+      const nav = `
+        <nav class="mini-nav" aria-label="Sections">
+          <a href="#ev-${idx}">${isNe ? "कार्यक्रम" : "Ceremonies"}</a>
+          <a href="#ph-${idx}">${isNe ? "तस्वीर" : "Photos"}</a>
+          <a href="#vn-${idx}">${isNe ? "स्थान" : "Venue"}</a>
+          <a href="#rs-${idx}">RSVP</a>
+        </nav>`;
+
+      let inner = "";
+      if (theme === "ref1") {
+        inner = `
+          ${nav}
+          <header class="ref1-card">
+            <div class="ref1-floral-tl">${whiteBlossomSvg}</div>
+            <div class="ref1-floral-br">${whiteBlossomSvg}</div>
+            <div class="ref1-corner-tr">${cornerLeafSvg}</div>
+            <div class="ref1-corner-bl">${cornerLeafSvg}</div>
+
+            <div class="ref1-quote-top">
+              Two hearts,<br>One journey,<br>A lifetime of love...
+              <div class="ref1-heart-rule">♥</div>
+            </div>
+
+            <p class="ref1-kicker">${isNe ? "सपरिवार शुभ निमन्त्रणा" : "TOGETHER WITH THEIR FAMILIES"}</p>
+            <h1 class="ref1-script">${wedding.firstEn}</h1>
+            <div class="ref1-and">and</div>
+            <div class="ref1-script">${wedding.secondEn}</div>
+            <p class="ref1-names-ne">${coupleNe} · शुभ विवाह</p>
+            <p class="ref1-sub-invite">${isNe ? "विवाह समारोहमा तपाईंको उपस्थिति प्रार्थनीय छ" : "cordially invite you to their wedding celebration"}</p>
+
+            <div class="ref1-date-row">
+              <div class="ref1-date-side">${wedding.dayOfWeek}</div>
+              <div class="ref1-date-mid">
+                <span class="mo">${wedding.month}</span>
+                <span class="dd">${wedding.day}</span>
+                <span class="yr">${wedding.year}</span>
+              </div>
+              <div class="ref1-date-side">AT 11:00 AM</div>
+            </div>
+            <p class="ref1-bs">${wedding.dateBs}</p>
+
+            <div class="ref1-venue-title">VENUE</div>
+            <p class="ref1-venue-text">
+              <strong>${wedding.venue}</strong><br>
+              Pulchowk Road<br>
+              ${wedding.city}
+            </p>
+            <a class="btn-pill map-btn" href="${wedding.mapUrl}" target="_blank" rel="noreferrer">📍 Open Map</a>
+
+            <div class="ref1-heart-rule" style="margin-top:1.1rem">♥</div>
+            <p class="ref1-closing">We look forward to your presence and blessings.</p>
+          </header>
+
+          <div class="ref1-photo-box">
+            <div class="photo-frame"><img src="./assets/photo_couple_hero.jpg" alt="Ram and Sita"></div>
+          </div>
+          ${sharedBody("ref1", isNe, idx)}
+        `;
+      } else if (theme === "ref2") {
+        inner = `
+          ${nav}
+          <header class="ref2-stage">
+            <div class="ref2-ribbon-tl" aria-hidden="true"></div>
+            <div class="ref2-ribbon-br" aria-hidden="true"></div>
+            <div class="ref2-roses-tr">${blushRoseSvg}</div>
+            <div class="ref2-roses-bl">${blushRoseSvg}</div>
+
+            <div class="ref2-arch-card">
+              ${filigreeCrestSvg}
+              <p class="ref2-kicker">${isNe ? "सपरिवार हार्दिक निमन्त्रणा" : "YOU ARE CORDIALLY INVITED TO"}</p>
+              <p class="ref2-serif-title">${isNe ? "शुभ विवाह" : "The Wedding"}</p>
+              <p class="ref2-of">${isNe ? "तथा प्रीतिभोज" : "of"}</p>
+              <h1 class="ref2-script-hero">${coupleEn}</h1>
+              <p class="ref2-names-ne">${coupleNe}</p>
+              ${swashSvg}
+
+              <p class="ref2-invite">${isNe ? "आत्मीयता, हाँसो र स्मरणीय पलहरूले भरिएको शुभ साँझमा सहभागी हुनुहोस्।" : "JOIN US FOR A MEMORABLE CELEBRATION OF JOY, LAUGHTER AND BEAUTIFUL MEMORIES."}</p>
+
+              <div class="ref2-date-band">
+                <div class="ref2-date-col">${wedding.dayOfWeek}</div>
+                <div class="ref2-date-num">${wedding.day}</div>
+                <div class="ref2-date-col">${wedding.month} ${wedding.year}</div>
+              </div>
+              <p class="ref2-time">AT 11:00 AM</p>
+              <p class="ref2-bs">${wedding.dateBs}</p>
+
+              <span class="ref2-pin" aria-hidden="true">📍</span>
+              <span class="ref2-venue-script">${wedding.venue}</span>
+              <p class="ref2-addr">PULCHOWK ROAD, ${wedding.city.toUpperCase()}</p>
+
+              <a class="btn-pill map-btn" href="${wedding.mapUrl}" target="_blank" rel="noreferrer">Open Venue Map</a>
+              <p class="ref2-rsvp-hint">KINDLY RSVP BELOW · ${wedding.contact}</p>
+              <div style="margin-top:0.85rem;transform:rotate(180deg)">${filigreeCrestSvg}</div>
+            </div>
+          </header>
+
+          <div class="ref2-photo-arch">
+            <div class="photo-frame"><img src="./assets/photo_couple_hero.jpg" alt="Ram and Sita"></div>
+          </div>
+          ${sharedBody("ref2", isNe, idx)}
+        `;
+      } else {
+        const topDecor = theme === "sindoor"
+          ? `<div class="sd-garland" aria-hidden="true"></div>`
+          : theme === "lokta"
+            ? `<div class="dhaka-band" aria-hidden="true"></div>`
+            : `<div class="flags" aria-hidden="true"></div>`;
+        const heroClass = theme === "sindoor" ? "sd-hero" : theme === "lokta" ? "lk-hero" : "jn-hero";
+        const photoClass = theme === "sindoor" ? "sd-photo" : theme === "lokta" ? "lk-photo" : "jn-photo";
+        inner = `
+          ${nav}
+          ${theme === "lokta" ? topDecor : ""}
+          <header class="${heroClass}">
+            ${theme !== "lokta" ? topDecor : ""}
+            <p class="blessing">${theme === "lokta" ? "SHUBHA BIBAHA • शुभ विवाह" : "शुभ विवाह"}</p>
+            ${theme === "lokta"
+              ? `<h1 class="couple-en">${coupleEn}</h1><p class="couple-ne">${coupleNe}</p>`
+              : `<h1 class="couple-ne">${coupleNe}</h1><p class="couple-en">${coupleEn}</p>`
+            }
+            <div class="photo-frame ${photoClass}"><img src="./assets/photo_couple_hero.jpg" alt="Ram and Sita"></div>
+            ${theme === "lokta" ? `<div class="hairline" aria-hidden="true"></div>` : ""}
+            <div class="date-pill">${wedding.dateAd} &nbsp;•&nbsp; ${wedding.dateBs}</div>
+            <p class="venue-line">${wedding.venue}, ${wedding.city}</p>
+            <a class="btn-pill map-btn" href="${wedding.mapUrl}" target="_blank" rel="noreferrer">📍 Open Venue in Maps</a>
+          </header>
+          ${sharedBody(theme, isNe, idx)}
+        `;
+      }
+
+      if (currentView === "desktop" && currentMode !== "compare") {
+        return `
+          <div class="desktop-wrap">
+            <p class="phone-label">${label} — Desktop Browser View</p>
+            <main class="desktop-screen theme-${theme}">${inner}</main>
+          </div>
+        `;
+      }
+      return `
+        <div class="phone-wrap">
+          <p class="phone-label">${label}</p>
+          <div class="phone">
+            <main class="phone-screen theme-${theme}">${inner}</main>
+          </div>
+        </div>
+      `;
+    }
+
+    function render() {
+      if (currentMode === "compare") {
+        stage.innerHTML =
+          buildPhone("ref1", "Ref #1 · Chameli (White Blossoms + Gold Frame)", 1) +
+          buildPhone("ref2", "Ref #2 · Gulab Arch (Scalloped Arch + Blush Roses)", 2);
+      } else {
+        const labels = {
+          ref1: "Ref #1 · Chameli (White Blossoms + Gold Frame)",
+          ref2: "Ref #2 · Gulab Arch (Scalloped Arch + Blush Roses)",
+          sindoor: "Sindoor (Free Tier)",
+          lokta: "Lokta (Free Tier)",
+          janti: "Janti (Free Tier)"
+        };
+        stage.innerHTML = buildPhone(currentMode, labels[currentMode], 1);
+      }
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentMode = btn.dataset.mode;
+        render();
+      });
+    });
+
+    document.querySelectorAll(".view-toggle button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".view-toggle button").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentView = btn.dataset.view;
+        if (currentMode === "compare" && currentView === "desktop") {
+          currentMode = "ref1";
+          document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.mode === "ref1"));
+        }
+        render();
+      });
+    });
+
+    document.querySelectorAll(".lang-toggle:not(.view-toggle) button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".lang-toggle:not(.view-toggle) button").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentLang = btn.dataset.lang;
+        render();
+      });
+    });
+
+    render();
+  </script>
+</body>
+</html>
+
