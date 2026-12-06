@@ -134,6 +134,12 @@ begin
   if uid is null then
     raise exception 'sign in to create a wedding' using errcode = '42501';
   end if;
+  -- The app serves its built-in sample weddings at these subdomains (src/lib/sample-wedding.ts),
+  -- so a couple's wedding there would never be seen.
+  if create_wedding.subdomain in ('ram-sita', 'sujan-anjali') then
+    raise exception 'the subdomain "%" is taken by a sample wedding', create_wedding.subdomain
+      using errcode = '23505';
+  end if;
   insert into public.weddings (subdomain) values (create_wedding.subdomain) returning id into wid;
   insert into public.wedding_members (wedding_id, user_id, role) values (wid, uid, 'owner');
   return wid;
