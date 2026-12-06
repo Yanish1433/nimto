@@ -94,4 +94,24 @@ describe("middleware and Supabase", () => {
     expect(res.cookies.get("sb-test-auth-token")?.value).toBe("new");
     expect(res.headers.get("cache-control")).toBe("private, no-store");
   });
+
+  it.each([
+    ["getClaims throws", () => { throw new Error("auth unreachable"); }],
+    ["getClaims rejects", async () => { throw new Error("auth unreachable"); }],
+  ])("the app host still serves the page when %s", async (_name, impl) => {
+    getClaims.mockImplementationOnce(impl as never);
+    const res = await middleware(request("localhost:3000", "/"));
+    expect(getClaims).toHaveBeenCalledTimes(1);
+    expect(res.status).toBe(200);
+    expect(res.headers.get("x-middleware-next")).toBe("1");
+  });
+
+  it("the app host still serves the page when creating the client throws", async () => {
+    factory.mockImplementationOnce(() => {
+      throw new Error("bad cookie");
+    });
+    const res = await middleware(request("localhost:3000", "/dashboard"));
+    expect(res.status).toBe(200);
+    expect(res.headers.get("x-middleware-next")).toBe("1");
+  });
 });

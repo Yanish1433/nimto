@@ -9,6 +9,16 @@ export async function refreshSession(request: NextRequest): Promise<NextResponse
   const env = supabaseEnv();
   if (!env) return NextResponse.next();
 
+  // Sign-in must never take a page down: if anything throws (Auth unreachable, a malformed cookie),
+  // the page is served without a refresh (it still checks the user itself) and the next request tries again.
+  try {
+    return await refreshWith(env, request);
+  } catch {
+    return NextResponse.next();
+  }
+}
+
+async function refreshWith(env: { url: string; key: string }, request: NextRequest): Promise<NextResponse> {
   let response = NextResponse.next({ request });
   const supabase = createServerClient(env.url, env.key, {
     cookies: {
