@@ -8,6 +8,8 @@ describe("safeNext", () => {
     ["/dashboard?tab=events", "/dashboard?tab=events"],
     ["/dashboard#claim", "/dashboard#claim"],
     ["/a/b/c", "/a/b/c"],
+    ["/dashboard?from=a.b", "/dashboard?from=a.b"],
+    ["/file.v2", "/file.v2"],
   ])("keeps the same-site path %s", (input, expected) => {
     expect(safeNext(input)).toBe(expected);
   });
@@ -26,6 +28,16 @@ describe("safeNext", () => {
     "/dash board",
     "dashboard",
     "",
+    // Dot segments: parsing removes them and would leave "//evil.com".
+    "/.//evil.com",
+    "/..//evil.com",
+    "/a/..//evil.com",
+    "/%2e//evil.com",
+    "/x/%2e%2e//evil.com",
+    "/%2E%2E//evil.com",
+    "/./dashboard",
+    "/dashboard/..",
+    "/a/../dashboard?x=1",
   ])("sends %j to /dashboard", (input) => {
     expect(safeNext(input)).toBe("/dashboard");
   });

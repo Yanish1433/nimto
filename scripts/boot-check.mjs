@@ -44,6 +44,13 @@ function samePath(location, expected) {
   return decodeURIComponent(u.pathname + u.search) === expected;
 }
 
+// A relative Location, or an absolute one on the host we asked: never another site.
+function staysOnSite(location, host) {
+  if (!location) return false;
+  const u = new URL(location, `http://${host}`);
+  return u.host === host && !u.pathname.startsWith("//");
+}
+
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function waitUntilUp(server) {
@@ -72,6 +79,7 @@ const checks = [
   { name: "/login serves the email form", host: `localhost:${port}`, path: "/login", status: 200, texts: ['type="email"', 'name="email"', "Send me a sign-in link"] },
   { name: "/dashboard signed out redirects to /login", host: `localhost:${port}`, path: "/dashboard", status: 307, location: "/login?next=/dashboard" },
   { name: "a bad sign-in link goes back to /login", host: `localhost:${port}`, path: "/auth/confirm?token_hash=x&type=email&next=//evil.com", status: 307, location: "/login?error=link" },
+  { name: "a dot-segment next never leaves the site", host: `localhost:${port}`, path: "/auth/confirm?next=/.//evil.com&code=x", status: 307, location: "/login?error=link", sameOrigin: true },
   { name: "/login is 404 on a wedding subdomain", host: `ram-sita.localhost:${port}`, path: "/login", status: 404 },
   { name: "/dashboard is 404 on a wedding subdomain", host: `ram-sita.localhost:${port}`, path: "/dashboard", status: 404 },
   { name: "/auth/confirm is 404 on a wedding subdomain", host: `ram-sita.localhost:${port}`, path: "/auth/confirm", status: 404 },
@@ -106,7 +114,8 @@ try {
     const ok = res.status === c.status && (c.texts ?? []).every((t) => res.body.includes(t)) &&
       (c.absent ?? []).every((t) => !res.body.includes(t)) &&
       (!c.location || samePath(res.headers.location, c.location)) &&
-      (!c.noCookies || !res.headers["set-cookie"]);
+      (!c.noCookies || !res.headers["set-cookie"]) &&
+      (!c.sameOrigin || staysOnSite(res.headers.location, c.host));
     console.log(`${ok ? "PASS" : "FAIL"}  ${c.name} (HTTP ${res.status})`);
     if (!ok) failed = true;
   }
