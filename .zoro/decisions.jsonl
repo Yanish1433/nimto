@@ -1,0 +1,6 @@
+{"date":"2026-12-06T12:54:24.204Z","by":"captain","text":"Commit setup files to main and start N1","quote":"a"}
+{"date":"2026-12-06T12:58:28.698Z","by":"captain","text":"dispatch.trustWorktrees on: crew worktrees trusted automatically","quote":"B"}
+{"date":"2026-12-06T13:07:25.715Z","by":"zoro","text":"N1: typecheck uses next typegen && tsc --noEmit (brief deviation accepted: route types need generation). Root-domain validation (optional) declined for now."}
+{"date":"2026-12-06T13:12:56.703Z","by":"captain","text":"Second bounce of N1 for checker issues 1-4","quote":"a"}
+{"date":"2026-12-06T13:13:23.340Z","by":"captain","text":"AFK mode on: keep working, queue real decisions, one report on return","quote":"turn on afk mode"}
+{"date":"2026-12-06T13:28:18.206Z","by":"captain","text":"Merge N1 and push to private repo","quote":"a"}

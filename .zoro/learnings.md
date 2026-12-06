@@ -1,0 +1,1 @@
+- 2026-12-06: after a folder-trust refusal, the crewmate never gets its prompt; send it with herdr agent prompt once trusted.
