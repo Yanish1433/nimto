@@ -2,9 +2,11 @@
 
 import { useEffect, useRef } from "react";
 
-// Gentle marigold petals on the hero. Starts after the card opens, stops after 6 seconds,
-// never starts under prefers-reduced-motion, and ignores taps (pointer-events: none in CSS).
+// Gentle marigold petals on the hero. Starts after the card opens, fades out over the last
+// 800 ms of its 6 seconds, then stops. Never starts under prefers-reduced-motion and ignores
+// taps (pointer-events: none in CSS).
 const RUN_MS = 6000;
+const FADE_MS = 800;
 const START_MS = 1400;
 const COLOURS = ["#E89B0C", "#F2A007", "#D4781A"];
 
@@ -21,8 +23,12 @@ export default function Petals() {
     let w = 0;
     let h = 0;
     const resize = () => {
-      w = canvas.width = canvas.clientWidth;
-      h = canvas.height = canvas.clientHeight;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = canvas.clientWidth;
+      h = canvas.clientHeight;
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
     resize();
     window.addEventListener("resize", resize);
@@ -42,8 +48,13 @@ export default function Petals() {
     let t0 = 0;
     const tick = (now: number) => {
       t0 ||= now;
+      const left = RUN_MS - (now - t0);
       ctx.clearRect(0, 0, w, h);
-      if (now - t0 >= RUN_MS) return; // done: the canvas is left empty
+      if (left <= 0) {
+        window.removeEventListener("resize", resize);
+        return; // done: the canvas is left empty and the loop ends
+      }
+      ctx.globalAlpha = Math.min(1, left / FADE_MS);
       for (const p of petals) {
         p.y += p.vy;
         p.x += p.vx + Math.sin(p.y / 40) * 0.4;

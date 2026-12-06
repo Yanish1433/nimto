@@ -8,11 +8,13 @@ const rozha = Rozha_One({
   subsets: ["latin", "devanagari"],
   weight: "400",
   variable: "--font-rozha",
+  preload: false,
 });
 const martel = Martel({
   subsets: ["latin", "devanagari"],
   weight: ["400", "700"],
   variable: "--font-martel",
+  preload: false,
 });
 
 export default function Sindoor({ wedding }: { wedding: Wedding }) {

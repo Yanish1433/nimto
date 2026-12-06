@@ -10,11 +10,13 @@ const laila = Laila({
   subsets: ["latin", "devanagari"],
   weight: ["600", "700"],
   variable: "--font-laila",
+  preload: false,
 });
 const hind = Hind({
   subsets: ["latin", "devanagari"],
   weight: ["400", "600"],
   variable: "--font-hind",
+  preload: false,
 });
 
 export default function Dabu({ wedding }: { wedding: Wedding }) {
@@ -26,6 +28,7 @@ export default function Dabu({ wedding }: { wedding: Wedding }) {
       <CardOpen names={namesNe} />
 
       <header className="db-hero">
+        <div className="db-beam" aria-hidden="true" />
         <Petals />
         <div className="db-wrap">
           <p lang="ne" className="db-blessing">
@@ -73,11 +76,15 @@ export default function Dabu({ wedding }: { wedding: Wedding }) {
           <p lang="ne">{story.ne}</p>
         </section>
 
+        <div className="db-divider" aria-hidden="true" />
+
         <section className="db-section db-info" aria-labelledby="db-info">
           <h2 id="db-info">Good to know</h2>
           <h3>{info.title}</h3>
           <p>{info.body}</p>
         </section>
+
+        <div className="db-divider" aria-hidden="true" />
 
         <section className="db-section db-rsvp" aria-labelledby="db-rsvp">
           <h2 id="db-rsvp">Will you join us?</h2>
