@@ -15,11 +15,11 @@ import { sampleSlugFor, showcases } from "@/lib/template-showcase";
 export const metadata: Metadata = {
   title: "Nimto: wedding invitation websites for Nepal",
   description:
-    "Make a wedding website for every ceremony, in English and Nepali, with BS dates and RSVP per event. Share one link on WhatsApp.",
+    "Make a wedding website for every ceremony, in English and Nepali, with dates in BS and AD. RSVP per ceremony is coming soon.",
   alternates: { canonical: "/" },
   openGraph: {
     title: "Nimto: wedding invitation websites for Nepal",
-    description: "Every ceremony on one link, in English and Nepali, with RSVP per event.",
+    description: "Every ceremony on one link, in English and Nepali, with dates in BS and AD.",
     url: "/",
   },
 };
@@ -27,7 +27,7 @@ export const metadata: Metadata = {
 const faq: FaqItem[] = [
   {
     q: "Do our guests need an app or an account?",
-    a: "No. The link opens in any phone browser, straight from WhatsApp. Guests only type their phone number to RSVP.",
+    a: "No. The link opens in any phone browser, straight from WhatsApp. When RSVP opens, guests will only type their phone number to answer.",
   },
   {
     q: "Can we write everything in Nepali too?",
@@ -39,7 +39,11 @@ const faq: FaqItem[] = [
   },
   {
     q: "What will our link look like?",
-    a: `Your names, then our domain: ${weddingHost("ram-sita")}. You choose the first part when you publish.`,
+    a: `Your names, then our domain: ${weddingHost("ram-sita")}. You choose the first part when you claim your address.`,
+  },
+  {
+    q: "When can guests see our site?",
+    a: "Once publishing opens, soon. Until then you can claim your address and fill in everything; nobody else sees it.",
   },
   {
     q: "What does premium cost?",
@@ -49,6 +53,7 @@ const faq: FaqItem[] = [
 
 export default function Home() {
   const { couple, date, slug, events, story } = sampleWedding;
+  const premiumCouple = sampleWeddings.find((w) => w.template === "dabu")!.couple;
   const sampleUrl = weddingUrl(slug);
   const ceremonies = events.map((e) => ({ id: e.id, name: e.name, time: e.time }));
 
@@ -76,8 +81,8 @@ export default function Home() {
             </h1>
             <div className="mk-hero__side">
               <p className="mk-hero__lead">
-                Every ceremony on one link, like <span className="mk-hero__host">{weddingHost(slug)}</span>. Guests
-                read it in English or Nepali and RSVP to each event. Free with the Sindoor design.
+                Every ceremony on one link, like <span className="mk-hero__host">{weddingHost(slug)}</span>, in
+                English and Nepali with the date in AD and BS. Start free with the Sindoor design.
               </p>
               <p lang="ne" className="mk-hero__ne">
                 तपाईंको निम्तो, एउटै लिंकमा।
@@ -108,10 +113,9 @@ export default function Home() {
               <DeviceFrame kind="phone" className="mk-devices__phone">
                 <Screenshot
                   src="/marketing/dabu-phone"
-                  alt="Sujan and Anjali's sample wedding site in the Dabu design, on a phone"
+                  alt={`${premiumCouple.first.en} and ${premiumCouple.second.en}'s sample wedding site in the Dabu design, on a phone`}
                   width={390}
                   height={844}
-                  priority
                 />
               </DeviceFrame>
             </div>
@@ -125,8 +129,8 @@ export default function Home() {
           <div className="mk-envelope__text">
             <SectionHeading
               id="envelope-title"
-              title="The envelope opens on every guest’s phone"
-              lead="Guests tap your link in WhatsApp and the card slides out with your names and the date in both calendars. One tap skips it."
+              title="A nimto still arrives in an envelope"
+              lead="This is Nimto’s opening: the seal breaks and the card slides out. On a wedding site the design opens its own way: Sindoor parts two doors marked शुभ and विवाह, Dabu lifts its shutters."
             />
             <ul className="mk-cer" aria-label={`${couple.first.en} and ${couple.second.en}’s ceremonies`}>
               {events.map((e) => (
@@ -161,7 +165,7 @@ export default function Home() {
             <SectionHeading
               id="sample-title"
               title="Two sample weddings you can open now"
-              lead="Ram and Sita chose Sindoor, the free design. Sujan and Anjali chose Dabu, a premium one. Switch the phone between them, then open the real site."
+              lead="Ram and Sita’s sample uses Sindoor, the free design. Sujan and Anjali’s uses Dabu, a premium one. Switch the phone between them, then open the real site."
             />
           </Reveal>
           <div className="mk-split__art">
@@ -175,8 +179,8 @@ export default function Home() {
         <div className="nm-wrap">
           <SectionHeading
             id="how-title"
-            title="From your names to a shared link in three steps"
-            lead="Fill in the editor on your phone or laptop. It saves as you type, so you can stop and come back."
+            title="Three steps to your wedding website"
+            lead="Fill in the editor on your phone or laptop today. It saves as you type, so you can stop and come back."
           />
           <ol className="mk-steps">
             <Reveal as="li" className="mk-step">
@@ -214,8 +218,10 @@ export default function Home() {
                   <span className="mk-bubble__link">{weddingHost(slug)}</span>
                 </span>
               </div>
-              <h3 className="mk-step__title">3. Share one link</h3>
-              <p>Send it on WhatsApp to every family. Guests open it in their browser, no app needed.</p>
+              <h3 className="mk-step__title">
+                3. Share one link <span className="nm-badge">Coming soon</span>
+              </h3>
+              <p>When publishing opens, send your link on WhatsApp. Guests open it in their browser, no app needed.</p>
             </Reveal>
           </ol>
         </div>
@@ -227,10 +233,10 @@ export default function Home() {
           <Reveal className="mk-split__text">
             <SectionHeading
               id="rsvp-title"
-              title="RSVP for each ceremony, not just the wedding"
-              lead="A family invited to the Mehendi and the Reception answers for each one. You see the count per ceremony, and who has not replied yet."
+              title="Coming soon: RSVP for each ceremony"
+              lead="A family invited to the Mehendi and the Reception will answer for each one, and you will see the count per ceremony and who has not replied. RSVP is not open on wedding sites yet."
             />
-            <p className="mk-note">Try it: answer for the Sharma family.</p>
+            <p className="mk-note">A preview of what is coming: answer for the Sharma family.</p>
           </Reveal>
           <div className="mk-split__art">
             <RsvpPreview ceremonies={ceremonies} family="Sharma" size={4} />
@@ -310,21 +316,27 @@ export default function Home() {
         <div className="nm-wrap">
           <SectionHeading
             id="pricing-title"
-            title="Free to publish. Premium is coming soon."
-            lead="Publish a full wedding site for free. Premium adds designs and room for more photos; prices come when it opens."
+            title="Start free today. Premium is coming soon."
+            lead="The editor is free and open now. Publishing, RSVP and photos are being built; premium adds designs and more photos, with prices when it opens."
           />
           <div className="mk-plans">
             <Reveal className="mk-plan">
               <div className="mk-plan__head">
                 <h3 className="mk-plan__name">Free</h3>
-                <span className="nm-badge nm-badge--solid">Available now</span>
               </div>
               <ul className="mk-plan__list">
                 <li>The Sindoor design, with Lokta and Janti when they are ready</li>
-                <li>Every ceremony, each with its own RSVP</li>
+                <li>Every ceremony with its time, place and dress code</li>
                 <li>English and Nepali, AD and BS dates</li>
-                <li>Up to 15 photos in the gallery</li>
-                <li>A small “Made with Nimto” line at the foot of the page</li>
+                <li>
+                  RSVP for each ceremony <span className="nm-badge">Coming soon</span>
+                </li>
+                <li>
+                  Up to 15 photos in the gallery <span className="nm-badge">Coming soon</span>
+                </li>
+                <li>
+                  Publishing, with a small “Made with Nimto” line <span className="nm-badge">Coming soon</span>
+                </li>
               </ul>
               <Link href="/login" className="nm-btn nm-btn--primary">
                 Make your nimto

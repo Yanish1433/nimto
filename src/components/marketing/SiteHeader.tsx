@@ -15,12 +15,21 @@ export default function SiteHeader() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
-  // Escape closes the menu sheet.
+  // While the sheet is open: Escape closes it, the page behind it is inert (no focus, no clicks, hidden from
+  // screen readers) and the body does not scroll.
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
+    const behind = Array.from(document.querySelectorAll<HTMLElement>(".mk-root > main, .mk-root > footer"));
+    behind.forEach((el) => (el.inert = true));
+    const { overflow } = document.body.style;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      behind.forEach((el) => (el.inert = false));
+      document.body.style.overflow = overflow;
+    };
   }, [open]);
 
   return (

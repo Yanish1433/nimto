@@ -233,23 +233,6 @@
     margin-left: calc(min(42cqw, 46cqh) * -0.5);
   }
 }
-.mk-devices__phone,
-.mk-devices__laptop {
-  animation: mk-rise 900ms var(--nm-ease-out) 200ms both;
-}
-.mk-devices__phone {
-  animation-delay: 380ms;
-}
-@keyframes mk-rise {
-  from {
-    opacity: 0.01;
-    transform: translateY(28px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
 @media (min-width: 640px) {
   .mk-hero {
     height: 100svh;
@@ -310,12 +293,6 @@
     grid-column: 7 / span 6;
     width: min(100%, 520px, calc(100svh - var(--nm-nav) - 220px));
     justify-self: end;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .mk-devices__phone,
-  .mk-devices__laptop {
-    animation: none;
   }
 }
 
@@ -1015,4 +992,23 @@
   font-family: var(--nm-font-display);
   font-size: 22px;
   font-weight: 600;
+}
+
+/* A "Coming soon" badge inside a step title or a plan line. */
+.mk-step__title .nm-badge,
+.mk-plan__list .nm-badge {
+  margin-inline-start: var(--nm-s-2);
+  vertical-align: 0.15em;
+}
+
+/* Below the first screen, sections are laid out and drawn only as they come near the viewport, so the first
+   frame costs one screen of work. `auto` keeps each section's real height once it has been seen. */
+.mk-section:not(.mk-hero),
+.mk-band ~ .mk-band,
+.mk-footer {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 100svh;
+}
+.mk-band ~ .mk-band {
+  contain-intrinsic-size: auto 640px; /* bands are shorter than a screen */
 }

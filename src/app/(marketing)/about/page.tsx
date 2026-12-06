@@ -21,7 +21,7 @@ export default function AboutPage() {
           </h1>
           <p className="mk-page-head__lead nm-enter">
             A nimto is the invitation card a family sends for a wedding. Nimto keeps that card and adds what paper
-            cannot do: every ceremony in one place, and a way to know who is coming.
+            cannot do: every ceremony in one place, and soon a way to know who is coming.
           </p>
         </div>
       </section>
@@ -47,9 +47,9 @@ export default function AboutPage() {
           <div className="mk-prose">
             <h2 id="about-link">One link holds every ceremony</h2>
             <p>
-              Each couple gets an address like {weddingHost("ram-sita")}. It opens straight from WhatsApp, shows each
-              ceremony with its time, place and dress code, and gives the date in AD and in BS. Names and your story
-              read in English and in Nepali.
+              Each couple claims an address like {weddingHost("ram-sita")} and fills in each ceremony with its time,
+              place and dress code. The date shows in AD and in BS, and names and your story read in English and in
+              Nepali. Publishing opens soon; then the link opens straight from WhatsApp.
             </p>
           </div>
         </div>
@@ -58,10 +58,11 @@ export default function AboutPage() {
       <section className="mk-band mk-surface" aria-labelledby="about-rsvp">
         <div className="nm-wrap">
           <div className="mk-prose">
-            <h2 id="about-rsvp">Know who is coming to each ceremony</h2>
+            <h2 id="about-rsvp">Coming soon: who is coming to each ceremony</h2>
             <p>
-              Guests answer for each ceremony they are invited to. The couple sees a count for every event and a list of
-              families who have not replied, so the caterer gets a number and the reminders go to the right people.
+              Next, guests will answer for each ceremony they are invited to. The couple will see a count for every
+              event and a list of families who have not replied, so the caterer gets a number and the reminders go to
+              the right people.
             </p>
             <p>
               <Link href="/login" className="nm-btn nm-btn--primary">

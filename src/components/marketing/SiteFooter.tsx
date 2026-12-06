@@ -14,10 +14,10 @@ export default function SiteFooter() {
       <div className="nm-wrap mk-footer__inner">
         <div className="mk-footer__close">
           <h2 id="close-title" className="mk-footer__title">
-            Your wedding website, ready to share tonight
+            Start your wedding website tonight
           </h2>
           <p className="mk-footer__lead">
-            Start with your names and the date. Add the ceremonies, then send one link to everyone.
+            Add your names, the date and each ceremony in the editor. Publishing your link opens soon.
           </p>
           <Link href="/login" className="nm-btn nm-btn--primary mk-footer__cta">
             Make your nimto

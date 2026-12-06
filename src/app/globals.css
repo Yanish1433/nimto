@@ -17,7 +17,86 @@
   --text-h1: 56px;
 }
 
-/* The fonts are loaded by the landing page, which sets these variables. */
+/*
+  The brand fonts, self-hosted from public/fonts (SIL OFL 1.1, licences beside the files): Eczar 600 for
+  headings and Anek Devanagari 400/600 for text. Static instances, split by script: Latin files are 14-18 KB,
+  Devanagari files 51-91 KB. Each script is its own family so a page can hold the Devanagari files back:
+    .nm-brand           sign-in and the dashboard: both scripts at once (people type Nepali there).
+    .nm-brand-deferred  marketing pages: Latin at once; Devanagari once the page has loaded
+                        (html.nm-deva-ready, set by DevanagariFonts). Until then Nepali shows in the
+                        phone's own Devanagari font.
+  The fallback faces match each font's width and line height on Arial and Georgia, so the swap moves nothing.
+*/
+@font-face {
+  font-family: "Nimto Anek";
+  src: url("/fonts/anek-devanagari-400-latin.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+20B9, U+2122, U+2212;
+}
+@font-face {
+  font-family: "Nimto Anek";
+  src: url("/fonts/anek-devanagari-600-latin.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+  unicode-range: U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+20B9, U+2122, U+2212;
+}
+@font-face {
+  font-family: "Nimto Anek Deva";
+  src: url("/fonts/anek-devanagari-400-devanagari.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+25CC, U+A830-A839, U+A8E0-A8FF;
+}
+@font-face {
+  font-family: "Nimto Anek Deva";
+  src: url("/fonts/anek-devanagari-600-devanagari.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+  unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+25CC, U+A830-A839, U+A8E0-A8FF;
+}
+@font-face {
+  font-family: "Nimto Eczar";
+  src: url("/fonts/eczar-600-latin.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+  unicode-range: U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+20B9, U+2122, U+2212;
+}
+@font-face {
+  font-family: "Nimto Eczar Deva";
+  src: url("/fonts/eczar-600-devanagari.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+  unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+25CC, U+A830-A839, U+A8E0-A8FF;
+}
+@font-face {
+  font-family: "Nimto Anek Fallback";
+  src: local("Arial");
+  size-adjust: 92.15%;
+  ascent-override: 109.9%;
+  descent-override: 75.15%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Nimto Eczar Fallback";
+  src: local("Georgia Bold"), local("Georgia-Bold"), local("Georgia");
+  font-weight: 600;
+  size-adjust: 90.29%;
+  ascent-override: 126.6%;
+  descent-override: 70.2%;
+  line-gap-override: 0%;
+}
+.nm-brand,
+html.nm-deva-ready .nm-brand-deferred {
+  --font-eczar: "Nimto Eczar", "Nimto Eczar Deva", "Nimto Eczar Fallback";
+  --font-anek: "Nimto Anek", "Nimto Anek Deva", "Nimto Anek Fallback";
+}
+.nm-brand-deferred {
+  --font-eczar: "Nimto Eczar", "Nimto Eczar Fallback";
+  --font-anek: "Nimto Anek", "Nimto Anek Fallback";
+}
+
+/* The brand pages set these variables through brandFontClasses (src/lib/brand-fonts.ts). */
 @theme inline {
   --font-display: var(--font-eczar), Georgia, serif;
   --font-body: var(--font-anek), system-ui, sans-serif;

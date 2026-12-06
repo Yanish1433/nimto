@@ -15,7 +15,7 @@ export default function RsvpPreview({ ceremonies, family, size }: { ceremonies: 
   return (
     <div className="mk-rsvp">
       <div className="mk-rsvp__guest">
-        <p className="mk-rsvp__label">What the {family} family sees</p>
+        <p className="mk-rsvp__label">Preview: what the {family} family will see</p>
         <ul className="mk-rsvp__list">
           {ceremonies.map((c) => (
             <li key={c.id} className="mk-rsvp__row">
@@ -48,7 +48,7 @@ export default function RsvpPreview({ ceremonies, family, size }: { ceremonies: 
         </ul>
       </div>
       <div className="mk-rsvp__couple">
-        <p className="mk-rsvp__label">What you see</p>
+        <p className="mk-rsvp__label">What you will see</p>
         <ul className="mk-rsvp__counts" aria-live="polite">
           {ceremonies.map((c) => {
             const a = answers[c.id];

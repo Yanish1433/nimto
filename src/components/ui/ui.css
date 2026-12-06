@@ -100,12 +100,33 @@
 /* Device frames: a phone and a laptop drawn in CSS around real screens. Width comes from the parent. */
 .nm-phone {
   position: relative;
+  isolation: isolate;
   padding: 3.2%;
   border-radius: 13% / 6%;
   background: #1b1411;
-  box-shadow:
-    inset 0 0 0 1.5px #4a3a33,
-    0 24px 48px -16px rgb(35 26 22 / 0.45);
+  box-shadow: inset 0 0 0 1.5px #4a3a33;
+}
+/* Ground shadows are radial gradients, not blurred box-shadows: a large blur on elliptical corners is slow to
+   draw on low-end phones and held the first paint of the landing page back. */
+.nm-phone::after,
+.nm-laptop__base::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(closest-side, rgb(35 26 22 / 0.4), rgb(35 26 22 / 0));
+}
+.nm-phone::after {
+  left: 6%;
+  right: 6%;
+  bottom: -5%;
+  height: 10%;
+}
+.nm-laptop__base::after {
+  left: 6%;
+  right: 6%;
+  top: 40%;
+  height: 360%;
 }
 .nm-phone__screen {
   position: relative;
@@ -139,12 +160,12 @@
 }
 .nm-laptop__base {
   position: relative;
+  isolation: isolate;
   height: 0;
   padding-bottom: 3.4%;
   margin-inline: -6.5%;
   border-radius: 0 0 40% 40% / 0 0 100% 100%;
   background: linear-gradient(#d9d1c6, #a89d90);
-  box-shadow: 0 24px 40px -18px rgb(35 26 22 / 0.5);
 }
 .nm-laptop__base::before {
   content: "";

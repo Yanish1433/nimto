@@ -1,3 +1,5 @@
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { sampleSlugFor, showcases } from "./template-showcase";
 
@@ -28,6 +30,21 @@ describe("showcases", () => {
   it("has unique keys and real hex colours", () => {
     expect(new Set(showcases.map((s) => s.key)).size).toBe(showcases.length);
     for (const s of showcases) for (const w of s.swatches) expect(w.hex).toMatch(/^#[0-9A-F]{6}$/);
+  });
+});
+
+describe("showcase images", () => {
+  // The pages render <picture> with an AVIF source and a WebP fallback; both must ship in public/.
+  const ships = (src: string) => ["avif", "webp"].every((ext) => existsSync(join(process.cwd(), "public", `${src}.${ext}`)));
+
+  it("ships each showcase's phone shot as AVIF and WebP", () => {
+    for (const s of showcases) expect(ships(s.shot), s.shot).toBe(true);
+  });
+
+  it("ships a laptop shot for every built template, as /templates shows one", () => {
+    for (const s of showcases.filter((x) => x.templateId)) {
+      expect(ships(`/marketing/${s.key}-laptop`), s.key).toBe(true);
+    }
   });
 });
 

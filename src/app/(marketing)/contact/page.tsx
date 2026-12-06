@@ -10,20 +10,24 @@ export const metadata: Metadata = {
   openGraph: { title: "Contact Nimto", url: "/contact" },
 };
 
-const faq: FaqItem[] = [
-  {
-    q: "We have not set a date yet. Can we start?",
-    a: "Yes. Fill in what you know; nothing is public until you publish, and you can change every detail later.",
-  },
-  {
-    q: "Does it cost anything?",
-    a: "Publishing with a free design costs nothing. Premium designs come later, paid with eSewa or Khalti.",
-  },
-  {
-    q: "Is there a phone number to call?",
-    a: "Not yet. Write to us using the options above and we answer there.",
-  },
-];
+function faqFor(hasLinks: boolean): FaqItem[] {
+  return [
+    {
+      q: "We have not set a date yet. Can we start?",
+      a: "Yes. Fill in what you know and change any detail later. Your site is not public: publishing opens soon.",
+    },
+    {
+      q: "Does it cost anything?",
+      a: "The free plan costs nothing. Premium designs come later, paid with eSewa or Khalti.",
+    },
+    {
+      q: "Is there a phone number to call?",
+      a: hasLinks
+        ? "Not yet. Write to us using the options above and we answer there."
+        : "Not yet. Our email and WhatsApp will be listed on this page.",
+    },
+  ];
+}
 
 export default function ContactPage() {
   const links = contactLinks();
@@ -60,7 +64,7 @@ export default function ContactPage() {
           ) : (
             <p className="nm-heading__lead">
               Our email and WhatsApp go up here shortly. Until then, <Link href="/login" className="nm-link">sign in</Link>{" "}
-              and start your site: you can publish it without our help.
+              and start your site: the editor saves as you type.
             </p>
           )}
         </div>
@@ -74,7 +78,7 @@ export default function ContactPage() {
             </h2>
           </div>
           <div className="mk-split__art">
-            <Faq items={faq} />
+            <Faq items={faqFor(links.length > 0)} />
           </div>
         </div>
       </section>

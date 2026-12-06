@@ -22,8 +22,8 @@ export default function TemplatesPage() {
             Wedding website designs
           </h1>
           <p className="mk-page-head__lead nm-enter">
-            Every design holds the same parts: your names, both dates, each ceremony, photos, your story and RSVP. Pick
-            the look; you can change it later without typing anything again.
+            Every design holds the same parts: your names, both dates, each ceremony and your story. Sindoor is the
+            design a new site starts with; photos and RSVP are coming soon.
           </p>
         </div>
       </section>
@@ -44,7 +44,14 @@ export default function TemplatesPage() {
                   </DeviceFrame>
                 )}
                 <DeviceFrame kind="phone" className="mk-tpl__phone">
-                  <Screenshot src={s.shot} alt={s.shotAlt} width={390} height={844} className="mk-cover" />
+                  <Screenshot
+                    src={s.shot}
+                    alt={s.shotAlt}
+                    width={390}
+                    height={844}
+                    className="mk-cover"
+                    priority={i === 0}
+                  />
                 </DeviceFrame>
               </div>
               <div className="mk-tpl__text">
@@ -94,7 +101,7 @@ export default function TemplatesPage() {
             <h2 id="more-title">More designs coming</h2>
             <p>
               New premium designs are being drawn now, each rebuilt in Nimto’s style with Nepali type and both
-              calendars. A site you publish today can switch to one of them later.
+              calendars.
             </p>
             <p>
               <Link href="/login" className="nm-btn nm-btn--primary">
