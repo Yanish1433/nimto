@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { formatDateAd, formatEventTime, weddingFromRow, type WeddingRow } from "./wedding-row";
+import { nepalLocalToUtc } from "./nepal-time";
+import { formatDateAd, formatDateBs, formatEventTime, weddingFromRow, type WeddingRow } from "./wedding-row";
 
 const full: WeddingRow = {
   subdomain: "hari-gita",
@@ -62,6 +63,19 @@ describe("weddingFromRow", () => {
     expect(wedding.info).toEqual({ title: "", body: "" });
   });
 
+  it("shows what the editor writes on the guest page", () => {
+    // The editor stores date_bs as YYYY-MM-DD BS and event times typed in Nepal time.
+    const wedding = weddingFromRow({
+      ...full,
+      date_ad: "2027-04-22",
+      date_bs: "2084-01-09",
+      events: [{ id: "e1", name: "Janti", starts_at: nepalLocalToUtc("2027-04-22T11:00"), venue: "Ghar", dress_code: "Daura", sort: 0 }],
+    });
+    expect(wedding.date).toEqual({ ad: "22 April 2027", bs: "९ बैशाख २०८४" });
+    expect(wedding.mapUrl).toBe("https://maps.google.com/?q=Pokhara");
+    expect(wedding.events).toEqual([{ id: "e1", name: "Janti", time: "Thu 22 April, 11:00 AM", venue: "Ghar", dressCode: "Daura" }]);
+  });
+
   it("treats missing events as none", () => {
     expect(weddingFromRow({ ...full, events: null }).events).toEqual([]);
   });
@@ -78,6 +92,12 @@ describe("formatters", () => {
     // 18:30 UTC is 00:15 the next day in Kathmandu (UTC+5:45).
     expect(formatEventTime("2027-04-21T18:30:00Z")).toBe("Thu 22 April, 12:15 AM");
     expect(formatEventTime("not a date")).toBe("");
+  });
+  it("prints a stored BS date in Nepali, and leaves any other text as it is", () => {
+    expect(formatDateBs("2084-01-09")).toBe("९ बैशाख २०८४");
+    expect(formatDateBs("2083-11-08")).toBe("८ फागुन २०८३");
+    expect(formatDateBs("९ बैशाख २०८४")).toBe("९ बैशाख २०८४");
+    expect(formatDateBs(null)).toBe("");
   });
   it("prints the AD date without shifting a day", () => {
     expect(formatDateAd("2027-01-01")).toBe("1 January 2027");

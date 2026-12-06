@@ -1,3 +1,4 @@
+import { formatBsNepali, parseBsIso } from "./bs-date";
 import type { TemplateId, Wedding } from "./wedding";
 
 // The shape getWeddingBySlug selects from Supabase (see supabase/migrations/0001_weddings.sql).
@@ -77,6 +78,13 @@ export function formatDateAd(dateAd: string | null): string {
   return `${p.day} ${p.month} ${p.year}`;
 }
 
+// The editor stores date_bs as "2084-01-09"; the templates show "९ बैशाख २०८४". Any other text is shown as it is.
+export function formatDateBs(dateBs: string | null): string {
+  if (!dateBs) return "";
+  const date = parseBsIso(dateBs);
+  return date ? formatBsNepali(date) : dateBs;
+}
+
 function firstOfType(sections: SectionRow[], type: string): SectionRow | undefined {
   return sections.filter((s) => s.type === type).sort((a, b) => a.sort - b.sort)[0];
 }
@@ -93,7 +101,7 @@ export function weddingFromRow(row: WeddingRow): Wedding {
       first: { en: row.couple_first_en, ne: row.couple_first_ne },
       second: { en: row.couple_second_en, ne: row.couple_second_ne },
     },
-    date: { ad: formatDateAd(row.date_ad), bs: row.date_bs ?? "" },
+    date: { ad: formatDateAd(row.date_ad), bs: formatDateBs(row.date_bs) },
     city: row.city ?? "",
     venue: row.venue ?? "",
     mapUrl: row.map_url ?? "",
