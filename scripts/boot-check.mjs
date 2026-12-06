@@ -54,7 +54,8 @@ async function waitUntilUp(server) {
 
 const checks = [
   { name: "root host serves Nimto", host: `localhost:${port}`, path: "/", status: 200, texts: ["Nimto", "तपाईंको निम्तो"] },
-  { name: "subdomain serves the wedding", host: `ram-sita.localhost:${port}`, path: "/", status: 200, texts: [">Mehendi</h3>", "Dress code", "RSVP opens soon"] },
+  { name: "subdomain serves the wedding", host: `ram-sita.localhost:${port}`, path: "/", status: 200, texts: [">Mehendi</h3>", "Dress code", "RSVP opens soon", "sd-card"], absent: ["db-window"] },
+  { name: "premium wedding renders the Dabu template", host: `sujan-anjali.localhost:${port}`, path: "/", status: 200, texts: [">Swayambar</h3>", "db-window", "RSVP opens soon"], absent: ["sd-card"] },
   { name: "unknown wedding slug is 404", host: `nobody-here.localhost:${port}`, path: "/", status: 404 },
   { name: "reserved subdomain is 404", host: `admin.localhost:${port}`, path: "/", status: 404 },
   { name: "two-level subdomain is 404", host: `a.ram-sita.localhost:${port}`, path: "/", status: 404 },
@@ -87,7 +88,8 @@ try {
   for (const c of checks) {
     if (server.exitCode !== null) throw new Error("the server exited during the checks");
     const res = await get(c.host, c.path);
-    const ok = res.status === c.status && (c.texts ?? []).every((t) => res.body.includes(t));
+    const ok = res.status === c.status && (c.texts ?? []).every((t) => res.body.includes(t)) &&
+      (c.absent ?? []).every((t) => !res.body.includes(t));
     console.log(`${ok ? "PASS" : "FAIL"}  ${c.name} (HTTP ${res.status})`);
     if (!ok) failed = true;
   }
