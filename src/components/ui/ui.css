@@ -163,3 +163,67 @@
   width: 100%;
   height: auto;
 }
+
+/* Event card: one ceremony. */
+.nm-event {
+  padding: var(--nm-s-5);
+  border-radius: var(--nm-r-md);
+  background: var(--nm-surface);
+  color: var(--nm-ink);
+  border: 1px solid var(--nm-line);
+}
+.nm-event__name {
+  font-family: var(--nm-font-display);
+  font-size: var(--nm-text-h3);
+  line-height: 1.15;
+  font-weight: 600;
+}
+.nm-event__meta,
+.nm-event__note {
+  margin-top: var(--nm-s-2);
+  font-size: var(--nm-text-body);
+  line-height: 1.55;
+}
+.nm-event__label {
+  font-weight: 600;
+}
+
+/* Badge: a short state label (Free, Premium, Coming soon). */
+.nm-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 26px;
+  padding: 0 var(--nm-s-3);
+  border-radius: var(--nm-r-pill);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  border: 1px solid currentColor;
+}
+.nm-badge--solid {
+  background: var(--nm-ink);
+  border-color: var(--nm-ink);
+  color: var(--nm-ground);
+}
+
+/* Colour swatch: a chip with its name. */
+.nm-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--nm-s-2) var(--nm-s-4);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.nm-swatch {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--nm-s-2);
+  font-size: var(--nm-text-small);
+}
+.nm-swatch__chip {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.15);
+}
