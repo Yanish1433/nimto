@@ -10,3 +10,13 @@ node_modules/
 coverage/
 .env*
 !.env.example
+
+# Next.js scaffold
+/out/
+/build
+.vercel
+*.tsbuildinfo
+next-env.d.ts
+.DS_Store
+*.pem
+npm-debug.log*
