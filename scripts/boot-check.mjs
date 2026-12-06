@@ -83,6 +83,10 @@ const checks = [
   { name: "/login is 404 on a wedding subdomain", host: `ram-sita.localhost:${port}`, path: "/login", status: 404 },
   { name: "/dashboard is 404 on a wedding subdomain", host: `ram-sita.localhost:${port}`, path: "/dashboard", status: 404 },
   { name: "/auth/confirm is 404 on a wedding subdomain", host: `ram-sita.localhost:${port}`, path: "/auth/confirm", status: 404 },
+  // The couple's editor (N7).
+  { name: "/dashboard/w/x signed out redirects to /login", host: `localhost:${port}`, path: "/dashboard/w/x", status: 307, location: "/login?next=/dashboard/w/x", sameOrigin: true },
+  { name: "/dashboard/w/ram-sita signed out redirects to /login", host: `localhost:${port}`, path: "/dashboard/w/ram-sita", status: 307, location: "/login?next=/dashboard/w/ram-sita", sameOrigin: true },
+  { name: "/dashboard/w/x is 404 on a wedding subdomain", host: `ram-sita.localhost:${port}`, path: "/dashboard/w/x", status: 404 },
 ];
 
 const inUse = await new Promise((resolve) => {

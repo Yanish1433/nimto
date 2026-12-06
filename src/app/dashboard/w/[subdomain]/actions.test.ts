@@ -1,0 +1,147 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { createSupabaseServerClient } from "../../../../lib/supabase/server";
+import { addEvent, addSection, moveEvent, saveEventField, saveSectionField, saveWeddingDate, saveWeddingField } from "./actions";
+
+// The Supabase client is mocked: these tests never reach a real client or the network.
+vi.mock("../../../../lib/supabase/server", () => ({ createSupabaseServerClient: vi.fn() }));
+const createClient = vi.mocked(createSupabaseServerClient);
+
+const WID = "11111111-1111-4111-8111-111111111111";
+const EID = "22222222-2222-4222-8222-222222222222";
+
+type Call = { table: string; op: string; payload?: unknown; filters: [string, unknown][] };
+
+// A stand-in for the query builder that records every write and answers `rows`.
+function fakeClient({ user = { id: "u1" } as object | null, rows = [{ id: WID }] as unknown[], error = null as object | null } = {}) {
+  const calls: Call[] = [];
+  const client = {
+    auth: { getUser: async () => ({ data: { user } }) },
+    from(table: string) {
+      const call: Call = { table, op: "select", filters: [] };
+      calls.push(call);
+      const q = {
+        select: () => q,
+        update: (payload: unknown) => ((call.op = "update"), (call.payload = payload), q),
+        insert: (payload: unknown) => ((call.op = "insert"), (call.payload = payload), q),
+        delete: () => ((call.op = "delete"), q),
+        eq: (column: string, value: unknown) => (call.filters.push([column, value]), q),
+        order: () => q,
+        limit: () => q,
+        single: async () => ({ data: rows[0], error }),
+        maybeSingle: async () => ({ data: rows[0] ?? null, error }),
+        then: (resolve: (v: unknown) => void) => resolve({ data: rows, error }),
+      };
+      return q;
+    },
+  };
+  createClient.mockResolvedValue(client as never);
+  return calls;
+}
+
+const writes = (calls: Call[]) => calls.filter((c) => c.op !== "select");
+
+beforeEach(() => {
+  vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://example.supabase.co");
+  vi.stubEnv("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "sb_publishable_test");
+  vi.stubGlobal("fetch", () => {
+    throw new Error("no network in tests");
+  });
+});
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
+  createClient.mockReset();
+});
+
+describe("editor Server Actions", () => {
+  it("write only the one allowed column, by id", async () => {
+    const calls = fakeClient();
+    expect(await saveWeddingField(WID, "city", " Pokhara ")).toEqual({ ok: true });
+    expect(writes(calls)).toEqual([{ table: "weddings", op: "update", payload: { city: "Pokhara" }, filters: [["id", WID]] }]);
+  });
+
+  it("never write is_paid, status, template, subdomain or id", async () => {
+    for (const column of ["is_paid", "status", "template", "subdomain", "id"]) {
+      const calls = fakeClient();
+      const result = await saveWeddingField(WID, column, "x");
+      expect(result).toEqual({ ok: false, error: "That field can't be changed here.", retry: false });
+      expect(writes(calls)).toEqual([]);
+    }
+    for (const column of ["wedding_id", "sort", "id"]) {
+      const calls = fakeClient();
+      expect((await saveEventField(EID, column, WID)).ok).toBe(false);
+      expect((await saveSectionField(EID, column, WID)).ok).toBe(false);
+      expect(writes(calls)).toEqual([]);
+    }
+  });
+
+  it("check the user with getUser before any write", async () => {
+    const calls = fakeClient({ user: null });
+    // Signed out is never retried on its own: the page asks the couple to sign in again.
+    expect(await saveWeddingField(WID, "city", "Pokhara")).toEqual({
+      ok: false,
+      error: "You've been signed out. Sign in again; your text is still here.",
+      retry: false,
+      signedOut: true,
+    });
+    expect(writes(calls)).toEqual([]);
+  });
+
+  it("report a save that RLS matched to no row (someone else's wedding)", async () => {
+    fakeClient({ rows: [] });
+    expect(await saveWeddingField(WID, "city", "Pokhara")).toEqual({
+      ok: false,
+      error: "This isn't in your wedding any more. Reload the page.",
+      retry: false,
+    });
+  });
+
+  it("refuse a malformed id without asking the database", async () => {
+    const calls = fakeClient();
+    expect((await saveWeddingField("1 or 1=1", "city", "x")).ok).toBe(false);
+    expect(calls).toEqual([]);
+  });
+
+  it("refuse a javascript: map link before the database", async () => {
+    const calls = fakeClient();
+    expect(await saveWeddingField(WID, "map_url", "javascript:alert(1)")).toMatchObject({ ok: false, retry: false });
+    expect(await saveEventField(EID, "map_url", "javascript:alert(1)")).toMatchObject({ ok: false, retry: false });
+    expect(writes(calls)).toEqual([]);
+  });
+
+  it("turn a database limit (23514) into a plain error, and other failures into a retry", async () => {
+    fakeClient({ error: { code: "23514" } });
+    expect(await saveSectionField(EID, "body_en", "x")).toMatchObject({ ok: false, retry: false });
+    fakeClient({ error: { code: "57014" } });
+    expect(await saveSectionField(EID, "body_en", "x")).toMatchObject({ ok: false, retry: true });
+  });
+
+  it("work out the BS date on the server from the AD date", async () => {
+    const calls = fakeClient();
+    expect(await saveWeddingDate(WID, "2027-04-22")).toEqual({ ok: true });
+    expect(writes(calls)[0].payload).toEqual({ date_ad: "2027-04-22", date_bs: "2084-01-09" });
+    expect(await saveWeddingDate(WID, "")).toEqual({ ok: true });
+    expect(writes(calls)[1].payload).toEqual({ date_ad: null, date_bs: null });
+    expect(await saveWeddingDate(WID, "1900-01-01")).toEqual({ ok: false, error: "Dates from 2000 to 2099 BS only", retry: false });
+    expect(writes(calls)).toHaveLength(2);
+  });
+
+  it("add an event with only its name, wedding id and the next sort", async () => {
+    const calls = fakeClient({ rows: [{ sort: 4, id: EID, name: "Janti" }] });
+    expect((await addEvent(WID, "Janti")).ok).toBe(true);
+    expect(writes(calls)).toEqual([{ table: "events", op: "insert", payload: { name: "Janti", wedding_id: WID, sort: 5 }, filters: [] }]);
+  });
+
+  it("add only a known section type", async () => {
+    const calls = fakeClient();
+    expect((await addSection(WID, "payment")).ok).toBe(false);
+    expect(writes(calls)).toEqual([]);
+  });
+
+  it("move writes only sort", async () => {
+    const calls = fakeClient({ rows: [{ id: EID, wedding_id: WID, sort: 0 }] });
+    await moveEvent(EID, 1);
+    for (const w of writes(calls)) expect(Object.keys(w.payload as object)).toEqual(["sort"]);
+  });
+});

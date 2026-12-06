@@ -46,7 +46,7 @@ export default function Dabu({ wedding }: { wedding: Wedding }) {
           <p>
             {venue}, {city}
             <br />
-            <a href={mapUrl}>Open in maps</a>
+            {mapUrl.startsWith("https://") && <a href={mapUrl}>Open in maps</a>}
           </p>
         </div>
       </header>

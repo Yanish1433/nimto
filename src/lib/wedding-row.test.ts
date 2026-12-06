@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { formatDateAd, formatEventTime, weddingFromRow, type WeddingRow } from "./wedding-row";
+import { nepalLocalToUtc } from "./nepal-time";
+import { bySortThenId, formatDateAd, formatDateBs, formatEventTime, weddingFromRow, type WeddingRow } from "./wedding-row";
 
 const full: WeddingRow = {
   subdomain: "hari-gita",
@@ -18,10 +19,10 @@ const full: WeddingRow = {
     { id: "e1", name: "Mehendi", starts_at: "2027-04-21T10:15:00Z", venue: "Home", dress_code: "Green", sort: 1 },
   ],
   sections: [
-    { type: "info", title: "Getting there", body_en: "Parking is free.", body_ne: "पार्किङ निःशुल्क।", sort: 1 },
-    { type: "story", title: null, body_en: "Second story", body_ne: "दोस्रो", sort: 5 },
-    { type: "story", title: null, body_en: "We met in Pokhara.", body_ne: "हामी पोखरामा भेटियौं।", sort: 0 },
-    { type: "faq", title: "FAQ", body_en: "Ignored for now", body_ne: null, sort: 0 },
+    { id: "s1", type: "info", title: "Getting there", body_en: "Parking is free.", body_ne: "पार्किङ निःशुल्क।", sort: 1 },
+    { id: "s2", type: "story", title: null, body_en: "Second story", body_ne: "दोस्रो", sort: 5 },
+    { id: "s3", type: "story", title: null, body_en: "We met in Pokhara.", body_ne: "हामी पोखरामा भेटियौं।", sort: 0 },
+    { id: "s4", type: "faq", title: "FAQ", body_en: "Ignored for now", body_ne: null, sort: 0 },
   ],
 };
 
@@ -62,6 +63,32 @@ describe("weddingFromRow", () => {
     expect(wedding.info).toEqual({ title: "", body: "" });
   });
 
+  it("shows what the editor writes on the guest page", () => {
+    // The editor stores date_bs as YYYY-MM-DD BS and event times typed in Nepal time.
+    const wedding = weddingFromRow({
+      ...full,
+      date_ad: "2027-04-22",
+      date_bs: "2084-01-09",
+      events: [{ id: "e1", name: "Janti", starts_at: nepalLocalToUtc("2027-04-22T11:00"), venue: "Ghar", dress_code: "Daura", sort: 0 }],
+    });
+    expect(wedding.date).toEqual({ ad: "22 April 2027", bs: "९ बैशाख २०८४" });
+    expect(wedding.mapUrl).toBe("https://maps.google.com/?q=Pokhara");
+    expect(wedding.events).toEqual([{ id: "e1", name: "Janti", time: "Thu 22 April, 11:00 AM", venue: "Ghar", dressCode: "Daura" }]);
+  });
+
+  it("breaks equal sort values by id, like Postgres order by sort, id", () => {
+    const a = "0b7c6d00-0000-4000-8000-000000000001";
+    const b = "a1000000-0000-4000-8000-000000000002";
+    const c = "F2000000-0000-4000-8000-000000000003"; // upper case still compares as Postgres does
+    const event = (id: string, sort: number) => ({ id, name: id, starts_at: null, venue: null, dress_code: null, sort });
+    for (const events of [[event(c, 0), event(b, 0), event(a, 0)], [event(b, 0), event(a, 0), event(c, 0)]]) {
+      expect(weddingFromRow({ ...full, events }).events.map((e) => e.id)).toEqual([a, b, c]);
+    }
+    expect([event(b, 1), event(a, 2), event(c, 0)].sort(bySortThenId).map((e) => e.id)).toEqual([c, b, a]);
+    const story = (id: string, body: string) => ({ id, type: "story", title: null, body_en: body, body_ne: null, sort: 0 });
+    expect(weddingFromRow({ ...full, sections: [story(b, "second"), story(a, "first")] }).story.en).toBe("first");
+  });
+
   it("treats missing events as none", () => {
     expect(weddingFromRow({ ...full, events: null }).events).toEqual([]);
   });
@@ -78,6 +105,12 @@ describe("formatters", () => {
     // 18:30 UTC is 00:15 the next day in Kathmandu (UTC+5:45).
     expect(formatEventTime("2027-04-21T18:30:00Z")).toBe("Thu 22 April, 12:15 AM");
     expect(formatEventTime("not a date")).toBe("");
+  });
+  it("prints a stored BS date in Nepali, and leaves any other text as it is", () => {
+    expect(formatDateBs("2084-01-09")).toBe("९ बैशाख २०८४");
+    expect(formatDateBs("2083-11-08")).toBe("८ फागुन २०८३");
+    expect(formatDateBs("९ बैशाख २०८४")).toBe("९ बैशाख २०८४");
+    expect(formatDateBs(null)).toBe("");
   });
   it("prints the AD date without shifting a day", () => {
     expect(formatDateAd("2027-01-01")).toBe("1 January 2027");
