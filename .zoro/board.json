@@ -91,17 +91,20 @@
       "id": "N4",
       "title": "Premium template Dabu + template registry + second sample wedding",
       "kind": "ship",
-      "status": "queued",
+      "status": "landed",
       "model": "sonnet",
       "backend": "herdr",
       "branch": "zr/N4",
-      "bounces": 0,
+      "bounces": 1,
       "captainMode": false,
-      "note": "queued behind N3 (crew cap 1; boot-check overlap)",
+      "note": "queued behind N3 (crew cap 1; boot-check overlap) | bounce 1: fonts of both templates on every page (must-fix), tests, petals, and Newari craft redesign; see briefs/N4-bounce1.md",
       "gate": "",
-      "commit": "",
+      "commit": "1c2c6f1",
       "created": "2026-12-06T14:29:15.473Z",
-      "updated": "2026-12-06T14:29:15.578Z"
+      "updated": "2026-12-06T15:27:55.045Z",
+      "blockedBy": [
+        "N4-MERGE"
+      ]
     },
     {
       "id": "N3-CHECK",
@@ -118,6 +121,22 @@
       "commit": "",
       "created": "2026-12-06T14:40:51.969Z",
       "updated": "2026-12-06T14:42:44.592Z"
+    },
+    {
+      "id": "N4-CHECK",
+      "title": "Fresh check of N4",
+      "kind": "scout",
+      "status": "landed",
+      "model": "sonnet",
+      "backend": "herdr",
+      "branch": "zr/N4-CHECK",
+      "bounces": 0,
+      "captainMode": false,
+      "note": "",
+      "gate": "",
+      "commit": "",
+      "created": "2026-12-06T15:18:31.737Z",
+      "updated": "2026-12-06T15:21:01.234Z"
     }
   ],
   "waiting": [
@@ -162,6 +181,13 @@
       "id": "N3-MERGE",
       "text": "Merge N3 into main and push? A) merge+push B) hold",
       "since": "2026-12-06T14:56:57.879Z",
+      "done": false
+    },
+    {
+      "n": 5,
+      "id": "N4-MERGE",
+      "text": "Merge N4 (Dabu premium template) into main and push? A) merge+push B) hold",
+      "since": "2026-12-06T15:26:11.008Z",
       "done": false
     }
   ],
