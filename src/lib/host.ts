@@ -50,6 +50,7 @@ export function parseHost(
 
   if (h === app) return { kind: "app" };
   if (app === root && h === `www.${root}`) return { kind: "app" };
+  // Documentation: the check below would also reject it. The bare root is the portfolio when the app host differs.
   if (h === root) return { kind: "invalid" };
 
   const suffix = `.${root}`;

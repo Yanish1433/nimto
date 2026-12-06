@@ -15,7 +15,7 @@ const anek = Anek_Devanagari({
 });
 
 // The sample wedding lives one subdomain below the root domain (same source as the middleware).
-const rootDomain = process.env.NEXT_PUBLIC_ROOT_DOMAIN || DEFAULT_ROOT_DOMAIN;
+const rootDomain = (process.env.NEXT_PUBLIC_ROOT_DOMAIN || DEFAULT_ROOT_DOMAIN).toLowerCase().replace(/\.$/, "");
 const proto = rootDomain.startsWith("localhost") ? "http" : "https";
 const sampleUrl = `${proto}://${sampleWedding.slug}.${rootDomain}`;
 

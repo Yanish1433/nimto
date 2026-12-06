@@ -1,0 +1,14 @@
+{
+	// Local preview only (npm run preview). Same as wrangler.jsonc but without routes:
+	// with routes, `wrangler dev` rewrites the Host header to the first route's host,
+	// which would hide the subdomain being tested.
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"main": ".open-next/worker.js",
+	"name": "nimto",
+	"compatibility_date": "2026-12-01",
+	"compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+	"assets": {
+		"directory": ".open-next/assets",
+		"binding": "ASSETS"
+	}
+}

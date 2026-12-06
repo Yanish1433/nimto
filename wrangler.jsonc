@@ -9,15 +9,11 @@
 		"binding": "ASSETS"
 	},
 	// yanish.com.np and www are the portfolio and are not served by this Worker.
-	// WARNING: "*.yanish.com.np/*" also matches www: add a dashboard route "www.yanish.com.np/*"
-	// with Worker = None (Workers Routes), or the portfolio breaks.
+	// WARNING: "*.yanish.com.np/*" also matches www. Before the first deploy, add the zone route
+	// "www.yanish.com.np/*" with Worker = None (zone > Workers Routes), or the portfolio breaks.
+	// The hosts (NEXT_PUBLIC_ROOT_DOMAIN, NEXT_PUBLIC_APP_HOST) are set in scripts/deploy.mjs.
 	"routes": [
 		{ "pattern": "nimto.yanish.com.np/*", "zone_name": "yanish.com.np" },
 		{ "pattern": "*.yanish.com.np/*", "zone_name": "yanish.com.np" }
-	],
-	// NEXT_PUBLIC_ values are inlined at build time: the build must read the same values (see .env.example).
-	"vars": {
-		"NEXT_PUBLIC_ROOT_DOMAIN": "yanish.com.np",
-		"NEXT_PUBLIC_APP_HOST": "nimto.yanish.com.np"
-	}
+	]
 }
