@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getWeddingBySlug } from "@/lib/wedding";
-import Sindoor from "@/templates/sindoor/Sindoor";
+import { templates } from "@/templates";
 
 export async function generateMetadata({ params }: PageProps<"/w/[slug]">): Promise<Metadata> {
   const { slug } = await params;
@@ -18,5 +18,6 @@ export default async function WeddingPage({ params }: PageProps<"/w/[slug]">) {
   const { slug } = await params;
   const wedding = getWeddingBySlug(slug);
   if (!wedding) notFound();
-  return <Sindoor wedding={wedding} />;
+  const Template = templates[wedding.template].component;
+  return <Template wedding={wedding} />;
 }
