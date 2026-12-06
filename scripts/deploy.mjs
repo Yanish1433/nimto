@@ -3,19 +3,22 @@
 // (NEXT_PUBLIC_ values are fixed at build time, and variables already in the environment win over .env files).
 // Usage: npm run deploy   (needs `npx wrangler login` first, and the two Supabase values below in the environment)
 import { spawnSync } from "node:child_process";
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { deployProblems } from "./deploy-guard.mjs";
 
 // The Supabase URL and publishable key are public by design (RLS guards the data), but they come from the
 // environment (passed to the build by ...process.env below) so this file names no project.
-// Never put the secret key here or in any NEXT_PUBLIC_ value.
-const supabase = ["NEXT_PUBLIC_SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY"];
-const missing = supabase.filter((name) => !process.env[name]);
-if (missing.length) {
-  console.error(`Set ${missing.join(" and ")} in the environment before deploying (Supabase > Project Settings > API).`);
-  process.exit(1);
-}
-if (process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY.startsWith("sb_secret_")) {
-  console.error("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY holds a secret key. Use the publishable key (sb_publishable_...).");
+// The guard also refuses a secret key in any .env* file: the OpenNext build compiles those into the Worker.
+const root = fileURLToPath(new URL("..", import.meta.url));
+const envFiles = readdirSync(root, { withFileTypes: true })
+  .filter((entry) => entry.isFile() && entry.name.startsWith(".env"))
+  .map((entry) => ({ name: entry.name, text: readFileSync(join(root, entry.name), "utf8") }));
+const problems = deployProblems({ envFiles, env: process.env });
+if (problems.length) {
+  for (const problem of problems) console.error(problem);
+  console.error("Deploy stopped before building.");
   process.exit(1);
 }
 
