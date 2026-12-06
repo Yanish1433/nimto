@@ -1,0 +1,213 @@
+"use client";
+
+import Link from "next/link";
+import { useId, useState } from "react";
+import { adToBs, BS_MAX_YEAR, BS_MIN_YEAR, BS_MONTHS, bsMonthLength, bsToAd, BsDateError, formatBsNepali, type BsDate } from "@/lib/bs-date";
+import { brandFontClasses } from "@/lib/brand-fonts";
+import { saveWeddingDate, saveWeddingField } from "./actions";
+import { AutoField, inputClass, SaveStatus, useAutosave } from "./autosave";
+import type { EditorWedding, SaveResult } from "./editor-types";
+import { EventsEditor, SectionsEditor } from "./lists";
+
+export function EditorView({ wedding }: { wedding: EditorWedding }) {
+  const field = (column: string) => (value: string) => saveWeddingField(wedding.id, column, value);
+  return (
+    <main className={`${brandFontClasses} mx-auto min-h-screen max-w-xl px-4 py-8 text-body leading-relaxed sm:px-6`}>
+      <Link href="/dashboard" className="font-semibold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sindoor">
+        ← Your weddings
+      </Link>
+      <h1 className="mt-4 font-display text-h2 leading-tight font-semibold break-words">Edit {wedding.subdomain}</h1>
+      <p className="mt-1 text-caption">
+        {wedding.status === "published" ? "Published" : "Draft"}. Every field saves by itself as you type.
+      </p>
+
+      <Card title="The couple" id="couple">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <AutoField label="First name (English)" initial={wedding.couple_first_en} save={field("couple_first_en")} autoComplete="off" />
+          <AutoField label="पहिलो नाम (नेपाली)" lang="ne" initial={wedding.couple_first_ne} save={field("couple_first_ne")} autoComplete="off" />
+          <AutoField label="Second name (English)" initial={wedding.couple_second_en} save={field("couple_second_en")} autoComplete="off" />
+          <AutoField label="दोस्रो नाम (नेपाली)" lang="ne" initial={wedding.couple_second_ne} save={field("couple_second_ne")} autoComplete="off" />
+        </div>
+      </Card>
+
+      <Card title="The day" id="day">
+        <WeddingDate weddingId={wedding.id} initial={wedding.date_ad ?? ""} />
+        <AutoField label="City" initial={wedding.city ?? ""} save={field("city")} autoComplete="address-level2" />
+        <AutoField label="Venue" initial={wedding.venue ?? ""} save={field("venue")} />
+        <AutoField
+          label="Google Maps link"
+          hint="In Google Maps, tap Share and copy the link. It starts with https://"
+          type="url"
+          inputMode="url"
+          initial={wedding.map_url ?? ""}
+          save={field("map_url")}
+          placeholder="https://maps.app.goo.gl/…"
+        />
+        <AutoField label="Contact number" type="tel" inputMode="tel" autoComplete="tel" initial={wedding.contact ?? ""} save={field("contact")} />
+        <Language initial={wedding.language_default} save={field("language_default")} />
+      </Card>
+
+      <Card title="Events" id="events">
+        <EventsEditor weddingId={wedding.id} initial={wedding.events} />
+      </Card>
+
+      <Card title="Story and info" id="sections">
+        <SectionsEditor weddingId={wedding.id} initial={wedding.sections} />
+      </Card>
+    </main>
+  );
+}
+
+function Card({ title, id, children }: { title: string; id: string; children: React.ReactNode }) {
+  return (
+    <section aria-labelledby={`${id}-heading`} className="mt-8 space-y-4 rounded-md border border-masi/30 bg-patra p-4 sm:p-5">
+      <h2 id={`${id}-heading`} className="font-display text-h3 leading-tight font-semibold">
+        {title}
+      </h2>
+      {children}
+    </section>
+  );
+}
+
+const longAd = (ad: string) =>
+  new Date(`${ad}T00:00:00Z`).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+
+function toBs(ad: string): BsDate | null {
+  try {
+    return ad ? adToBs(ad) : null;
+  } catch (err) {
+    if (err instanceof BsDateError) return null;
+    throw err;
+  }
+}
+
+const YEARS = Array.from({ length: BS_MAX_YEAR - BS_MIN_YEAR + 1 }, (_, i) => BS_MIN_YEAR + i);
+
+// One stored fact, the AD date; the BS date is worked out from it (here for the page, on the server for storage).
+// Either side can be entered and the other follows.
+function WeddingDate({ weddingId, initial }: { weddingId: string; initial: string }) {
+  const id = useId();
+  const date = useAutosave(initial, (ad) => saveWeddingDate(weddingId, ad));
+  const fromAd = toBs(date.value);
+  // A half-picked BS date (say, a year with no month yet) lives here until it is complete.
+  const [draft, setDraft] = useState<Partial<BsDate> | null>(null);
+  const bs: Partial<BsDate> = draft ?? fromAd ?? {};
+
+  function pickBs(part: keyof BsDate, raw: string) {
+    const next = { ...bs, [part]: raw ? Number(raw) : undefined };
+    if (next.year && next.month && next.day) {
+      const day = Math.min(next.day, bsMonthLength(next.year, next.month));
+      setDraft(null);
+      date.change(bsToAd({ year: next.year, month: next.month, day }), true);
+    } else {
+      setDraft(next);
+    }
+  }
+
+  const days = bs.year && bs.month ? bsMonthLength(bs.year, bs.month) : 32;
+  const select = `${inputClass} pr-2`;
+  return (
+    <fieldset aria-describedby={`${id}-status ${id}-both`}>
+      <legend className="font-semibold">Wedding date</legend>
+      <p id={`${id}-both`} className="text-caption">
+        Enter it in either calendar. The other fills in by itself.
+      </p>
+      <div className="mt-2">
+        <label htmlFor={`${id}-ad`} className="block text-caption font-semibold">
+          AD (English calendar)
+        </label>
+        <input
+          id={`${id}-ad`}
+          type="date"
+          value={date.value}
+          onChange={(e) => {
+            setDraft(null);
+            date.change(e.target.value);
+          }}
+          onBlur={date.flush}
+          aria-invalid={date.state.kind === "invalid" ? true : undefined}
+          className={inputClass}
+        />
+      </div>
+      <div className="mt-3 grid grid-cols-[5.25rem_1fr_4.25rem] gap-2">
+        <div>
+          <label htmlFor={`${id}-y`} className="block text-caption font-semibold">
+            BS year <span lang="ne">(साल)</span>
+          </label>
+          <select id={`${id}-y`} value={bs.year ?? ""} onChange={(e) => pickBs("year", e.target.value)} className={select}>
+            <option value="">—</option>
+            {YEARS.map((y) => (
+              <option key={y} value={y}>
+                {y}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label htmlFor={`${id}-m`} className="block text-caption font-semibold">
+            Month <span lang="ne">(महिना)</span>
+          </label>
+          <select id={`${id}-m`} value={bs.month ?? ""} onChange={(e) => pickBs("month", e.target.value)} className={select}>
+            <option value="">—</option>
+            {BS_MONTHS.map((m, i) => (
+              <option key={m.en} value={i + 1}>
+                {m.ne} · {m.en}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label htmlFor={`${id}-d`} className="block text-caption font-semibold">
+            Day <span lang="ne">(गते)</span>
+          </label>
+          <select id={`${id}-d`} value={bs.day ?? ""} onChange={(e) => pickBs("day", e.target.value)} className={select}>
+            <option value="">—</option>
+            {Array.from({ length: days }, (_, i) => i + 1).map((d) => (
+              <option key={d} value={d}>
+                {d}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+      {fromAd && !draft && (
+        <p className="mt-2 text-caption">
+          <span lang="ne" className="font-semibold">
+            {formatBsNepali(fromAd)}
+          </span>{" "}
+          · {fromAd.day} {BS_MONTHS[fromAd.month - 1].en} {fromAd.year} BS · {longAd(date.value)}
+        </p>
+      )}
+      <SaveStatus id={`${id}-status`} state={date.state} onRetry={date.flush} />
+    </fieldset>
+  );
+}
+
+function Language({ initial, save }: { initial: string; save: (value: string) => Promise<SaveResult> }) {
+  const id = useId();
+  const lang = useAutosave(initial, save);
+  return (
+    <fieldset aria-describedby={`${id}-status`}>
+      <legend className="font-semibold">Guest page opens in</legend>
+      <div className="mt-1 flex gap-6">
+        {[
+          { value: "en", label: "English" },
+          { value: "ne", label: "नेपाली", lang: "ne" },
+        ].map((o) => (
+          <label key={o.value} className="flex items-center gap-2 py-1" lang={o.lang}>
+            <input
+              type="radio"
+              name={`${id}-language`}
+              value={o.value}
+              checked={lang.value === o.value}
+              onChange={() => lang.change(o.value, true)}
+              className="size-5 accent-sindoor focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sindoor"
+            />
+            {o.label}
+          </label>
+        ))}
+      </div>
+      <SaveStatus id={`${id}-status`} state={lang.state} onRetry={lang.flush} />
+    </fieldset>
+  );
+}

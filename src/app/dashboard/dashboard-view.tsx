@@ -41,10 +41,18 @@ export function DashboardView({ email, weddings, rootDomain }: { email: string; 
                 >
                   {w.subdomain}.{rootDomain}
                 </a>
-                <span
-                  className={`rounded-full px-3 py-0.5 text-caption font-semibold ${w.status === "published" ? "bg-pati text-patra" : "bg-lokta text-masi"}`}
-                >
-                  {w.status === "published" ? "Published" : "Draft"}
+                <span className="flex items-center gap-3">
+                  <span
+                    className={`rounded-full px-3 py-0.5 text-caption font-semibold ${w.status === "published" ? "bg-pati text-patra" : "bg-lokta text-masi"}`}
+                  >
+                    {w.status === "published" ? "Published" : "Draft"}
+                  </span>
+                  <Link
+                    href={`/dashboard/w/${w.subdomain}`}
+                    className="rounded-md bg-sindoor px-4 py-2 font-semibold text-patra hover:underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-masi"
+                  >
+                    Edit
+                  </Link>
                 </span>
               </li>
             ))}
