@@ -61,6 +61,14 @@ describe("checkField", () => {
     }
   });
 
+  it("limits a map link to 2000 characters", () => {
+    for (const fields of [WEDDING_FIELDS, EVENT_FIELDS]) {
+      const link = (n: number) => "https://" + "a".repeat(n - "https://".length);
+      expect(checkField(fields, "map_url", link(2000)).ok).toBe(true);
+      expect(checkField(fields, "map_url", link(2001))).toEqual({ ok: false, error: "Use 2000 characters or fewer (now 2001)." });
+    }
+  });
+
   it("trims, keeps names as empty text and clears optional fields to null", () => {
     expect(checkField(WEDDING_FIELDS, "couple_first_en", "  Hari ")).toEqual({ ok: true, column: "couple_first_en", value: "Hari" });
     expect(checkField(WEDDING_FIELDS, "couple_first_en", "")).toEqual({ ok: true, column: "couple_first_en", value: "" });

@@ -6,6 +6,7 @@
 -- show plain-word errors; keep the two in step.
 --   * Lengths are char_length, so Nepali text counts letters, not bytes.
 --   * A map link must start with https://. A javascript: link would run on the guest page.
+--     It is at most 2000 characters.
 --   * date_bs is the BS date as YYYY-MM-DD.
 
 begin;
@@ -19,13 +20,15 @@ alter table public.weddings
   add constraint weddings_venue_length check (char_length(venue) <= 120),
   add constraint weddings_contact_length check (char_length(contact) <= 40),
   add constraint weddings_map_url_https check (map_url ~ '^https://'),
+  add constraint weddings_map_url_length check (char_length(map_url) <= 2000),
   add constraint weddings_date_bs_format check (date_bs ~ '^\d{4}-\d{2}-\d{2}$');
 
 alter table public.events
   add constraint events_name_length check (char_length(name) <= 80),
   add constraint events_venue_length check (char_length(venue) <= 120),
   add constraint events_dress_code_length check (char_length(dress_code) <= 120),
-  add constraint events_map_url_https check (map_url ~ '^https://');
+  add constraint events_map_url_https check (map_url ~ '^https://'),
+  add constraint events_map_url_length check (char_length(map_url) <= 2000);
 
 alter table public.sections
   add constraint sections_title_length check (char_length(title) <= 120),

@@ -111,6 +111,18 @@ begin
 
     denied := false;
     begin
+      update public.weddings set map_url = 'https://' || repeat('a', 1993) where id = wid; -- 2001 characters
+    exception when check_violation then denied := true;
+    end;
+    begin
+      insert into public.events (wedding_id, name, map_url) values (wid, 'Reception', 'https://' || repeat('a', 1993));
+      denied := false; -- the event took a 2001-character link
+    exception when check_violation then null;
+    end;
+    names := array_append(names, 'member cannot write a 2001-character map link'); results := array_append(results, denied);
+
+    denied := false;
+    begin
       update public.sections set body_ne = repeat('क', 6000) where id = section_id;
     exception when check_violation then denied := true;
     end;

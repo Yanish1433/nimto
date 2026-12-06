@@ -16,7 +16,7 @@ export const WEDDING_FIELDS = {
   couple_second_ne: text(80, false),
   city: text(120),
   venue: text(120),
-  map_url: { kind: "url", nullable: true },
+  map_url: { kind: "url", max: 2000, nullable: true },
   contact: text(40),
   language_default: { kind: "language", nullable: false },
 } satisfies Record<string, Rule>;
@@ -25,7 +25,7 @@ export const EVENT_FIELDS = {
   name: { kind: "required", max: 80, nullable: false },
   starts_at: { kind: "nepal-time", nullable: true },
   venue: text(120),
-  map_url: { kind: "url", nullable: true },
+  map_url: { kind: "url", max: 2000, nullable: true },
   dress_code: text(120),
 } satisfies Record<string, Rule>;
 
