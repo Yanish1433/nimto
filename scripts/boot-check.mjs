@@ -28,13 +28,20 @@ function get(host, path) {
         let body = "";
         res.setEncoding("utf8");
         res.on("data", (chunk) => (body += chunk));
-        res.on("end", () => resolve({ status: res.statusCode, body }));
+        res.on("end", () => resolve({ status: res.statusCode, body, headers: res.headers }));
       },
     );
     req.on("timeout", () => req.destroy(new Error("request timed out")));
     req.on("error", reject);
     req.end();
   });
+}
+
+// Location may be relative or absolute, encoded or not: compare the decoded path and query.
+function samePath(location, expected) {
+  if (!location) return false;
+  const u = new URL(location, "http://x");
+  return decodeURIComponent(u.pathname + u.search) === expected;
 }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -60,6 +67,14 @@ const checks = [
   { name: "reserved subdomain is 404", host: `admin.localhost:${port}`, path: "/", status: 404 },
   { name: "two-level subdomain is 404", host: `a.ram-sita.localhost:${port}`, path: "/", status: 404 },
   { name: "/w/... is blocked on the root host", host: `localhost:${port}`, path: "/w/ram-sita", status: 404 },
+  { name: "wedding pages set no cookies", host: `ram-sita.localhost:${port}`, path: "/", status: 200, noCookies: true },
+  // Sign-in (N6). No Supabase env here, so nobody can be signed in.
+  { name: "/login serves the email form", host: `localhost:${port}`, path: "/login", status: 200, texts: ['type="email"', 'name="email"', "Send me a sign-in link"] },
+  { name: "/dashboard signed out redirects to /login", host: `localhost:${port}`, path: "/dashboard", status: 307, location: "/login?next=/dashboard" },
+  { name: "a bad sign-in link goes back to /login", host: `localhost:${port}`, path: "/auth/confirm?token_hash=x&type=email&next=//evil.com", status: 307, location: "/login?error=link" },
+  { name: "/login is 404 on a wedding subdomain", host: `ram-sita.localhost:${port}`, path: "/login", status: 404 },
+  { name: "/dashboard is 404 on a wedding subdomain", host: `ram-sita.localhost:${port}`, path: "/dashboard", status: 404 },
+  { name: "/auth/confirm is 404 on a wedding subdomain", host: `ram-sita.localhost:${port}`, path: "/auth/confirm", status: 404 },
 ];
 
 const inUse = await new Promise((resolve) => {
@@ -89,7 +104,9 @@ try {
     if (server.exitCode !== null) throw new Error("the server exited during the checks");
     const res = await get(c.host, c.path);
     const ok = res.status === c.status && (c.texts ?? []).every((t) => res.body.includes(t)) &&
-      (c.absent ?? []).every((t) => !res.body.includes(t));
+      (c.absent ?? []).every((t) => !res.body.includes(t)) &&
+      (!c.location || samePath(res.headers.location, c.location)) &&
+      (!c.noCookies || !res.headers["set-cookie"]);
     console.log(`${ok ? "PASS" : "FAIL"}  ${c.name} (HTTP ${res.status})`);
     if (!ok) failed = true;
   }
