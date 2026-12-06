@@ -67,6 +67,22 @@
       "commit": "",
       "created": "2026-12-06T13:34:29.947Z",
       "updated": "2026-12-06T13:37:30.469Z"
+    },
+    {
+      "id": "N3",
+      "title": "Phase 0c: Cloudflare Workers (OpenNext) on yanish.com.np, local proof",
+      "kind": "ship",
+      "status": "queued",
+      "model": "sonnet",
+      "backend": "herdr",
+      "branch": "zr/N3",
+      "bounces": 0,
+      "captainMode": false,
+      "note": "",
+      "gate": "",
+      "commit": "",
+      "created": "2026-12-06T14:10:35.863Z",
+      "updated": "2026-12-06T14:10:35.863Z"
     }
   ],
   "waiting": [

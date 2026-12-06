@@ -6,3 +6,5 @@
 {"date":"2026-12-06T13:28:18.206Z","by":"captain","text":"Merge N1 and push to private repo","quote":"a"}
 {"date":"2026-12-06T13:37:34.170Z","by":"zoro","text":"N2 review optionals deferred: landing link from Host (dynamic /), garland #C46A00, BS spelling वैशाख"}
 {"date":"2026-12-06T14:01:16.741Z","by":"captain","text":"2026-12-06: rewrite 4 unpushed commits to drop N1 gate logs (private path), then push. Backup branch backup/pre-rewrite-n2.","quote":"a"}
+{"date":"2026-12-06T14:09:57.994Z","by":"captain","text":"2026-12-06: sample BS date confirmed correct.","quote":"1 Baisakh 2084 falls on Wednesday, 14 April 2027, placing 9 Baisakh 2084 on Thursday, 22 April 2027"}
+{"date":"2026-12-06T14:09:58.125Z","by":"captain","text":"2026-12-06: Cloudflare for hosting/DNS; root domain yanish.com.np for now (plan said nimto.com); Supabase project ref tccmdqozaositegprfti; repo confirmed private.","quote":"we'll be usind cloudfare fo all thr process ... yanish.com.np use this as domain like use my domain for now"}
