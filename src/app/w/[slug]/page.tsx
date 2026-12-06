@@ -5,7 +5,7 @@ import { templates } from "@/templates";
 
 export async function generateMetadata({ params }: PageProps<"/w/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  const wedding = getWeddingBySlug(slug);
+  const wedding = await getWeddingBySlug(slug);
   if (!wedding) return {};
   const { first, second } = wedding.couple;
   return {
@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: PageProps<"/w/[slug]">): Prom
 
 export default async function WeddingPage({ params }: PageProps<"/w/[slug]">) {
   const { slug } = await params;
-  const wedding = getWeddingBySlug(slug);
+  const wedding = await getWeddingBySlug(slug);
   if (!wedding) notFound();
   const Template = templates[wedding.template].component;
   return <Template wedding={wedding} />;

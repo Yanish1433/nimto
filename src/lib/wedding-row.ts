@@ -1,0 +1,112 @@
+import type { TemplateId, Wedding } from "./wedding";
+
+// The shape getWeddingBySlug selects from Supabase (see supabase/migrations/0001_weddings.sql).
+export type EventRow = {
+  id: string;
+  name: string;
+  starts_at: string | null;
+  venue: string | null;
+  dress_code: string | null;
+  sort: number;
+};
+
+export type SectionRow = {
+  type: string;
+  title: string | null;
+  body_en: string | null;
+  body_ne: string | null;
+  sort: number;
+};
+
+export type WeddingRow = {
+  subdomain: string;
+  template: string;
+  couple_first_en: string;
+  couple_first_ne: string;
+  couple_second_en: string;
+  couple_second_ne: string;
+  date_ad: string | null;
+  date_bs: string | null;
+  city: string | null;
+  venue: string | null;
+  map_url: string | null;
+  events: EventRow[] | null;
+  sections: SectionRow[] | null;
+};
+
+export const WEDDING_COLUMNS =
+  "subdomain, template, couple_first_en, couple_first_ne, couple_second_en, couple_second_ne, " +
+  "date_ad, date_bs, city, venue, map_url, " +
+  "events(id, name, starts_at, venue, dress_code, sort), sections(type, title, body_en, body_ne, sort)";
+
+const TEMPLATES: readonly TemplateId[] = ["sindoor", "dabu"];
+
+// Event times are shown in Nepal time, wherever the server runs.
+const EVENT_TIME = new Intl.DateTimeFormat("en-US", {
+  timeZone: "Asia/Kathmandu",
+  weekday: "short",
+  day: "numeric",
+  month: "long",
+  hour: "numeric",
+  minute: "2-digit",
+  hour12: true,
+});
+
+// date_ad is a plain date ("2027-04-22"); read and print it in UTC so it never shifts a day.
+const DATE_AD = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" });
+
+function parts(format: Intl.DateTimeFormat, date: Date): Record<string, string> {
+  return Object.fromEntries(format.formatToParts(date).map((p) => [p.type, p.value]));
+}
+
+// "2027-04-21T10:15:00Z" -> "Wed 21 April, 4:00 PM" (Nepal time), the same style as the samples.
+export function formatEventTime(startsAt: string | null): string {
+  if (!startsAt) return "";
+  const date = new Date(startsAt);
+  if (Number.isNaN(date.getTime())) return "";
+  const p = parts(EVENT_TIME, date);
+  return `${p.weekday} ${p.day} ${p.month}, ${p.hour}:${p.minute} ${p.dayPeriod}`;
+}
+
+// "2027-04-22" -> "22 April 2027".
+export function formatDateAd(dateAd: string | null): string {
+  if (!dateAd) return "";
+  const date = new Date(`${dateAd}T00:00:00Z`);
+  if (Number.isNaN(date.getTime())) return "";
+  const p = parts(DATE_AD, date);
+  return `${p.day} ${p.month} ${p.year}`;
+}
+
+function firstOfType(sections: SectionRow[], type: string): SectionRow | undefined {
+  return sections.filter((s) => s.type === type).sort((a, b) => a.sort - b.sort)[0];
+}
+
+export function weddingFromRow(row: WeddingRow): Wedding {
+  const template = (TEMPLATES as readonly string[]).includes(row.template) ? (row.template as TemplateId) : "sindoor";
+  const sections = row.sections ?? [];
+  const story = firstOfType(sections, "story");
+  const info = firstOfType(sections, "info");
+  return {
+    slug: row.subdomain,
+    template,
+    couple: {
+      first: { en: row.couple_first_en, ne: row.couple_first_ne },
+      second: { en: row.couple_second_en, ne: row.couple_second_ne },
+    },
+    date: { ad: formatDateAd(row.date_ad), bs: row.date_bs ?? "" },
+    city: row.city ?? "",
+    venue: row.venue ?? "",
+    mapUrl: row.map_url ?? "",
+    events: [...(row.events ?? [])]
+      .sort((a, b) => a.sort - b.sort)
+      .map((e) => ({
+        id: e.id,
+        name: e.name,
+        time: formatEventTime(e.starts_at),
+        venue: e.venue ?? "",
+        dressCode: e.dress_code ?? "",
+      })),
+    story: { en: story?.body_en ?? "", ne: story?.body_ne ?? "" },
+    info: { title: info?.title ?? "", body: info?.body_en ?? "" },
+  };
+}
