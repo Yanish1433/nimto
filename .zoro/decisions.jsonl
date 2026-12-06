@@ -16,3 +16,4 @@
 {"date":"2026-12-06T15:37:46.023Z","by":"captain","text":"AFK mode: keep N5 through verify and gate; queue merge and anything outward as waits; one report on return.","quote":"do it afk"}
 {"date":"2026-12-06T15:43:54.178Z","by":"zoro","text":"N5 deferred: premium template gating in DB (Phase 6), last-owner guard + invites (Phase 5), per-user wedding cap (N7), policy perf rewrite, setAll guard (N6)."}
 {"date":"2026-12-06T15:52:14.213Z","by":"zoro","text":"N5 bounce proved OpenNext compiles every .env* value into the Worker; moved SUPABASE_SECRET_KEY from .env.local to C:/wedding/.dev.vars (gitignored, not read by the build). Captain's keep-the-key decision unchanged."}
+{"date":"2026-12-06T16:08:53.170Z","by":"captain","text":"Authority card: merge auto-when-gate-green, push auto-private. Deploy stays ask.","quote":"merge each when its done dont ask my approval"}

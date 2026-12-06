@@ -1,8 +1,21 @@
 {
   "delivery": "gated",
-  "merge": "ask",
-  "push": "ask",
+  "merge": "auto-when-gate-green",
+  "push": "auto-private",
   "deploy": "ask",
   "visibility": "private",
-  "grants": []
+  "grants": [
+    {
+      "switch": "merge",
+      "value": "auto-when-gate-green",
+      "quote": "merge each when its done dont ask my approval",
+      "date": "2026-12-06"
+    },
+    {
+      "switch": "push",
+      "value": "auto-private",
+      "quote": "merge each when its done dont ask my approval",
+      "date": "2026-12-06"
+    }
+  ]
 }

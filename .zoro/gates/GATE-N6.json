@@ -1,0 +1,92 @@
+{
+  "id": "N6",
+  "branch": "zr/N6",
+  "branchSha": "d2baf4752b4099c11751637f6ede394a9de7f79d",
+  "mainSha": "09fdfb9969544c95e1e202dc75553aa3d06f6ede",
+  "startedAt": "2026-12-06T16:17:25.963Z",
+  "endedAt": "2026-12-06T16:18:33.928Z",
+  "steps": [
+    {
+      "name": "install",
+      "boot": false,
+      "exitCode": 0,
+      "timedOut": false,
+      "durationSec": 44.6,
+      "counts": {},
+      "expect": null,
+      "ok": true
+    },
+    {
+      "name": "lint",
+      "boot": false,
+      "exitCode": 0,
+      "timedOut": false,
+      "durationSec": 6,
+      "counts": {},
+      "expect": null,
+      "ok": true
+    },
+    {
+      "name": "typecheck",
+      "boot": false,
+      "exitCode": 0,
+      "timedOut": false,
+      "durationSec": 3.4,
+      "counts": {},
+      "expect": null,
+      "ok": true
+    },
+    {
+      "name": "unit",
+      "boot": false,
+      "exitCode": 0,
+      "timedOut": false,
+      "durationSec": 1.6,
+      "counts": {},
+      "expect": null,
+      "ok": true
+    },
+    {
+      "name": "build",
+      "boot": false,
+      "exitCode": 0,
+      "timedOut": false,
+      "durationSec": 10.3,
+      "counts": {},
+      "expect": null,
+      "ok": true
+    },
+    {
+      "name": "boot",
+      "boot": true,
+      "exitCode": 0,
+      "timedOut": false,
+      "durationSec": 1.2,
+      "counts": {},
+      "expect": null,
+      "ok": true
+    }
+  ],
+  "reruns": [],
+  "flakes": [],
+  "result": "ok",
+  "reason": "",
+  "expectFromBranch": [],
+  "branchProfileIgnored": [],
+  "floor": {
+    "findings": [],
+    "allowed": []
+  },
+  "size": {
+    "files": 19,
+    "lines": 813
+  },
+  "review": {
+    "needed": true,
+    "why": "19 files (more than 2); 813 changed lines (50 or more); touches src/app/auth/confirm/route.ts, src/app/login/actions.ts, src/app/login/login-form.tsx and 3 more"
+  },
+  "cleaned": [
+    ".next"
+  ],
+  "bootCheck": "passed"
+}
