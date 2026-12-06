@@ -1,4 +1,9 @@
+import { cache } from "react";
+import { isValidSlug } from "./host";
 import { sampleWeddings } from "./sample-wedding";
+import { supabaseEnv } from "./supabase/env";
+import { createSupabasePublicClient } from "./supabase/server";
+import { WEDDING_COLUMNS, weddingFromRow, type WeddingRow } from "./wedding-row";
 
 // Text in both scripts. Nepali is shown with lang="ne" so Devanagari renders with the right font.
 export type Bilingual = { en: string; ne: string };
@@ -27,7 +32,20 @@ export type Wedding = {
   info: { title: string; body: string };
 };
 
-// N3 swaps this for Supabase; callers only depend on the signature.
-export function getWeddingBySlug(slug: string): Wedding | null {
-  return sampleWeddings.find((w) => w.slug === slug) ?? null;
-}
+// The built-in samples first, then a published wedding from Supabase.
+// Without the Supabase env values (tests, the gate, the boot check) it serves the samples only and
+// never touches the network. cache() shares one lookup between generateMetadata and the page.
+export const getWeddingBySlug = cache(async (slug: string): Promise<Wedding | null> => {
+  const sample = sampleWeddings.find((w) => w.slug === slug);
+  if (sample) return sample;
+  if (!supabaseEnv() || !isValidSlug(slug)) return null;
+
+  const { data, error } = await createSupabasePublicClient()
+    .from("weddings")
+    .select(WEDDING_COLUMNS)
+    .eq("subdomain", slug)
+    .eq("status", "published")
+    .maybeSingle<WeddingRow>();
+  if (error) throw new Error(`Could not load wedding "${slug}": ${error.message}`);
+  return data ? weddingFromRow(data) : null;
+});

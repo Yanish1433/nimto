@@ -1,0 +1,86 @@
+import { describe, expect, it } from "vitest";
+import { formatDateAd, formatEventTime, weddingFromRow, type WeddingRow } from "./wedding-row";
+
+const full: WeddingRow = {
+  subdomain: "hari-gita",
+  template: "dabu",
+  couple_first_en: "Hari",
+  couple_first_ne: "हरि",
+  couple_second_en: "Gita",
+  couple_second_ne: "गीता",
+  date_ad: "2027-04-22",
+  date_bs: "९ बैशाख २०८४",
+  city: "Pokhara",
+  venue: "Lakeside Hall",
+  map_url: "https://maps.google.com/?q=Pokhara",
+  events: [
+    { id: "e2", name: "Reception", starts_at: "2027-04-22T13:15:00Z", venue: "Lakeside Hall", dress_code: "Formal", sort: 2 },
+    { id: "e1", name: "Mehendi", starts_at: "2027-04-21T10:15:00Z", venue: "Home", dress_code: "Green", sort: 1 },
+  ],
+  sections: [
+    { type: "info", title: "Getting there", body_en: "Parking is free.", body_ne: "पार्किङ निःशुल्क।", sort: 1 },
+    { type: "story", title: null, body_en: "Second story", body_ne: "दोस्रो", sort: 5 },
+    { type: "story", title: null, body_en: "We met in Pokhara.", body_ne: "हामी पोखरामा भेटियौं।", sort: 0 },
+    { type: "faq", title: "FAQ", body_en: "Ignored for now", body_ne: null, sort: 0 },
+  ],
+};
+
+describe("weddingFromRow", () => {
+  it("maps every field", () => {
+    expect(weddingFromRow(full)).toEqual({
+      slug: "hari-gita",
+      template: "dabu",
+      couple: { first: { en: "Hari", ne: "हरि" }, second: { en: "Gita", ne: "गीता" } },
+      date: { ad: "22 April 2027", bs: "९ बैशाख २०८४" },
+      city: "Pokhara",
+      venue: "Lakeside Hall",
+      mapUrl: "https://maps.google.com/?q=Pokhara",
+      events: [
+        { id: "e1", name: "Mehendi", time: "Wed 21 April, 4:00 PM", venue: "Home", dressCode: "Green" },
+        { id: "e2", name: "Reception", time: "Thu 22 April, 7:00 PM", venue: "Lakeside Hall", dressCode: "Formal" },
+      ],
+      story: { en: "We met in Pokhara.", ne: "हामी पोखरामा भेटियौं।" },
+      info: { title: "Getting there", body: "Parking is free." },
+    });
+  });
+
+  it("fills missing optional fields with empty text", () => {
+    const wedding = weddingFromRow({
+      ...full,
+      date_ad: null,
+      date_bs: null,
+      city: null,
+      venue: null,
+      map_url: null,
+      events: [{ id: "e1", name: "Janti", starts_at: null, venue: null, dress_code: null, sort: 0 }],
+      sections: null,
+    });
+    expect(wedding.date).toEqual({ ad: "", bs: "" });
+    expect([wedding.city, wedding.venue, wedding.mapUrl]).toEqual(["", "", ""]);
+    expect(wedding.events).toEqual([{ id: "e1", name: "Janti", time: "", venue: "", dressCode: "" }]);
+    expect(wedding.story).toEqual({ en: "", ne: "" });
+    expect(wedding.info).toEqual({ title: "", body: "" });
+  });
+
+  it("treats missing events as none", () => {
+    expect(weddingFromRow({ ...full, events: null }).events).toEqual([]);
+  });
+
+  it("falls back to sindoor for an unknown template", () => {
+    expect(weddingFromRow({ ...full, template: "royal" }).template).toBe("sindoor");
+    expect(weddingFromRow({ ...full, template: "" }).template).toBe("sindoor");
+    expect(weddingFromRow({ ...full, template: "sindoor" }).template).toBe("sindoor");
+  });
+});
+
+describe("formatters", () => {
+  it("shows event times in Nepal time", () => {
+    // 18:30 UTC is 00:15 the next day in Kathmandu (UTC+5:45).
+    expect(formatEventTime("2027-04-21T18:30:00Z")).toBe("Thu 22 April, 12:15 AM");
+    expect(formatEventTime("not a date")).toBe("");
+  });
+  it("prints the AD date without shifting a day", () => {
+    expect(formatDateAd("2027-01-01")).toBe("1 January 2027");
+    expect(formatDateAd("garbage")).toBe("");
+  });
+});
