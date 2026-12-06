@@ -28,7 +28,7 @@ describe("parseHost", () => {
     expect(parseHost("ram2sita2083.nimto.com", root)).toEqual(wedding("ram2sita2083"));
   });
   it("rejects reserved names", () => {
-    for (const name of ["app", "api", "admin", "dashboard", "mail", "static", "assets"]) {
+    for (const name of ["app", "api", "admin", "dashboard", "mail", "static", "assets", "nimto"]) {
       expect(parseHost(`${name}.nimto.com`, root)).toEqual({ kind: "invalid" });
     }
   });
@@ -65,6 +65,34 @@ describe("parseHost", () => {
   it("ignores a trailing dot", () => {
     expect(parseHost("nimto.com.", root)).toEqual({ kind: "app" });
     expect(parseHost("ram-sita.nimto.com.", root)).toEqual(wedding("ram-sita"));
+  });
+
+  describe("separate app host (portfolio on the root domain)", () => {
+    const domain = "yanish.com.np";
+    const appHost = "nimto.yanish.com.np";
+    const parse = (host: string) => parseHost(host, domain, false, appHost);
+
+    it("the app host is the app", () => {
+      expect(parse("nimto.yanish.com.np")).toEqual({ kind: "app" });
+      expect(parse("Nimto.Yanish.com.np:8787")).toEqual({ kind: "app" });
+    });
+    it("the bare root domain is never ours", () => {
+      expect(parse("yanish.com.np")).toEqual({ kind: "invalid" });
+      expect(parse("yanish.com.np:443")).toEqual({ kind: "invalid" });
+    });
+    it("www is never ours", () => {
+      expect(parse("www.yanish.com.np")).toEqual({ kind: "invalid" });
+    });
+    it("a wedding slug is a wedding", () => {
+      expect(parse("ram-sita.yanish.com.np")).toEqual(wedding("ram-sita"));
+      expect(parse("ram-sita.yanish.com.np:8787")).toEqual(wedding("ram-sita"));
+    });
+    it("a two-level subdomain of the app host is invalid", () => {
+      expect(parse("ram-sita.nimto.yanish.com.np")).toEqual({ kind: "invalid" });
+    });
+    it("another domain is invalid", () => {
+      expect(parse("nimto.example.com")).toEqual({ kind: "invalid" });
+    });
   });
 
   describe("IP hosts (development only)", () => {

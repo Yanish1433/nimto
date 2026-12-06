@@ -1,0 +1,19 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"main": ".open-next/worker.js",
+	"name": "nimto",
+	"compatibility_date": "2026-12-01",
+	"compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+	"assets": {
+		"directory": ".open-next/assets",
+		"binding": "ASSETS"
+	},
+	// yanish.com.np and www are the portfolio and are not served by this Worker.
+	// WARNING: "*.yanish.com.np/*" also matches www. Before the first deploy, add the zone route
+	// "www.yanish.com.np/*" with Worker = None (zone > Workers Routes), or the portfolio breaks.
+	// The hosts (NEXT_PUBLIC_ROOT_DOMAIN, NEXT_PUBLIC_APP_HOST) are set in scripts/deploy.mjs.
+	"routes": [
+		{ "pattern": "nimto.yanish.com.np/*", "zone_name": "yanish.com.np" },
+		{ "pattern": "*.yanish.com.np/*", "zone_name": "yanish.com.np" }
+	]
+}
