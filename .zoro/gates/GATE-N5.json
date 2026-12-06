@@ -1,0 +1,90 @@
+{
+  "id": "N5",
+  "branch": "zr/N5",
+  "branchSha": "dd4402faedf37acc5a485d933635cacefcc94fff",
+  "mainSha": "8047be237c0135a0038329994ae9b0b99912d9a0",
+  "startedAt": "2026-12-06T15:52:25.049Z",
+  "endedAt": "2026-12-06T15:56:28.304Z",
+  "steps": [
+    {
+      "name": "install",
+      "boot": false,
+      "exitCode": 0,
+      "timedOut": false,
+      "durationSec": 55,
+      "counts": {},
+      "expect": null,
+      "ok": true
+    },
+    {
+      "name": "lint",
+      "boot": false,
+      "exitCode": 0,
+      "timedOut": false,
+      "durationSec": 6.5,
+      "counts": {},
+      "expect": null,
+      "ok": true
+    },
+    {
+      "name": "typecheck",
+      "boot": false,
+      "exitCode": 0,
+      "timedOut": false,
+      "durationSec": 4.3,
+      "counts": {},
+      "expect": null,
+      "ok": true
+    },
+    {
+      "name": "unit",
+      "boot": false,
+      "exitCode": 0,
+      "timedOut": false,
+      "durationSec": 1.4,
+      "counts": {},
+      "expect": null,
+      "ok": true
+    },
+    {
+      "name": "build",
+      "boot": false,
+      "exitCode": 0,
+      "timedOut": false,
+      "durationSec": 9.6,
+      "counts": {},
+      "expect": null,
+      "ok": true
+    },
+    {
+      "name": "boot",
+      "boot": true,
+      "exitCode": 0,
+      "timedOut": false,
+      "durationSec": 1.1,
+      "counts": {},
+      "expect": null,
+      "ok": true
+    }
+  ],
+  "reruns": [],
+  "flakes": [],
+  "result": "ok",
+  "reason": "",
+  "expectFromBranch": [],
+  "branchProfileIgnored": [],
+  "floor": {
+    "findings": [],
+    "allowed": []
+  },
+  "size": {
+    "files": 16,
+    "lines": 1167
+  },
+  "review": {
+    "needed": true,
+    "why": "16 files (more than 2); 1167 changed lines (50 or more); touches .env.example, supabase/migrations/0001_weddings.sql, supabase/tests/rls_check.sql"
+  },
+  "cleaned": [],
+  "bootCheck": "passed"
+}

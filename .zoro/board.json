@@ -31,10 +31,7 @@
       "gate": "",
       "commit": "37c92de",
       "created": "2026-12-06T12:52:04.365Z",
-      "updated": "2026-12-06T14:01:03.910Z",
-      "blockedBy": [
-        "N2-MERGE"
-      ]
+      "updated": "2026-12-06T15:39:41.656Z"
     },
     {
       "id": "N1-CHECK",
@@ -82,10 +79,7 @@
       "gate": "",
       "commit": "ce57ccb",
       "created": "2026-12-06T14:10:35.863Z",
-      "updated": "2026-12-06T15:10:45.971Z",
-      "blockedBy": [
-        "N3-MERGE"
-      ]
+      "updated": "2026-12-06T15:39:41.737Z"
     },
     {
       "id": "N4",
@@ -101,10 +95,7 @@
       "gate": "",
       "commit": "1c2c6f1",
       "created": "2026-12-06T14:29:15.473Z",
-      "updated": "2026-12-06T15:27:55.045Z",
-      "blockedBy": [
-        "N4-MERGE"
-      ]
+      "updated": "2026-12-06T15:39:41.822Z"
     },
     {
       "id": "N3-CHECK",
@@ -142,17 +133,49 @@
       "id": "N5",
       "title": "Phase 1a: Supabase schema, RLS, data layer",
       "kind": "ship",
-      "status": "queued",
+      "status": "landed",
       "model": "sonnet",
       "backend": "herdr",
       "branch": "zr/N5",
+      "bounces": 1,
+      "captainMode": false,
+      "note": "bounce 1: checker: RLS proof can pass with wrong delete/events/sections policies; deploy may ship .env.local secret; eyJ key guard; sample slugs; error-path test",
+      "gate": "",
+      "commit": "45e2d63",
+      "created": "2026-12-06T15:31:14.182Z",
+      "updated": "2026-12-06T16:05:58.655Z"
+    },
+    {
+      "id": "N5-CHECK",
+      "title": "Fresh check of N5 RLS and data layer",
+      "kind": "scout",
+      "status": "verified",
+      "model": "opus",
+      "backend": "herdr",
+      "branch": "zr/N5-CHECK",
       "bounces": 0,
       "captainMode": false,
       "note": "",
       "gate": "",
       "commit": "",
-      "created": "2026-12-06T15:31:14.182Z",
-      "updated": "2026-12-06T15:31:14.182Z"
+      "created": "2026-12-06T15:39:59.220Z",
+      "updated": "2026-12-06T15:43:57.568Z"
+    },
+    {
+      "id": "N6",
+      "title": "Phase 1b: magic-link sign-in, dashboard, claim subdomain",
+      "kind": "ship",
+      "status": "running",
+      "model": "opus",
+      "backend": "herdr",
+      "branch": "zr/N6",
+      "bounces": 0,
+      "captainMode": false,
+      "note": "",
+      "gate": "",
+      "commit": "",
+      "created": "2026-12-06T16:00:26.054Z",
+      "updated": "2026-12-06T16:00:31.215Z"
     }
   ],
   "waiting": [
@@ -190,20 +213,49 @@
       "id": "N2-MERGE",
       "text": "Merge N2 into main and push? A) merge+push B) hold",
       "since": "2026-12-06T13:40:09.578Z",
-      "done": false
+      "done": true,
+      "closed": "2026-12-06T15:39:41.655Z",
+      "answer": "a"
     },
     {
       "n": 4,
       "id": "N3-MERGE",
       "text": "Merge N3 into main and push? A) merge+push B) hold",
       "since": "2026-12-06T14:56:57.879Z",
-      "done": false
+      "done": true,
+      "closed": "2026-12-06T15:39:41.736Z",
+      "answer": "a"
     },
     {
       "n": 5,
       "id": "N4-MERGE",
       "text": "Merge N4 (Dabu premium template) into main and push? A) merge+push B) hold",
       "since": "2026-12-06T15:26:11.008Z",
+      "done": true,
+      "closed": "2026-12-06T15:39:41.821Z",
+      "answer": "a"
+    },
+    {
+      "n": 6,
+      "id": "N5-MERGE",
+      "text": "Merge N5 (Supabase schema, RLS, data layer) into main and push?",
+      "since": "2026-12-06T15:56:33.775Z",
+      "done": true,
+      "closed": "2026-12-06T16:05:58.753Z",
+      "answer": "merge N5"
+    },
+    {
+      "n": 7,
+      "id": "GO-LIVE",
+      "text": "Go live needs Cloudflare dashboard steps first (wildcard * CNAME, www.yanish.com.np/* route = None) or www portfolio breaks; Chrome extension was not connected, wrangler cannot set these. Then deploy.",
+      "since": "2026-12-06T16:00:37.368Z",
+      "done": false
+    },
+    {
+      "n": 8,
+      "id": "SUPABASE-SQL",
+      "text": "Run 0001_weddings.sql then rls_check.sql (expect 35 rows pass=true) in Supabase SQL Editor; Chrome extension not connected so I could not.",
+      "since": "2026-12-06T16:00:37.452Z",
       "done": false
     }
   ],
