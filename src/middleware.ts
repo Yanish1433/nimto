@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { DEFAULT_ROOT_DOMAIN, parseHost } from "@/lib/host";
+import { DEFAULT_ROOT_DOMAIN, parseHost } from "./lib/host";
+import { refreshSession } from "./lib/supabase/middleware";
 
 const rootDomain = process.env.NEXT_PUBLIC_ROOT_DOMAIN || DEFAULT_ROOT_DOMAIN;
 const appHost = process.env.NEXT_PUBLIC_APP_HOST || rootDomain;
@@ -11,7 +12,7 @@ function notFound(request: NextRequest) {
   return NextResponse.rewrite(url, { status: 404 });
 }
 
-export function middleware(request: NextRequest) {
+export async function middleware(request: NextRequest) {
   const host = parseHost(
     request.headers.get("host") ?? "",
     rootDomain,
@@ -25,7 +26,8 @@ export function middleware(request: NextRequest) {
   if (host.kind === "app") {
     // /w/... is internal: wedding pages are only reachable through their subdomain.
     if (pathname === "/w" || pathname.startsWith("/w/")) return notFound(request);
-    return NextResponse.next();
+    // Sign-in lives on the app host only. Guest pages below never touch Supabase Auth or its cookies.
+    return refreshSession(request);
   }
 
   const url = request.nextUrl.clone();

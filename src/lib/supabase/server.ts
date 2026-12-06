@@ -4,8 +4,9 @@ import { cookies } from "next/headers";
 import { requireSupabaseEnv } from "./env";
 
 // Per-request client that acts as the signed-in user (session in cookies). Create one per request.
-// Cookie writes work in Server Functions and Route Handlers. Pages cannot set cookies, so the
-// session refresh for page renders belongs in middleware, which comes with sign-in (N6).
+// Cookie writes work in Server Functions and Route Handlers. Pages (Server Components) cannot set
+// cookies; there Next throws, and the write is dropped on purpose because the middleware has already
+// refreshed the session for this request (src/lib/supabase/middleware.ts). Any other error is rethrown.
 export async function createSupabaseServerClient() {
   const { url, key } = requireSupabaseEnv();
   const cookieStore = await cookies();
@@ -15,10 +16,19 @@ export async function createSupabaseServerClient() {
         return cookieStore.getAll();
       },
       setAll(cookiesToSet) {
-        for (const { name, value, options } of cookiesToSet) cookieStore.set(name, value, options);
+        try {
+          for (const { name, value, options } of cookiesToSet) cookieStore.set(name, value, options);
+        } catch (err) {
+          if (!isReadonlyCookiesError(err)) throw err;
+        }
       },
     },
   });
+}
+
+// Next's ReadonlyRequestCookiesError (not exported), thrown by cookies().set during a page render.
+function isReadonlyCookiesError(err: unknown): boolean {
+  return err instanceof Error && err.message.startsWith("Cookies can only be modified in a Server Action or Route Handler");
 }
 
 // Anonymous client for guest pages: no cookies, no session, so RLS shows published weddings only
