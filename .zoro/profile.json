@@ -15,5 +15,5 @@
       { "name": "boot", "cmd": "node scripts/boot-check.mjs", "env": { "PORT": "{PORT}" }, "boot": true, "timeoutMin": 5 }
     ]
   },
-  "dispatch": { "branchPrefix": "zr/" }
+  "dispatch": { "branchPrefix": "zr/", "trustWorktrees": true }
 }
