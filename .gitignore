@@ -20,3 +20,6 @@ next-env.d.ts
 .DS_Store
 *.pem
 npm-debug.log*
+
+# zoro gate step logs (they hold local paths)
+.zoro/gates/*/
