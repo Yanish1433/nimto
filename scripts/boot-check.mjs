@@ -1,0 +1,77 @@
+// Starts the built app with `next start` and checks the subdomain routing.
+// Usage: PORT=4310 node scripts/boot-check.mjs   (run `npm run build` first)
+import { spawn } from "node:child_process";
+import http from "node:http";
+import { fileURLToPath } from "node:url";
+
+const port = Number(process.env.PORT);
+if (!Number.isInteger(port) || port < 1 || port > 65535) {
+  console.error("Set PORT to a free port, e.g. PORT=4310");
+  process.exit(1);
+}
+
+// The Host header is set by hand, so we use http.request (fetch forbids it).
+function get(host, path) {
+  return new Promise((resolve, reject) => {
+    const req = http.request(
+      { host: "127.0.0.1", port, path, headers: { host }, timeout: 5000 },
+      (res) => {
+        let body = "";
+        res.setEncoding("utf8");
+        res.on("data", (chunk) => (body += chunk));
+        res.on("end", () => resolve({ status: res.statusCode, body }));
+      },
+    );
+    req.on("timeout", () => req.destroy(new Error("request timed out")));
+    req.on("error", reject);
+    req.end();
+  });
+}
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function waitUntilUp(server) {
+  for (let i = 0; i < 60; i++) {
+    if (server.exitCode !== null) throw new Error(`next start exited with code ${server.exitCode}`);
+    try {
+      await get(`localhost:${port}`, "/");
+      return;
+    } catch {
+      await sleep(500);
+    }
+  }
+  throw new Error("server did not answer within 30 seconds");
+}
+
+const checks = [
+  { name: "root host serves Nimto", host: `localhost:${port}`, path: "/", status: 200, text: "Nimto" },
+  { name: "subdomain serves the wedding", host: `ram-sita.localhost:${port}`, path: "/", status: 200, text: "Wedding: ram-sita" },
+  { name: "/w/... is blocked on the root host", host: `localhost:${port}`, path: "/w/ram-sita", status: 404 },
+];
+
+// Run Next's own entry file with the current node: no shell, so server.pid is the server itself.
+const nextBin = fileURLToPath(new URL("../node_modules/next/dist/bin/next", import.meta.url));
+const server = spawn(process.execPath, [nextBin, "start", "-p", String(port)], {
+  stdio: ["ignore", "inherit", "inherit"],
+});
+
+function killServer() {
+  if (server.exitCode === null) server.kill();
+}
+
+let failed = false;
+try {
+  await waitUntilUp(server);
+  for (const c of checks) {
+    const res = await get(c.host, c.path);
+    const ok = res.status === c.status && (!c.text || res.body.includes(c.text));
+    console.log(`${ok ? "PASS" : "FAIL"}  ${c.name} (HTTP ${res.status})`);
+    if (!ok) failed = true;
+  }
+} catch (err) {
+  console.error(`FAIL  ${err.message}`);
+  failed = true;
+} finally {
+  killServer();
+}
+process.exit(failed ? 1 : 0);
