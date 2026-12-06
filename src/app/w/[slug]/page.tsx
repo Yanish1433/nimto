@@ -10,7 +10,7 @@ export async function generateMetadata({ params }: PageProps<"/w/[slug]">): Prom
   const { first, second } = wedding.couple;
   return {
     title: `${first.en} & ${second.en} are getting married`,
-    description: `Join us on ${wedding.date.ad} in ${wedding.city}: ${wedding.events.map((e) => e.name).join(", ")}.`,
+    description: `${first.en} and ${second.en} are getting married in ${wedding.city}. ${wedding.events.length} ceremonies: ${wedding.events.map((e) => e.name).join(", ")}.`,
   };
 }
 

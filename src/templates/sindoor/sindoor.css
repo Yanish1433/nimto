@@ -102,14 +102,6 @@
 .sd-event p {
   margin: 0.25rem 0 0;
 }
-.sd-event dt {
-  display: inline;
-  font-weight: 700;
-}
-.sd-event dd {
-  display: inline;
-  margin: 0;
-}
 
 .sd-story p {
   margin: 0 0 1rem;
@@ -154,12 +146,21 @@
   place-items: center;
   perspective: 1400px;
   background: var(--sd-ivory);
-  animation: sd-fade 0.3s ease 1.6s forwards;
+  animation: sd-fade 0.3s ease 1.1s forwards;
 }
-.sd-card[data-skipped] {
+/* Skip works without JavaScript: the card is a label for this hidden checkbox. */
+.sd-skip {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+#sd-skip:checked + .sd-card {
   display: none;
 }
 .sd-inside {
+  display: block;
   text-align: center;
   padding: 1.5rem;
   color: var(--sd-ink);
@@ -168,6 +169,7 @@
   margin: 0;
 }
 .sd-inside .sd-card-names {
+  display: block;
   font-family: var(--font-rozha), Georgia, serif;
   font-size: 2.5rem;
   line-height: 1.3;
@@ -192,7 +194,7 @@
   padding-right: 0.75rem;
   border-right: 3px solid var(--sd-gold);
   transform-origin: left center;
-  animation: sd-swing-l 1.2s cubic-bezier(0.6, 0, 0.2, 1) 0.4s forwards;
+  animation: sd-swing-l 1.2s cubic-bezier(0.6, 0, 0.2, 1) 0.1s forwards;
 }
 .sd-door-r {
   right: 0;
@@ -200,7 +202,7 @@
   padding-left: 0.75rem;
   border-left: 3px solid var(--sd-gold);
   transform-origin: right center;
-  animation: sd-swing-r 1.2s cubic-bezier(0.6, 0, 0.2, 1) 0.4s forwards;
+  animation: sd-swing-r 1.2s cubic-bezier(0.6, 0, 0.2, 1) 0.1s forwards;
 }
 @keyframes sd-swing-l {
   to {

@@ -54,7 +54,7 @@ async function waitUntilUp(server) {
 
 const checks = [
   { name: "root host serves Nimto", host: `localhost:${port}`, path: "/", status: 200, texts: ["Nimto", "तपाईंको निम्तो"] },
-  { name: "subdomain serves the wedding", host: `ram-sita.localhost:${port}`, path: "/", status: 200, texts: ["Ram", "Mehendi"] },
+  { name: "subdomain serves the wedding", host: `ram-sita.localhost:${port}`, path: "/", status: 200, texts: [">Mehendi</h3>", "Dress code", "RSVP opens soon"] },
   { name: "unknown wedding slug is 404", host: `nobody-here.localhost:${port}`, path: "/", status: 404 },
   { name: "reserved subdomain is 404", host: `admin.localhost:${port}`, path: "/", status: 404 },
   { name: "two-level subdomain is 404", host: `a.ram-sita.localhost:${port}`, path: "/", status: 404 },
