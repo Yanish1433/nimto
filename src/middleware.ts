@@ -11,7 +11,11 @@ function notFound(request: NextRequest) {
 }
 
 export function middleware(request: NextRequest) {
-  const host = parseHost(request.headers.get("host") ?? "", rootDomain);
+  const host = parseHost(
+    request.headers.get("host") ?? "",
+    rootDomain,
+    process.env.NODE_ENV === "development",
+  );
   const { pathname } = request.nextUrl;
 
   if (host.kind === "invalid") return notFound(request);

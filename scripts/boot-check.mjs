@@ -1,12 +1,21 @@
 // Starts the built app with `next start` and checks the subdomain routing.
 // Usage: PORT=4310 node scripts/boot-check.mjs   (run `npm run build` first)
+// The build must use a localhost root domain (the default, or NEXT_PUBLIC_ROOT_DOMAIN=localhost:3000):
+// the root domain is fixed at build time, and the checks below rely on it.
 import { spawn } from "node:child_process";
 import http from "node:http";
+import net from "node:net";
 import { fileURLToPath } from "node:url";
 
 const port = Number(process.env.PORT);
 if (!Number.isInteger(port) || port < 1 || port > 65535) {
   console.error("Set PORT to a free port, e.g. PORT=4310");
+  process.exit(1);
+}
+
+const rootEnv = process.env.NEXT_PUBLIC_ROOT_DOMAIN;
+if (rootEnv && rootEnv.split(":")[0].toLowerCase() !== "localhost") {
+  console.error(`NEXT_PUBLIC_ROOT_DOMAIN is "${rootEnv}". Build and check with a localhost root domain.`);
   process.exit(1);
 }
 
@@ -46,8 +55,20 @@ async function waitUntilUp(server) {
 const checks = [
   { name: "root host serves Nimto", host: `localhost:${port}`, path: "/", status: 200, text: "Nimto" },
   { name: "subdomain serves the wedding", host: `ram-sita.localhost:${port}`, path: "/", status: 200, text: "Wedding: ram-sita" },
+  { name: "reserved subdomain is 404", host: `admin.localhost:${port}`, path: "/", status: 404 },
+  { name: "two-level subdomain is 404", host: `a.ram-sita.localhost:${port}`, path: "/", status: 404 },
   { name: "/w/... is blocked on the root host", host: `localhost:${port}`, path: "/w/ram-sita", status: 404 },
 ];
+
+const inUse = await new Promise((resolve) => {
+  const socket = net.connect(port, "127.0.0.1");
+  socket.once("connect", () => (socket.destroy(), resolve(true)));
+  socket.once("error", () => resolve(false));
+});
+if (inUse) {
+  console.error(`Something already answers on port ${port}. Pick a free port.`);
+  process.exit(1);
+}
 
 // Run Next's own entry file with the current node: no shell, so server.pid is the server itself.
 const nextBin = fileURLToPath(new URL("../node_modules/next/dist/bin/next", import.meta.url));
@@ -63,11 +84,13 @@ let failed = false;
 try {
   await waitUntilUp(server);
   for (const c of checks) {
+    if (server.exitCode !== null) throw new Error("the server exited during the checks");
     const res = await get(c.host, c.path);
     const ok = res.status === c.status && (!c.text || res.body.includes(c.text));
     console.log(`${ok ? "PASS" : "FAIL"}  ${c.name} (HTTP ${res.status})`);
     if (!ok) failed = true;
   }
+  if (server.exitCode !== null) throw new Error("the server exited during the checks");
 } catch (err) {
   console.error(`FAIL  ${err.message}`);
   failed = true;

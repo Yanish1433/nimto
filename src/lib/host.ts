@@ -16,6 +16,7 @@ const RESERVED = new Set([
   "assets",
 ]);
 
+const IPV4 = /^\d{1,3}(\.\d{1,3}){3}$/;
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
 // "Ram-Sita.Localhost:3000." -> "ram-sita.localhost" (lowercase, no port, no trailing dot)
@@ -29,10 +30,13 @@ export function isValidSlug(slug: string): boolean {
 
 // The Host header is untrusted input: anything unexpected becomes "invalid".
 // Ports are ignored on purpose, so the same code works on any dev or test port.
-export function parseHost(host: string, rootDomain: string): HostKind {
+// allowIp (development only) treats an IPv4 address as the app, for phone testing over Wi-Fi.
+export function parseHost(host: string, rootDomain: string, allowIp = false): HostKind {
   const h = hostname(host);
   const root = hostname(rootDomain);
   if (!h || !root) return { kind: "invalid" };
+
+  if (allowIp && IPV4.test(h)) return { kind: "app" };
 
   if (h === root || h === `www.${root}`) return { kind: "app" };
 

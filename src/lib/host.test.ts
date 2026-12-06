@@ -66,4 +66,18 @@ describe("parseHost", () => {
     expect(parseHost("nimto.com.", root)).toEqual({ kind: "app" });
     expect(parseHost("ram-sita.nimto.com.", root)).toEqual(wedding("ram-sita"));
   });
+
+  describe("IP hosts (development only)", () => {
+    it("are invalid by default", () => {
+      expect(parseHost("127.0.0.1:3000", "localhost:3000")).toEqual({ kind: "invalid" });
+    });
+    it("are the app when allowed", () => {
+      expect(parseHost("127.0.0.1", "localhost:3000", true)).toEqual({ kind: "app" });
+      expect(parseHost("192.168.1.20:3000", "localhost:3000", true)).toEqual({ kind: "app" });
+    });
+    it("do not make other hosts valid", () => {
+      expect(parseHost("192.168.1.20.evil.com", "localhost:3000", true)).toEqual({ kind: "invalid" });
+      expect(parseHost("example.com", "localhost:3000", true)).toEqual({ kind: "invalid" });
+    });
+  });
 });
