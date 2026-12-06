@@ -1,0 +1,90 @@
+{
+  "id": "N3",
+  "branch": "zr/N3",
+  "branchSha": "05fe75414ba134558fb3314c00fae9b7b9767141",
+  "mainSha": "77a8be3af592de742ca4f8308917bae88319628e",
+  "startedAt": "2026-12-06T14:48:27.983Z",
+  "endedAt": "2026-12-06T14:56:52.614Z",
+  "steps": [
+    {
+      "name": "install",
+      "boot": false,
+      "exitCode": 0,
+      "timedOut": false,
+      "durationSec": 63.4,
+      "counts": {},
+      "expect": null,
+      "ok": true
+    },
+    {
+      "name": "lint",
+      "boot": false,
+      "exitCode": 0,
+      "timedOut": false,
+      "durationSec": 8.2,
+      "counts": {},
+      "expect": null,
+      "ok": true
+    },
+    {
+      "name": "typecheck",
+      "boot": false,
+      "exitCode": 0,
+      "timedOut": false,
+      "durationSec": 4,
+      "counts": {},
+      "expect": null,
+      "ok": true
+    },
+    {
+      "name": "unit",
+      "boot": false,
+      "exitCode": 0,
+      "timedOut": false,
+      "durationSec": 1.7,
+      "counts": {},
+      "expect": null,
+      "ok": true
+    },
+    {
+      "name": "build",
+      "boot": false,
+      "exitCode": 0,
+      "timedOut": false,
+      "durationSec": 9.7,
+      "counts": {},
+      "expect": null,
+      "ok": true
+    },
+    {
+      "name": "boot",
+      "boot": true,
+      "exitCode": 0,
+      "timedOut": false,
+      "durationSec": 1.4,
+      "counts": {},
+      "expect": null,
+      "ok": true
+    }
+  ],
+  "reruns": [],
+  "flakes": [],
+  "result": "ok",
+  "reason": "",
+  "expectFromBranch": [],
+  "branchProfileIgnored": [],
+  "floor": {
+    "findings": [],
+    "allowed": []
+  },
+  "size": {
+    "files": 12,
+    "lines": 12641
+  },
+  "review": {
+    "needed": true,
+    "why": "12 files (more than 2); 12641 changed lines (50 or more); touches .env.example"
+  },
+  "cleaned": [],
+  "bootCheck": "passed"
+}

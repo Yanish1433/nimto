@@ -72,17 +72,52 @@
       "id": "N3",
       "title": "Phase 0c: Cloudflare Workers (OpenNext) on yanish.com.np, local proof",
       "kind": "ship",
-      "status": "queued",
+      "status": "landed",
       "model": "sonnet",
       "backend": "herdr",
       "branch": "zr/N3",
+      "bounces": 1,
+      "captainMode": false,
+      "note": "bounce 1: 2 must-fix (go-live order breaks www; build env precedence) + 3 should-fix; see briefs/N3-bounce1.md",
+      "gate": "",
+      "commit": "ce57ccb",
+      "created": "2026-12-06T14:10:35.863Z",
+      "updated": "2026-12-06T15:10:45.971Z",
+      "blockedBy": [
+        "N3-MERGE"
+      ]
+    },
+    {
+      "id": "N4",
+      "title": "Premium template Dabu + template registry + second sample wedding",
+      "kind": "ship",
+      "status": "queued",
+      "model": "sonnet",
+      "backend": "herdr",
+      "branch": "zr/N4",
+      "bounces": 0,
+      "captainMode": false,
+      "note": "queued behind N3 (crew cap 1; boot-check overlap)",
+      "gate": "",
+      "commit": "",
+      "created": "2026-12-06T14:29:15.473Z",
+      "updated": "2026-12-06T14:29:15.578Z"
+    },
+    {
+      "id": "N3-CHECK",
+      "title": "Fresh check of N3",
+      "kind": "scout",
+      "status": "landed",
+      "model": "sonnet",
+      "backend": "herdr",
+      "branch": "zr/N3-CHECK",
       "bounces": 0,
       "captainMode": false,
       "note": "",
       "gate": "",
       "commit": "",
-      "created": "2026-12-06T14:10:35.863Z",
-      "updated": "2026-12-06T14:10:35.863Z"
+      "created": "2026-12-06T14:40:51.969Z",
+      "updated": "2026-12-06T14:42:44.592Z"
     }
   ],
   "waiting": [
@@ -121,6 +156,13 @@
       "text": "Merge N2 into main and push? A) merge+push B) hold",
       "since": "2026-12-06T13:40:09.578Z",
       "done": false
+    },
+    {
+      "n": 4,
+      "id": "N3-MERGE",
+      "text": "Merge N3 into main and push? A) merge+push B) hold",
+      "since": "2026-12-06T14:56:57.879Z",
+      "done": false
     }
   ],
   "problems": [
@@ -140,6 +182,15 @@
       "last": "2026-12-06T14:01:04.101Z",
       "notes": [
         "gate step logs with home path committed in zoro state commit; pre-push refused; fixed by .gitignore .zoro/gates/*/"
+      ]
+    },
+    {
+      "key": "checker-brief-lint",
+      "count": 1,
+      "first": "2026-12-06T14:42:47.682Z",
+      "last": "2026-12-06T14:42:47.682Z",
+      "notes": [
+        "lint-brief refuses verify.md-style briefs (no Definition of done/Rules headings); dispatched anyway"
       ]
     }
   ]
