@@ -1,4 +1,5 @@
--- RLS proof for 0001_weddings.sql. Paste into Supabase > SQL Editor > Run (after the migration).
+-- RLS proof for 0001_weddings.sql and 0002_content_limits.sql. Paste into Supabase > SQL Editor > Run
+-- (after both migrations).
 -- Returns one row per check; every `pass` must be true.
 --
 -- How it leaves nothing behind: all the work runs inside one block whose last step raises an
@@ -80,6 +81,54 @@ begin
     exception when insufficient_privilege then n := 0;
     end;
     names := array_append(names, 'owner adds an editor'); results := array_append(results, n = 1);
+
+    ------------------------------------------------------------------ owner, content limits (0002)
+    -- A member passes RLS, so only the CHECK constraints stand between them and these values.
+    n := 0;
+    still := 0;
+    begin
+      update public.weddings set map_url = 'https://maps.app.goo.gl/rls' where id = wid;
+      get diagnostics n = row_count;
+      update public.sections set body_en = repeat('x', 5000) where id = section_id;
+      get diagnostics still = row_count;
+    exception when check_violation then null; -- a limit that is too strict: recorded as false below
+    end;
+    names := array_append(names, 'member can save an https map link and a 5000-character body'); results := array_append(results, n = 1 and still = 1);
+
+    denied := false;
+    begin
+      update public.weddings set map_url = 'javascript:alert(1)' where id = wid;
+    exception when check_violation then denied := true;
+    end;
+    names := array_append(names, 'member cannot write a javascript: map link'); results := array_append(results, denied);
+
+    denied := false;
+    begin
+      insert into public.events (wedding_id, name, map_url) values (wid, 'Reception', 'javascript:alert(1)');
+    exception when check_violation then denied := true;
+    end;
+    names := array_append(names, 'member cannot add an event with a javascript: map link'); results := array_append(results, denied);
+
+    denied := false;
+    begin
+      update public.sections set body_ne = repeat('क', 6000) where id = section_id;
+    exception when check_violation then denied := true;
+    end;
+    names := array_append(names, 'member cannot write a 6000-character body'); results := array_append(results, denied);
+
+    denied := false;
+    begin
+      update public.weddings set couple_first_en = repeat('a', 81) where id = wid;
+    exception when check_violation then denied := true;
+    end;
+    names := array_append(names, 'member cannot write an 81-character name'); results := array_append(results, denied);
+
+    denied := false;
+    begin
+      update public.weddings set date_bs = '9 Baisakh 2084' where id = wid;
+    exception when check_violation then denied := true;
+    end;
+    names := array_append(names, 'member cannot write a date_bs that is not YYYY-MM-DD'); results := array_append(results, denied);
 
     ------------------------------------------------------------------ editor
     perform set_config('request.jwt.claims', editor_claims, true);
