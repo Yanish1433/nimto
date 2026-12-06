@@ -1,1 +1,29 @@
 @import "tailwindcss";
+
+/* Nimto brand tokens (plan section 6.1). Sayapatri is decoration only, never text. */
+@theme {
+  --color-lokta: #f6f0e4;
+  --color-patra: #ffffff;
+  --color-masi: #231a16;
+  --color-sindoor: #b3122e;
+  --color-sayapatri: #e89b0c;
+  --color-pati: #2f6b4f;
+
+  --text-caption: 14px;
+  --text-body: 16px;
+  --text-lead: 20px;
+  --text-h3: 28px;
+  --text-h2: 40px;
+  --text-h1: 56px;
+}
+
+/* The fonts are loaded by the landing page, which sets these variables. */
+@theme inline {
+  --font-display: var(--font-eczar), Georgia, serif;
+  --font-body: var(--font-anek), system-ui, sans-serif;
+}
+
+body {
+  background: var(--color-lokta);
+  color: var(--color-masi);
+}
