@@ -78,7 +78,13 @@ describe("editor Server Actions", () => {
 
   it("check the user with getUser before any write", async () => {
     const calls = fakeClient({ user: null });
-    expect(await saveWeddingField(WID, "city", "Pokhara")).toMatchObject({ ok: false, retry: true });
+    // Signed out is never retried on its own: the page asks the couple to sign in again.
+    expect(await saveWeddingField(WID, "city", "Pokhara")).toEqual({
+      ok: false,
+      error: "You've been signed out. Sign in again; your text is still here.",
+      retry: false,
+      signedOut: true,
+    });
     expect(writes(calls)).toEqual([]);
   });
 

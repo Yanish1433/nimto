@@ -5,7 +5,7 @@ import { useId, useState } from "react";
 import { adToBs, BS_MAX_YEAR, BS_MIN_YEAR, BS_MONTHS, bsMonthLength, bsToAd, BsDateError, formatBsNepali, type BsDate } from "@/lib/bs-date";
 import { brandFontClasses } from "@/lib/brand-fonts";
 import { saveWeddingDate, saveWeddingField } from "./actions";
-import { AutoField, inputClass, SaveStatus, useAutosave } from "./autosave";
+import { AutoField, inputClass, linkButton, SaveStatus, useAutosave } from "./autosave";
 import type { EditorWedding, SaveResult } from "./editor-types";
 import { EventsEditor, SectionsEditor } from "./lists";
 
@@ -87,7 +87,7 @@ const YEARS = Array.from({ length: BS_MAX_YEAR - BS_MIN_YEAR + 1 }, (_, i) => BS
 // Either side can be entered and the other follows.
 function WeddingDate({ weddingId, initial }: { weddingId: string; initial: string }) {
   const id = useId();
-  const date = useAutosave(initial, (ad) => saveWeddingDate(weddingId, ad));
+  const date = useAutosave(initial, (ad) => saveWeddingDate(weddingId, ad), { holdEmpty: true });
   const fromAd = toBs(date.value);
   // A half-picked BS date (say, a year with no month yet) lives here until it is complete.
   const [draft, setDraft] = useState<Partial<BsDate> | null>(null);
@@ -128,6 +128,19 @@ function WeddingDate({ weddingId, initial }: { weddingId: string; initial: strin
           aria-invalid={date.state.kind === "invalid" ? true : undefined}
           className={inputClass}
         />
+        {/* While a segment is retyped the input reads "": that is never saved. Clearing is this button. */}
+        {(date.value || fromAd) && (
+          <button
+            type="button"
+            className={`${linkButton} mt-2 text-caption`}
+            onClick={() => {
+              setDraft(null);
+              date.change("", true);
+            }}
+          >
+            Clear the date
+          </button>
+        )}
       </div>
       <div className="mt-3 grid grid-cols-[5.25rem_1fr_4.25rem] gap-2">
         <div>
@@ -178,7 +191,7 @@ function WeddingDate({ weddingId, initial }: { weddingId: string; initial: strin
           · {fromAd.day} {BS_MONTHS[fromAd.month - 1].en} {fromAd.year} BS · {longAd(date.value)}
         </p>
       )}
-      <SaveStatus id={`${id}-status`} state={date.state} onRetry={date.flush} />
+      <SaveStatus id={`${id}-status`} state={date.state} onRetry={date.retryNow} />
     </fieldset>
   );
 }
@@ -207,7 +220,7 @@ function Language({ initial, save }: { initial: string; save: (value: string) =>
           </label>
         ))}
       </div>
-      <SaveStatus id={`${id}-status`} state={lang.state} onRetry={lang.flush} />
+      <SaveStatus id={`${id}-status`} state={lang.state} onRetry={lang.retryNow} />
     </fieldset>
   );
 }

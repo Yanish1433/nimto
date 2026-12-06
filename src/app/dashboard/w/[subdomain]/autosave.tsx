@@ -1,97 +1,71 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type InputHTMLAttributes } from "react";
-import type { SaveResult } from "./editor-types";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useId, useState, type InputHTMLAttributes } from "react";
+import { Autosaver, type AutosaverOptions, type SaveResult, type SaveState } from "@/lib/autosaver";
+import { safeNext } from "@/lib/safe-next";
 
-const DEBOUNCE_MS = 800;
-const RETRY_MS = 5000;
+export type { SaveState };
 
-export type SaveState =
-  | { kind: "idle" }
-  | { kind: "saving" }
-  | { kind: "saved" }
-  | { kind: "retrying"; error: string }
-  | { kind: "invalid"; error: string };
-
-// Saves a value about 800 ms after the couple stops typing, and at once on blur.
-// The typed text lives only in this state: a failed save never replaces it, it is retried until
-// it goes through (every 5 s, or now with the Retry button). An invalid value waits for an edit.
-export function useAutosave(initial: string, save: (value: string) => Promise<SaveResult>) {
+// React state around an Autosaver (src/lib/autosaver.ts), which holds the save rules.
+export function useAutosave(initial: string, save: (value: string) => Promise<SaveResult>, options?: AutosaverOptions) {
   const [value, setValue] = useState(initial);
   const [state, setState] = useState<SaveState>({ kind: "idle" });
-  const latest = useRef(initial);
-  const saved = useRef(initial);
-  const busy = useRef(false);
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const saveRef = useRef(save);
+  // One Autosaver for the field's life; it always calls the latest save function.
+  const [saver] = useState(() => new Autosaver(initial, save, setState, options));
   useEffect(() => {
-    saveRef.current = save;
+    saver.replaceSave(save);
   });
-
-  async function flush() {
-    clearTimeout(timer.current);
-    const v = latest.current;
-    if (busy.current || v === saved.current) return;
-    busy.current = true;
-    setState({ kind: "saving" });
-    let result: SaveResult;
-    try {
-      result = await saveRef.current(v);
-    } catch {
-      // Offline, or the server didn't answer: the text is still here, so try again.
-      result = { ok: false, error: "Couldn't save, retrying", retry: true };
-    }
-    busy.current = false;
-    if (result.ok) {
-      saved.current = v;
-      if (latest.current !== v) void flush();
-      else setState({ kind: "saved" });
-    } else if (result.retry) {
-      setState({ kind: "retrying", error: result.error });
-      timer.current = setTimeout(flush, RETRY_MS);
-    } else {
-      setState({ kind: "invalid", error: result.error });
-    }
-  }
 
   // Warn before leaving the page while something is unsaved.
   useEffect(() => {
     const warn = (e: BeforeUnloadEvent) => {
-      if (latest.current !== saved.current) e.preventDefault();
+      if (saver.dirty) e.preventDefault();
     };
     window.addEventListener("beforeunload", warn);
     return () => {
       window.removeEventListener("beforeunload", warn);
-      clearTimeout(timer.current);
+      saver.dispose();
     };
-  }, []);
+  }, [saver]);
 
   return {
     value,
     state,
     change(next: string, now = false) {
       setValue(next);
-      latest.current = next;
-      clearTimeout(timer.current);
-      if (now) void flush();
-      else timer.current = setTimeout(flush, DEBOUNCE_MS);
+      saver.change(next, now);
     },
-    flush: () => void flush(),
+    flush: () => void saver.flush(),
+    retryNow: () => saver.retryNow(),
   };
 }
 
 export function SaveStatus({ id, state, onRetry }: { id: string; state: SaveState; onRetry: () => void }) {
+  const pathname = usePathname();
+  const retry = (
+    <button type="button" onClick={onRetry} className={`${linkButton} text-sindoor`}>
+      Retry now
+    </button>
+  );
   return (
     <p id={id} aria-live="polite" className="mt-1 min-h-6 text-caption">
       {state.kind === "saving" && <span>Saving…</span>}
       {state.kind === "saved" && <span className="font-semibold text-pati">Saved</span>}
       {state.kind === "invalid" && <span className="font-semibold text-sindoor">{state.error}</span>}
-      {state.kind === "retrying" && (
+      {(state.kind === "retrying" || state.kind === "stopped") && (
         <span className="font-semibold text-sindoor">
-          {state.error === "Couldn't save, retrying" ? state.error : `${state.error} Couldn't save, retrying.`}{" "}
-          <button type="button" onClick={onRetry} className={`${linkButton} text-sindoor`}>
-            Retry now
-          </button>
+          {state.error === "Couldn't save, retrying" || state.kind === "stopped" ? state.error : `${state.error} Couldn't save, retrying.`} {retry}
+        </span>
+      )}
+      {state.kind === "signedOut" && (
+        <span className="font-semibold text-sindoor">
+          {state.error}{" "}
+          <Link href={`/login?next=${encodeURIComponent(safeNext(pathname))}`} target="_blank" className={`${linkButton} text-sindoor`}>
+            Sign in
+          </Link>{" "}
+          then {retry}
         </span>
       )}
     </p>
@@ -147,7 +121,7 @@ export function AutoField({ label, initial, save, hint, multiline, ...input }: F
       ) : (
         <input {...shared} {...input} onChange={(e) => field.change(e.target.value)} />
       )}
-      <SaveStatus id={`${id}-status`} state={field.state} onRetry={field.flush} />
+      <SaveStatus id={`${id}-status`} state={field.state} onRetry={field.retryNow} />
     </div>
   );
 }

@@ -44,5 +44,4 @@ export const EDITOR_COLUMNS =
   "date_ad, date_bs, city, venue, map_url, contact, language_default, " +
   `events(${EVENT_COLUMNS}), sections(${SECTION_COLUMNS})`;
 
-// retry: the save may work if tried again (network, server). false: the input itself needs changing.
-export type SaveResult = { ok: true } | { ok: false; error: string; retry: boolean };
+export type { SaveResult } from "../../../../lib/autosaver";

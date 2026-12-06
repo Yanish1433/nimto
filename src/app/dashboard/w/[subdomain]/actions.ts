@@ -18,7 +18,13 @@ import { supabaseEnv } from "../../../../lib/supabase/env";
 import { createSupabaseServerClient } from "../../../../lib/supabase/server";
 import { EVENT_COLUMNS, SECTION_COLUMNS, type EditorEvent, type EditorSection, type SaveResult } from "./editor-types";
 
-const SIGNED_OUT: SaveResult = { ok: false, error: "You're signed out. Sign in again in another tab, then retry.", retry: true };
+// Never retried on its own: every try would fail until the couple signs in again.
+const SIGNED_OUT: SaveResult = {
+  ok: false,
+  error: "You've been signed out. Sign in again; your text is still here.",
+  retry: false,
+  signedOut: true,
+};
 const NOT_YOURS: SaveResult = { ok: false, error: "This isn't in your wedding any more. Reload the page.", retry: false };
 const FAILED: SaveResult = { ok: false, error: "Couldn't save, retrying", retry: true };
 const REFUSED: SaveResult = { ok: false, error: "That can't be saved. Check the text and try again.", retry: false };
