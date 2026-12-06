@@ -1,0 +1,12 @@
+.zoro/locks/
+.zoro/tasks/
+.zoro/machine.json
+.zoro/guard/
+.lavish/
+node_modules/
+.next/
+.open-next/
+.wrangler/
+coverage/
+.env*
+!.env.example

@@ -1,0 +1,8 @@
+{
+  "delivery": "gated",
+  "merge": "ask",
+  "push": "ask",
+  "deploy": "ask",
+  "visibility": "private",
+  "grants": []
+}

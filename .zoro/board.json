@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "tasks": [
+    {
+      "id": "N1",
+      "title": "Phase 0a: Next.js scaffold, subdomain middleware, tests, boot check",
+      "kind": "ship",
+      "status": "queued",
+      "model": "sonnet",
+      "backend": "herdr",
+      "branch": "zr/N1",
+      "bounces": 0,
+      "captainMode": false,
+      "note": "",
+      "gate": "",
+      "commit": "",
+      "created": "2026-12-06T12:52:04.285Z",
+      "updated": "2026-12-06T12:52:04.453Z",
+      "blockedBy": [
+        "Q1"
+      ]
+    },
+    {
+      "id": "N2",
+      "title": "Phase 0b: brand tokens, landing placeholder, Sindoor template on sample wedding",
+      "kind": "ship",
+      "status": "queued",
+      "model": "sonnet",
+      "backend": "herdr",
+      "branch": "zr/N2",
+      "bounces": 0,
+      "captainMode": false,
+      "note": "",
+      "gate": "",
+      "commit": "",
+      "created": "2026-12-06T12:52:04.365Z",
+      "updated": "2026-12-06T12:52:04.365Z"
+    }
+  ],
+  "waiting": [
+    {
+      "n": 1,
+      "id": "Q1",
+      "text": "Commit the setup files to main?",
+      "since": "2026-12-06T12:52:04.452Z",
+      "done": false
+    }
+  ],
+  "problems": []
+}

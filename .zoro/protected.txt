@@ -1,0 +1,9 @@
+# Only the first mate changes these, with the captain's OK.
+nimto-mvp-plan.md
+README.md
+ARCHITECTURE.md
+.zoro/crew.md
+.zoro/profile.json
+.zoro/authority.json
+.zoro/protected.txt
+.claude/settings.json
