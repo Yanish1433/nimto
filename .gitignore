@@ -23,3 +23,6 @@ npm-debug.log*
 
 # zoro gate step logs (they hold local paths)
 .zoro/gates/*/
+
+# Cloudflare local secrets
+.dev.vars*

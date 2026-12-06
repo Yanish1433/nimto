@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { DEFAULT_ROOT_DOMAIN, parseHost } from "@/lib/host";
 
 const rootDomain = process.env.NEXT_PUBLIC_ROOT_DOMAIN || DEFAULT_ROOT_DOMAIN;
+const appHost = process.env.NEXT_PUBLIC_APP_HOST || rootDomain;
 
 // Rewriting to a path that does not exist renders the not-found page with a 404.
 function notFound(request: NextRequest) {
@@ -15,6 +16,7 @@ export function middleware(request: NextRequest) {
     request.headers.get("host") ?? "",
     rootDomain,
     process.env.NODE_ENV === "development",
+    appHost,
   );
   const { pathname } = request.nextUrl;
 

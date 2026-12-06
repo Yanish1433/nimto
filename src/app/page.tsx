@@ -1,5 +1,5 @@
 import { Anek_Devanagari, Eczar } from "next/font/google";
-import { headers } from "next/headers";
+import { DEFAULT_ROOT_DOMAIN } from "@/lib/host";
 import { sampleWedding } from "@/lib/sample-wedding";
 
 // Loaded here, not in the root layout, so wedding pages never download the brand fonts.
@@ -14,16 +14,12 @@ const anek = Anek_Devanagari({
   variable: "--font-anek",
 });
 
-// The sample wedding lives one subdomain below whatever host served this page.
-async function sampleWeddingUrl() {
-  const h = await headers();
-  const host = (h.get("host") ?? "localhost:3000").replace(/^www\./, "");
-  const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
-  return `${proto}://${sampleWedding.slug}.${host}`;
-}
+// The sample wedding lives one subdomain below the root domain (same source as the middleware).
+const rootDomain = process.env.NEXT_PUBLIC_ROOT_DOMAIN || DEFAULT_ROOT_DOMAIN;
+const proto = rootDomain.startsWith("localhost") ? "http" : "https";
+const sampleUrl = `${proto}://${sampleWedding.slug}.${rootDomain}`;
 
-export default async function Home() {
-  const sampleUrl = await sampleWeddingUrl();
+export default function Home() {
   const { couple, date, events } = sampleWedding;
 
   return (

@@ -14,6 +14,7 @@ const RESERVED = new Set([
   "mail",
   "static",
   "assets",
+  "nimto",
 ]);
 
 const IPV4 = /^\d{1,3}(\.\d{1,3}){3}$/;
@@ -30,15 +31,26 @@ export function isValidSlug(slug: string): boolean {
 
 // The Host header is untrusted input: anything unexpected becomes "invalid".
 // Ports are ignored on purpose, so the same code works on any dev or test port.
+// rootDomain is what weddings hang off (<slug>.<root>). appHost is the host that serves the app;
+// it defaults to the root domain. When it differs, the bare root domain belongs to someone else
+// (the portfolio) and is never ours.
 // allowIp (development only) treats an IPv4 address as the app, for phone testing over Wi-Fi.
-export function parseHost(host: string, rootDomain: string, allowIp = false): HostKind {
+export function parseHost(
+  host: string,
+  rootDomain: string,
+  allowIp = false,
+  appHost: string = rootDomain,
+): HostKind {
   const h = hostname(host);
   const root = hostname(rootDomain);
-  if (!h || !root) return { kind: "invalid" };
+  const app = hostname(appHost);
+  if (!h || !root || !app) return { kind: "invalid" };
 
   if (allowIp && IPV4.test(h)) return { kind: "app" };
 
-  if (h === root || h === `www.${root}`) return { kind: "app" };
+  if (h === app) return { kind: "app" };
+  if (app === root && h === `www.${root}`) return { kind: "app" };
+  if (h === root) return { kind: "invalid" };
 
   const suffix = `.${root}`;
   if (!h.endsWith(suffix)) return { kind: "invalid" };
