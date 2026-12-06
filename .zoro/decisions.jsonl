@@ -4,3 +4,5 @@
 {"date":"2026-12-06T13:12:56.703Z","by":"captain","text":"Second bounce of N1 for checker issues 1-4","quote":"a"}
 {"date":"2026-12-06T13:13:23.340Z","by":"captain","text":"AFK mode on: keep working, queue real decisions, one report on return","quote":"turn on afk mode"}
 {"date":"2026-12-06T13:28:18.206Z","by":"captain","text":"Merge N1 and push to private repo","quote":"a"}
+{"date":"2026-12-06T13:37:34.170Z","by":"zoro","text":"N2 review optionals deferred: landing link from Host (dynamic /), garland #C46A00, BS spelling वैशाख"}
+{"date":"2026-12-06T14:01:16.741Z","by":"captain","text":"2026-12-06: rewrite 4 unpushed commits to drop N1 gate logs (private path), then push. Backup branch backup/pre-rewrite-n2.","quote":"a"}

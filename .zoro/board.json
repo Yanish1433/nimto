@@ -21,17 +21,20 @@
       "id": "N2",
       "title": "Phase 0b: brand tokens, landing placeholder, Sindoor template on sample wedding",
       "kind": "ship",
-      "status": "queued",
+      "status": "landed",
       "model": "sonnet",
       "backend": "herdr",
       "branch": "zr/N2",
-      "bounces": 0,
+      "bounces": 1,
       "captainMode": false,
-      "note": "",
+      "note": "bounce 1: 5 corrections: boot check matches body text; 404 font+copy; no-JS tap skip; intro ~1.2s; description date (see briefs/N2-bounce1.md)",
       "gate": "",
-      "commit": "",
+      "commit": "37c92de",
       "created": "2026-12-06T12:52:04.365Z",
-      "updated": "2026-12-06T13:28:18.133Z"
+      "updated": "2026-12-06T14:01:03.910Z",
+      "blockedBy": [
+        "N2-MERGE"
+      ]
     },
     {
       "id": "N1-CHECK",
@@ -48,6 +51,22 @@
       "commit": "",
       "created": "2026-12-06T13:05:21.555Z",
       "updated": "2026-12-06T13:07:25.602Z"
+    },
+    {
+      "id": "N2-CHECK",
+      "title": "Fresh check of N2",
+      "kind": "scout",
+      "status": "landed",
+      "model": "opus",
+      "backend": "herdr",
+      "branch": "zr/N2-CHECK",
+      "bounces": 0,
+      "captainMode": false,
+      "note": "",
+      "gate": "",
+      "commit": "",
+      "created": "2026-12-06T13:34:29.947Z",
+      "updated": "2026-12-06T13:37:30.469Z"
     }
   ],
   "waiting": [
@@ -79,6 +98,13 @@
       ],
       "recommend": "A",
       "closed": "2026-12-06T13:28:18.132Z"
+    },
+    {
+      "n": 3,
+      "id": "N2-MERGE",
+      "text": "Merge N2 into main and push? A) merge+push B) hold",
+      "since": "2026-12-06T13:40:09.578Z",
+      "done": false
     }
   ],
   "problems": [
@@ -89,6 +115,15 @@
       "last": "2026-12-06T12:57:03.499Z",
       "notes": [
         "dispatch refused at folder-trust; after captain trusted, prompt had to be sent by hand"
+      ]
+    },
+    {
+      "key": "gate-logs-committed",
+      "count": 1,
+      "first": "2026-12-06T14:01:04.101Z",
+      "last": "2026-12-06T14:01:04.101Z",
+      "notes": [
+        "gate step logs with home path committed in zoro state commit; pre-push refused; fixed by .gitignore .zoro/gates/*/"
       ]
     }
   ]

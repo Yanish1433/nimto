@@ -1,10 +1,11 @@
 {
-  "at": "2026-12-06T13:24:14.462Z",
+  "at": "2026-12-06T13:54:13.396Z",
   "tasks": {
-    "N1": "idle|report"
+    "N2": "done|report"
   },
-  "facts": {
-    "memory": "memory: 1161 MB free, under the 1500 MB floor"
-  },
-  "gates": {}
+  "facts": {},
+  "gates": {
+    "N1": "ok|2026-12-06T13:27:08.458Z",
+    "N2": "ok|2026-12-06T13:40:04.366Z"
+  }
 }
