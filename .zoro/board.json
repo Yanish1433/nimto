@@ -137,6 +137,22 @@
       "commit": "",
       "created": "2026-12-06T15:18:31.737Z",
       "updated": "2026-12-06T15:21:01.234Z"
+    },
+    {
+      "id": "N5",
+      "title": "Phase 1a: Supabase schema, RLS, data layer",
+      "kind": "ship",
+      "status": "queued",
+      "model": "sonnet",
+      "backend": "herdr",
+      "branch": "zr/N5",
+      "bounces": 0,
+      "captainMode": false,
+      "note": "",
+      "gate": "",
+      "commit": "",
+      "created": "2026-12-06T15:31:14.182Z",
+      "updated": "2026-12-06T15:31:14.182Z"
     }
   ],
   "waiting": [

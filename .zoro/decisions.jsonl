@@ -11,3 +11,4 @@
 {"date":"2026-12-06T14:14:31.369Z","by":"captain","text":"2026-12-06: portfolio keeps yanish.com.np + www; app at nimto.yanish.com.np; weddings at <slug>.yanish.com.np. N3 widened to change parseHost.","quote":"Weddings at slug.yanish.com.np (Recommended); DNS already on Cloudflare"}
 {"date":"2026-12-06T14:17:16.746Z","by":"captain","text":"2026-12-06: portfolio uses only apex + www; one route exclusion (www).","quote":"no other subdomains, only www"}
 {"date":"2026-12-06T15:24:56.786Z","by":"zoro","text":"N4: both templates' CSS (~8 KB each) still linked on every wedding page; accepted for now, split with route-per-template later. Newari reviewer to check ankhijhyal drawing before launch."}
+{"date":"2026-12-06T15:31:14.291Z","by":"zoro","text":"2026-12-06: publishable key stored in C:/wedding/.env.local (gitignored). Secret key NOT stored anywhere; captain told to rotate it (pasted in chat). Phase 1 split: N5 schema+RLS+data, N6 sign-in, N7 editor."}
