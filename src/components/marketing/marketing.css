@@ -1,0 +1,316 @@
+/* Landing-only layout. Shared pieces live in src/components/ui and src/components/motion. */
+
+.mk-root {
+  font-family: var(--nm-font-body);
+  font-size: var(--nm-text-body);
+  line-height: 1.6;
+  color: var(--nm-ink);
+  background: var(--nm-ground);
+}
+.mk-root :where(h1, h2, h3, p) {
+  margin: 0;
+}
+
+/* Header: fixed, opaque, one hairline. */
+.mk-nav {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 10;
+  height: var(--nm-nav);
+  background: var(--nm-ground);
+  border-bottom: 1px solid var(--nm-line);
+}
+.mk-nav__row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--nm-s-6);
+  height: 100%;
+}
+.mk-skip {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  z-index: 2;
+  padding: var(--nm-s-2) var(--nm-s-4);
+  transform: translate(-200vw, -50%);
+  background: var(--nm-surface);
+  color: var(--nm-ink);
+  font-weight: 600;
+  border-radius: var(--nm-r-sm);
+}
+.mk-skip:focus-visible {
+  transform: translate(0, -50%);
+  outline: 2px solid var(--nm-accent);
+}
+.mk-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--nm-s-2);
+}
+.mk-logo__name {
+  font-family: var(--nm-font-display);
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--nm-ink);
+}
+.mk-nav__logo {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-right: auto;
+  text-decoration: none;
+  border-radius: var(--nm-r-sm);
+}
+.mk-nav__links {
+  display: none;
+  gap: var(--nm-s-6);
+}
+.mk-nav__link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--nm-ink);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.mk-nav__link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 8px;
+  height: 2px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--nm-dur-base) var(--nm-ease-out);
+}
+.mk-nav__link:hover::after,
+.mk-nav__link[aria-current="page"]::after {
+  transform: scaleX(1);
+}
+.mk-nav__cta {
+  display: none;
+}
+.mk-nav__toggle {
+  min-width: 88px;
+}
+.mk-menu {
+  position: fixed;
+  inset: var(--nm-nav) 0 0;
+  z-index: 9;
+  background: var(--nm-ground);
+}
+.mk-menu nav {
+  display: flex;
+  flex-direction: column;
+  padding-top: var(--nm-s-5);
+}
+.mk-menu__link {
+  display: flex;
+  align-items: center;
+  min-height: 56px;
+  font-family: var(--nm-font-display);
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--nm-ink);
+  text-decoration: none;
+  border-bottom: 1px solid var(--nm-line);
+}
+.mk-menu__cta {
+  margin-top: var(--nm-s-6);
+}
+@media (min-width: 640px) {
+  .mk-nav__cta {
+    display: inline-flex;
+  }
+  .mk-menu__cta {
+    display: none;
+  }
+}
+@media (min-width: 1024px) {
+  .mk-nav__links {
+    display: flex;
+  }
+  .mk-nav__toggle,
+  .mk-menu {
+    display: none;
+  }
+}
+
+/* Sections: one screen each, the content top-aligned under the header. */
+.mk-section {
+  position: relative;
+  min-height: 100svh;
+  padding: calc(var(--nm-nav) + var(--nm-s-7)) 0 var(--nm-s-7);
+}
+@media (min-width: 640px) {
+  .mk-section {
+    height: 100svh;
+    min-height: 640px;
+  }
+}
+
+/* Hero: a head row, then the product big on a stage that takes what is left of the screen. */
+.mk-hero {
+  display: flex;
+  flex-direction: column;
+  height: 100svh;
+  min-height: 0;
+  padding-bottom: var(--nm-s-5);
+}
+.mk-hero > .nm-wrap {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+.mk-hero__head {
+  display: grid;
+  gap: var(--nm-s-4);
+}
+.mk-hero__title {
+  font-family: var(--nm-font-display);
+  font-size: var(--nm-text-h1);
+  line-height: 1.02;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.mk-hero__lead {
+  font-size: var(--nm-text-lead);
+  line-height: 1.5;
+}
+.mk-hero__host {
+  white-space: nowrap;
+}
+.mk-hero__ne {
+  display: block;
+  margin-top: var(--nm-s-1);
+  font-weight: 600;
+  color: var(--nm-accent);
+}
+.mk-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--nm-s-3);
+  margin-top: var(--nm-s-2);
+}
+.mk-hero__stage {
+  container-type: size;
+  position: relative;
+  flex: 1;
+  min-height: 220px;
+  margin-top: var(--nm-s-5);
+}
+.mk-devices {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+/* Laptop: total height is 0.684 x its width; the phone: 2.09 x its width. */
+.mk-devices__laptop {
+  width: min(76cqw, 140cqh);
+  margin-bottom: 1cqh;
+}
+.mk-devices__phone {
+  position: relative;
+  z-index: 1;
+  width: min(30cqw, 44cqh);
+  margin-left: calc(min(30cqw, 44cqh) * -0.42);
+}
+@media (max-width: 639px) {
+  .mk-devices__phone {
+    width: min(42cqw, 46cqh);
+    margin-left: calc(min(42cqw, 46cqh) * -0.5);
+  }
+}
+.mk-devices__phone,
+.mk-devices__laptop {
+  animation: mk-rise 900ms var(--nm-ease-out) 200ms both;
+}
+.mk-devices__phone {
+  animation-delay: 380ms;
+}
+@keyframes mk-rise {
+  from {
+    opacity: 0.01;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (min-width: 640px) {
+  .mk-hero__head {
+    gap: var(--nm-s-5);
+  }
+  .mk-hero__stage {
+    margin-top: var(--nm-s-6);
+  }
+}
+@media (min-width: 1024px) {
+  .mk-hero__head {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 24px;
+    align-items: end;
+  }
+  .mk-hero__title {
+    grid-column: 1 / span 7;
+  }
+  .mk-hero__side {
+    grid-column: 9 / span 4;
+  }
+}
+
+/* The envelope section: a dark band, the words left, the envelope right. */
+.mk-dark {
+  --nm-ink: var(--nm-on-dark);
+  --nm-line: rgb(246 240 228 / 0.18);
+  background: var(--nm-dark);
+  color: var(--nm-on-dark);
+}
+.mk-dark .nm-link:focus-visible,
+.mk-dark .nm-btn:focus-visible {
+  outline-color: var(--nm-decor);
+}
+.mk-envelope__grid {
+  display: grid;
+  gap: var(--nm-s-7);
+  align-items: start;
+}
+.mk-envelope__text .mk-envelope__link {
+  margin-top: var(--nm-s-5);
+}
+.mk-envelope__grid .mk-envelope__art {
+  width: min(100%, 460px);
+  justify-self: center;
+}
+@media (min-width: 1024px) {
+  .mk-envelope__grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 24px;
+  }
+  .mk-envelope__text {
+    grid-column: 1 / span 5;
+  }
+  .mk-envelope__grid .mk-envelope__art {
+    grid-column: 7 / span 6;
+    width: min(100%, 520px, calc(100svh - var(--nm-nav) - 220px));
+    justify-self: end;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mk-devices__phone,
+  .mk-devices__laptop {
+    animation: none;
+  }
+}

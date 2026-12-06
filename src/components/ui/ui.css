@@ -1,0 +1,165 @@
+/* Shared building blocks. They read only the --nm-* tokens in globals.css, so a template can restyle them. */
+
+.nm-wrap {
+  width: min(100% - 2 * var(--nm-gut), var(--nm-wrap));
+  margin-inline: auto;
+}
+
+/* Buttons: one filled (the main action) and one outlined. Step on hover, press on click. */
+.nm-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--nm-s-2);
+  min-height: 48px;
+  padding: 0 var(--nm-s-5);
+  border-radius: var(--nm-r-pill);
+  border: 1.5px solid transparent;
+  font-family: var(--nm-font-body);
+  font-size: var(--nm-text-body);
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    transform var(--nm-dur-fast) var(--nm-ease-out),
+    background-color var(--nm-dur-base) var(--nm-ease-out),
+    border-color var(--nm-dur-base) var(--nm-ease-out),
+    box-shadow var(--nm-dur-base) var(--nm-ease-out);
+}
+.nm-btn:hover {
+  transform: translateY(-2px);
+}
+.nm-btn:active {
+  transform: translateY(0) scale(0.98);
+}
+.nm-btn--primary {
+  background: var(--nm-accent);
+  color: var(--nm-on-accent);
+}
+.nm-btn--primary:hover {
+  box-shadow: 0 6px 18px color-mix(in oklab, var(--nm-accent) 32%, transparent);
+}
+.nm-btn--secondary {
+  background: transparent;
+  color: var(--nm-ink);
+  border-color: color-mix(in oklab, var(--nm-ink) 40%, transparent);
+}
+.nm-btn--secondary:hover {
+  border-color: var(--nm-ink);
+}
+
+/* Text link with an underline that draws on hover. */
+.nm-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 100% 1.5px;
+  background-position: 0 calc(50% + 0.8em);
+  background-repeat: no-repeat;
+  transition: background-size var(--nm-dur-base) var(--nm-ease-out);
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+.nm-link:hover {
+  background-size: 0% 1.5px;
+  background-position: 100% calc(50% + 0.8em);
+}
+
+.nm-btn:focus-visible,
+.nm-link:focus-visible,
+.nm-focus:focus-visible {
+  outline: 2px solid var(--nm-accent);
+  outline-offset: 3px;
+}
+
+/* Section heading: the h2, then one line under it. */
+.nm-heading__title {
+  font-family: var(--nm-font-display);
+  font-size: var(--nm-text-h2);
+  line-height: 1.08;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.nm-heading__lead {
+  margin-top: var(--nm-s-5);
+  max-width: 34em;
+  font-size: var(--nm-text-lead);
+  line-height: 1.55;
+}
+
+/* Device frames: a phone and a laptop drawn in CSS around real screens. Width comes from the parent. */
+.nm-phone {
+  position: relative;
+  padding: 3.2%;
+  border-radius: 13% / 6%;
+  background: #1b1411;
+  box-shadow:
+    inset 0 0 0 1.5px #4a3a33,
+    0 24px 48px -16px rgb(35 26 22 / 0.45);
+}
+.nm-phone__screen {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 390 / 844;
+  border-radius: 10% / 4.6%;
+  background: var(--nm-surface);
+}
+.nm-phone__screen::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: 1.6%;
+  left: 50%;
+  width: 28%;
+  height: 3.2%;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: #1b1411;
+}
+.nm-laptop__lid {
+  padding: 2.2% 2.2% 3%;
+  border-radius: 2.4% 2.4% 0 0 / 3.6% 3.6% 0 0;
+  background: #1b1411;
+  box-shadow: inset 0 0 0 1.5px #4a3a33;
+}
+.nm-laptop__screen {
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  background: var(--nm-surface);
+}
+.nm-laptop__base {
+  position: relative;
+  height: 0;
+  padding-bottom: 3.4%;
+  margin-inline: -6.5%;
+  border-radius: 0 0 40% 40% / 0 0 100% 100%;
+  background: linear-gradient(#d9d1c6, #a89d90);
+  box-shadow: 0 24px 40px -18px rgb(35 26 22 / 0.5);
+}
+.nm-laptop__base::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 14%;
+  height: 40%;
+  transform: translateX(-50%);
+  border-radius: 0 0 8px 8px;
+  background: #b8ad9f;
+}
+.nm-phone img,
+.nm-laptop img {
+  display: block;
+  width: 100%;
+  height: auto;
+}

@@ -23,6 +23,85 @@
   --font-body: var(--font-anek), system-ui, sans-serif;
 }
 
+/*
+  Shared design tokens for every Nimto page and, later, every wedding template.
+  Components in src/components/ui and src/components/motion read only these --nm-* names.
+  A template overrides them on its own root element, for example:
+    .sd-root { --nm-ground: #fbf6ec; --nm-accent: #b3122e; --nm-font-display: var(--font-rozha); }
+*/
+:root {
+  /* Colour roles */
+  --nm-ground: var(--color-lokta); /* page background */
+  --nm-surface: var(--color-patra); /* cards and panels */
+  --nm-ink: var(--color-masi); /* text, 7:1 or more on ground and surface */
+  --nm-ink-muted: #5c4d45; /* labels and meta only, 7:1 on lokta */
+  --nm-line: rgb(35 26 22 / 0.14); /* hairlines */
+  --nm-accent: var(--color-sindoor); /* buttons, links, focus */
+  --nm-on-accent: #ffffff;
+  --nm-decor: var(--color-sayapatri); /* decoration only, never text */
+  --nm-success: var(--color-pati);
+  --nm-dark: #231a16; /* a dark band's ground */
+  --nm-on-dark: #f6f0e4;
+
+  /* Type. The faces are set where the fonts are loaded (.nm-fonts below, or a template's root). */
+  --nm-font-display: Georgia, serif;
+  --nm-font-body: system-ui, sans-serif;
+  --nm-text-h1: clamp(40px, 3.2vw + 26px, 72px);
+  --nm-text-h2: clamp(30px, 1.5vw + 24px, 48px);
+  --nm-text-h3: clamp(22px, 0.5vw + 20px, 28px);
+  --nm-text-lead: clamp(18px, 0.2vw + 17px, 20px);
+  --nm-text-body: 16px;
+  --nm-text-small: 14px;
+
+  /* Spacing (4 to 128) and layout */
+  --nm-s-1: 4px;
+  --nm-s-2: 8px;
+  --nm-s-3: 12px;
+  --nm-s-4: 16px;
+  --nm-s-5: 24px;
+  --nm-s-6: 32px;
+  --nm-s-7: 48px;
+  --nm-s-8: 64px;
+  --nm-s-9: 96px;
+  --nm-s-10: 128px;
+  --nm-wrap: 1280px;
+  --nm-gut: 24px;
+  --nm-nav: 56px;
+
+  /* Radius */
+  --nm-r-sm: 8px;
+  --nm-r-md: 12px;
+  --nm-r-lg: 20px;
+  --nm-r-pill: 999px;
+
+  /* Motion */
+  --nm-dur-fast: 150ms;
+  --nm-dur-base: 250ms;
+  --nm-dur-slow: 600ms;
+  --nm-dur-open: 1200ms; /* the card-opening moment (plan 6.3) */
+  --nm-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --nm-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+/* Custom properties resolve where they are declared, so the brand faces are bound on the element that loads them. */
+.nm-fonts {
+  --nm-font-display: var(--font-eczar), Georgia, serif;
+  --nm-font-body: var(--font-anek), system-ui, sans-serif;
+}
+
+@media (min-width: 640px) {
+  :root {
+    --nm-gut: 48px;
+    --nm-nav: 72px;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --nm-gut: 80px;
+  }
+}
+
 body {
   background: var(--color-lokta);
   color: var(--color-masi);
