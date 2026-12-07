@@ -80,6 +80,17 @@ describe("editor Server Actions", () => {
     expect(writes(calls)).toEqual([{ table: "weddings", op: "update", payload: { city: "Pokhara" }, filters: [["id", WID]] }]);
   });
 
+  it("report the status a wedding save left the wedding in (a cleared name or date takes it offline)", async () => {
+    let calls = fakeClient({ rows: [{ id: WID, status: "draft" }] });
+    expect(await saveWeddingField(WID, "couple_first_en", "")).toEqual({ ok: true, status: "draft" });
+    expect(writes(calls)).toEqual([{ table: "weddings", op: "update", payload: { couple_first_en: "" }, filters: [["id", WID]] }]);
+    calls = fakeClient({ rows: [{ id: WID, status: "draft" }] });
+    expect(await saveWeddingDate(WID, "")).toEqual({ ok: true, status: "draft" });
+    expect(writes(calls)).toEqual([{ table: "weddings", op: "update", payload: { date_ad: null, date_bs: null }, filters: [["id", WID]] }]);
+    fakeClient({ rows: [{ id: WID, status: "published" }] });
+    expect(await saveWeddingField(WID, "city", "Pokhara")).toEqual({ ok: true, status: "published" });
+  });
+
   it("never write is_paid, status, template, subdomain or id", async () => {
     for (const column of ["is_paid", "status", "template", "subdomain", "id"]) {
       const calls = fakeClient();

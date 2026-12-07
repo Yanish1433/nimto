@@ -50,4 +50,8 @@ export const EDITOR_COLUMNS =
 // pulls in the template components.
 export type TemplateOption = { id: string; name: string; premium: boolean; swatch: readonly string[] };
 
-export type { SaveResult } from "../../../../lib/autosaver";
+import type { SaveResult } from "../../../../lib/autosaver";
+export type { SaveResult };
+
+// A wedding save also says the status it left the wedding in (see the trigger in 0003_publish.sql).
+export type WeddingSaveResult = Exclude<SaveResult, { ok: true }> | { ok: true; status?: string };

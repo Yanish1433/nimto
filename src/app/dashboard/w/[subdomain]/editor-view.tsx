@@ -7,22 +7,33 @@ import { brandFontClasses } from "@/lib/brand-fonts";
 import { missingForPublish } from "@/lib/publish";
 import { saveWeddingDate, saveWeddingField } from "./actions";
 import { AutoField, inputClass, linkButton, SaveStatus, useAutosave } from "./autosave";
-import type { EditorWedding, SaveResult, TemplateOption } from "./editor-types";
+import type { EditorWedding, SaveResult, TemplateOption, WeddingSaveResult } from "./editor-types";
 import { EventsEditor, SectionsEditor } from "./lists";
 import { DesignPicker, PublishPanel } from "./publish";
 
 export function EditorView({ wedding, templates }: { wedding: EditorWedding; templates: TemplateOption[] }) {
   const field = (column: string) => (value: string) => saveWeddingField(wedding.id, column, value);
   const [status, setStatus] = useState(wedding.status);
+  // True once a save cleared something a live page needs and the database took it back to draft.
+  const [offline, setOffline] = useState(false);
   // What publishing needs, as last saved, so the page can say what is missing before asking the server.
   const [facts, setFacts] = useState({
     couple_first_en: wedding.couple_first_en,
     couple_second_en: wedding.couple_second_en,
     date_ad: wedding.date_ad,
   });
+  // `status` is the one this render saw when the save started: published then, draft now means the
+  // database's trigger took the page offline (or it was unpublished elsewhere; either way it is draft).
+  const followStatus = (result: WeddingSaveResult) => {
+    if (result.ok && result.status === "draft" && status === "published") {
+      setStatus("draft");
+      setOffline(true);
+    }
+  };
   const tracked = (column: "couple_first_en" | "couple_second_en") => async (value: string) => {
     const result = await field(column)(value);
     if (result.ok) setFacts((f) => ({ ...f, [column]: value.trim() }));
+    followStatus(result);
     return result;
   };
   return (
@@ -36,11 +47,27 @@ export function EditorView({ wedding, templates }: { wedding: EditorWedding; tem
       </p>
 
       <Card title="Publish" id="publish">
-        <PublishPanel weddingId={wedding.id} subdomain={wedding.subdomain} status={status} missing={missingForPublish(facts)} onStatus={setStatus} />
+        <PublishPanel
+          weddingId={wedding.id}
+          subdomain={wedding.subdomain}
+          status={status}
+          missing={missingForPublish(facts)}
+          offline={offline}
+          onStatus={(next) => {
+            setStatus(next);
+            setOffline(false);
+          }}
+        />
       </Card>
 
       <Card title="Design" id="design">
-        <DesignPicker weddingId={wedding.id} initial={wedding.template} isPaid={wedding.is_paid} options={templates} />
+        {/* An id the picker can't show (lokta, janti set through the database) renders as Sindoor, like weddingFromRow. */}
+        <DesignPicker
+          weddingId={wedding.id}
+          initial={templates.some((t) => t.id === wedding.template) ? wedding.template : "sindoor"}
+          isPaid={wedding.is_paid}
+          options={templates}
+        />
       </Card>
 
       <Card title="The couple" id="couple">
@@ -53,7 +80,14 @@ export function EditorView({ wedding, templates }: { wedding: EditorWedding; tem
       </Card>
 
       <Card title="The day" id="day">
-        <WeddingDate weddingId={wedding.id} initial={wedding.date_ad ?? ""} onSaved={(ad) => setFacts((f) => ({ ...f, date_ad: ad || null }))} />
+        <WeddingDate
+          weddingId={wedding.id}
+          initial={wedding.date_ad ?? ""}
+          onSaved={(ad, result) => {
+            setFacts((f) => ({ ...f, date_ad: ad || null }));
+            followStatus(result);
+          }}
+        />
         <AutoField label="City" initial={wedding.city ?? ""} save={field("city")} autoComplete="address-level2" />
         <AutoField label="Venue" initial={wedding.venue ?? ""} save={field("venue")} />
         <AutoField
@@ -107,13 +141,21 @@ const YEARS = Array.from({ length: BS_MAX_YEAR - BS_MIN_YEAR + 1 }, (_, i) => BS
 
 // One stored fact, the AD date; the BS date is worked out from it (here for the page, on the server for storage).
 // Either side can be entered and the other follows.
-function WeddingDate({ weddingId, initial, onSaved }: { weddingId: string; initial: string; onSaved: (ad: string) => void }) {
+function WeddingDate({
+  weddingId,
+  initial,
+  onSaved,
+}: {
+  weddingId: string;
+  initial: string;
+  onSaved: (ad: string, result: WeddingSaveResult) => void;
+}) {
   const id = useId();
   const date = useAutosave(
     initial,
     async (ad) => {
       const result = await saveWeddingDate(weddingId, ad);
-      if (result.ok) onSaved(ad);
+      if (result.ok) onSaved(ad, result);
       return result;
     },
     { holdEmpty: true },

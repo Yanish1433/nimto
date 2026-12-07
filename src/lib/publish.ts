@@ -21,3 +21,18 @@ export function missingMessage(missing: string[]): string {
 
 // Shown on a locked premium design, and when the database refuses one (set_wedding_template, P0001).
 export const PREMIUM_LOCKED = "Premium: available after payment";
+
+function listed(missing: string[]): string {
+  return missing.length < 2 ? missing.join("") : `${missing.slice(0, -1).join(", ")} and ${missing.at(-1)}`;
+}
+
+// A save cleared something a live page needs, so the database took the page back to draft.
+export function offlineMessage(missing: string[]): string {
+  const many = missing.length > 1;
+  return `Your page was taken offline because ${listed(missing)} ${many ? "are" : "is"} empty. Fill ${many ? "them" : "it"} in and publish again.`;
+}
+
+// Published, yet what was saved is incomplete (the page should already be offline; say so plainly).
+export function liveMissingMessage(missing: string[]): string {
+  return `Your live page is missing: ${missing.join(", ")}.`;
+}

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useId, useState } from "react";
-import { missingMessage, PREMIUM_LOCKED } from "@/lib/publish";
+import { liveMissingMessage, missingMessage, offlineMessage, PREMIUM_LOCKED } from "@/lib/publish";
 import { weddingHost, weddingUrl } from "@/lib/site";
 import { setWeddingStatus, setWeddingTemplate } from "./actions";
 import { linkButton, smallButton } from "./autosave";
@@ -26,25 +26,39 @@ function NoteLine({ id, note }: { id: string; note: Note }) {
 
 // Publish or unpublish, the preview link, and the live link once published.
 // `missing` is worked out by the page from what has been saved; the database checks the same again.
+// `offline`: a save cleared something a live page needs, and the database took the page back to draft.
 export function PublishPanel({
   weddingId,
   subdomain,
   status,
   missing,
+  offline,
   onStatus,
 }: {
   weddingId: string;
   subdomain: string;
   status: string;
   missing: string[];
+  offline: boolean;
   onStatus: (status: string) => void;
 }) {
   const id = useId();
-  const [note, setNote] = useState<Note>({ kind: "idle" });
+  // A result note belongs to the status it was written for; once the status changes some other way
+  // (a save took the page offline) it no longer applies.
+  const [note, setNote] = useState<Note & { for?: string }>({ kind: "idle" });
   const [copied, setCopied] = useState<Note>({ kind: "idle" });
   const [pressed, setPressed] = useState(false);
   const published = status === "published";
   const blocked = !published && missing.length > 0;
+  const wentOffline = blocked && offline;
+  const showMissing = blocked && !pressed && !wentOffline;
+  const shown: Note = wentOffline
+    ? { kind: "error", text: offlineMessage(missing) }
+    : blocked && pressed
+      ? { kind: "error", text: missingMessage(missing) }
+      : note.for && note.for !== status
+        ? { kind: "idle" }
+        : note;
 
   async function change(next: "draft" | "published") {
     if (next === "published" && missing.length > 0) {
@@ -56,7 +70,7 @@ export function PublishPanel({
     const result = await setWeddingStatus(weddingId, next);
     if (result.ok) {
       onStatus(next);
-      setNote({ kind: "ok", text: next === "published" ? "Published. Your page is live." : "Unpublished. Guests can't open it now." });
+      setNote({ kind: "ok", for: next, text: next === "published" ? "Published. Your page is live." : "Unpublished. Guests can't open it now." });
     } else {
       setNote({ kind: "error", text: result.error });
     }
@@ -113,7 +127,7 @@ export function PublishPanel({
             onClick={() => change("published")}
             disabled={note.kind === "busy"}
             className={primaryButton}
-            aria-describedby={`${id}-missing ${id}-note`}
+            aria-describedby={showMissing ? `${id}-missing ${id}-note` : `${id}-note`}
           >
             Publish
           </button>
@@ -123,12 +137,14 @@ export function PublishPanel({
         </Link>
       </div>
       {/* Shown before any call to the server. After a press of Publish it is the live note instead. */}
-      {blocked && !pressed && (
+      {showMissing && (
         <p id={`${id}-missing`} className="text-caption font-semibold text-sindoor">
           {missingMessage(missing)}
         </p>
       )}
-      <NoteLine id={`${id}-note`} note={blocked && pressed ? { kind: "error", text: missingMessage(missing) } : note} />
+      {/* The database takes such a page offline on the same save, so this is only ever a moment. */}
+      {published && missing.length > 0 && <p className="text-caption font-semibold text-sindoor">{liveMissingMessage(missing)}</p>}
+      <NoteLine id={`${id}-note`} note={shown} />
     </div>
   );
 }
@@ -150,7 +166,12 @@ export function DesignPicker({
   const [chosen, setChosen] = useState(initial);
   const [note, setNote] = useState<Note>({ kind: "idle" });
 
+  const busy = note.kind === "busy";
+
   async function pick(template: string) {
+    // While a save is busy the radios stay focusable (aria-disabled, not disabled), so keyboard focus
+    // stays on the chosen card; a change in that moment is ignored.
+    if (busy) return;
     const before = chosen;
     setChosen(template);
     setNote({ kind: "busy" });
@@ -182,7 +203,8 @@ export function DesignPicker({
                 name={`${id}-template`}
                 value={t.id}
                 checked={selected}
-                disabled={locked || note.kind === "busy"}
+                disabled={locked}
+                aria-disabled={busy || undefined}
                 onChange={() => pick(t.id)}
                 aria-describedby={`${id}-${t.id}-about`}
                 className="mt-1 size-5 accent-sindoor focus-visible:outline-none"

@@ -20,7 +20,7 @@ import { missingForPublish, missingMessage, PREMIUM_LOCKED } from "../../../../l
 import { supabaseEnv } from "../../../../lib/supabase/env";
 import { TEMPLATE_IDS } from "../../../../lib/wedding-row";
 import { createSupabaseServerClient } from "../../../../lib/supabase/server";
-import { EVENT_COLUMNS, SECTION_COLUMNS, type EditorEvent, type EditorSection, type SaveResult } from "./editor-types";
+import { EVENT_COLUMNS, SECTION_COLUMNS, type EditorEvent, type EditorSection, type SaveResult, type WeddingSaveResult } from "./editor-types";
 
 // Never retried on its own: every try would fail until the couple signs in again.
 const SIGNED_OUT: SaveResult = {
@@ -51,13 +51,21 @@ function fromDbError(error: { code?: string } | null): SaveResult {
   return FAILED;
 }
 
-async function updateRow(table: "weddings" | Child, id: unknown, patch: Record<string, string | null>): Promise<SaveResult> {
+// A wedding save also reads back the status: a trigger in 0003_publish.sql takes a published wedding
+// back to draft when its English names or date are cleared, and the editor has to say so.
+async function updateRow(table: "weddings" | Child, id: unknown, patch: Record<string, string | null>): Promise<WeddingSaveResult> {
   if (typeof id !== "string" || !UUID.test(id)) return NOT_YOURS;
   const supabase = await signedInClient();
   if (!supabase) return SIGNED_OUT;
-  const { data, error } = await supabase.from(table).update(patch).eq("id", id).select("id");
+  const { data, error } = await supabase
+    .from(table)
+    .update(patch)
+    .eq("id", id)
+    .select(table === "weddings" ? "id, status" : "id");
   if (error) return fromDbError(error);
-  return data && data.length === 1 ? { ok: true } : NOT_YOURS;
+  if (!data || data.length !== 1) return NOT_YOURS;
+  const status = (data[0] as { status?: unknown }).status;
+  return typeof status === "string" ? { ok: true, status } : { ok: true };
 }
 
 async function saveField(table: "weddings" | Child, fields: Parameters<typeof checkField>[0], id: string, column: string, value: string) {
@@ -66,7 +74,7 @@ async function saveField(table: "weddings" | Child, fields: Parameters<typeof ch
   return updateRow(table, id, { [check.column]: check.value });
 }
 
-export async function saveWeddingField(weddingId: string, column: string, value: string): Promise<SaveResult> {
+export async function saveWeddingField(weddingId: string, column: string, value: string): Promise<WeddingSaveResult> {
   return saveField("weddings", WEDDING_FIELDS, weddingId, column, value);
 }
 
@@ -79,7 +87,7 @@ export async function saveSectionField(sectionId: string, column: string, value:
 }
 
 // The AD date is the one stored fact: the server works out the BS date itself, never taking it from the page.
-export async function saveWeddingDate(weddingId: string, dateAd: string): Promise<SaveResult> {
+export async function saveWeddingDate(weddingId: string, dateAd: string): Promise<WeddingSaveResult> {
   if (typeof dateAd !== "string") return REFUSED;
   if (!dateAd) return updateRow("weddings", weddingId, { date_ad: null, date_bs: null });
   try {

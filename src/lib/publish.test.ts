@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { missingForPublish, missingMessage } from "./publish";
+import { liveMissingMessage, missingForPublish, missingMessage, offlineMessage } from "./publish";
 
 describe("missingForPublish", () => {
   it("is empty for a complete wedding", () => {
@@ -24,5 +24,23 @@ describe("missingForPublish", () => {
 
   it("reads as one plain sentence", () => {
     expect(missingMessage(["Wedding date"])).toBe("Fill these in before you publish: Wedding date.");
+  });
+});
+
+describe("offlineMessage and liveMissingMessage", () => {
+  it("says plainly why the page went offline", () => {
+    expect(offlineMessage(["First name (English)"])).toBe(
+      "Your page was taken offline because First name (English) is empty. Fill it in and publish again.",
+    );
+    expect(offlineMessage(["Second name (English)", "Wedding date"])).toBe(
+      "Your page was taken offline because Second name (English) and Wedding date are empty. Fill them in and publish again.",
+    );
+    expect(offlineMessage(["First name (English)", "Second name (English)", "Wedding date"])).toBe(
+      "Your page was taken offline because First name (English), Second name (English) and Wedding date are empty. Fill them in and publish again.",
+    );
+  });
+
+  it("names what a live page is missing", () => {
+    expect(liveMissingMessage(["Wedding date"])).toBe("Your live page is missing: Wedding date.");
   });
 });
