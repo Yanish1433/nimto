@@ -454,6 +454,45 @@ begin
     select count(*) into still from public.events where wedding_id = wid;
     names := array_append(names, 'unpublish hides it and its events from anon again'); results := array_append(results, n = 0 and still = 0);
 
+    -- A live page never goes blank (trigger weddings_unpublish_incomplete).
+    -- Positive control first: an ordinary save on a published wedding keeps it published.
+    perform set_config('role', 'authenticated', true);
+    perform set_config('request.jwt.claims', owner_claims, true);
+    perform public.set_wedding_status(wid, 'published');
+    update public.weddings set city = 'Birgunj' where id = wid;
+    perform set_config('role', 'anon', true);
+    perform set_config('request.jwt.claims', anon_claims, true);
+    select count(*) into n from public.weddings where id = wid and status = 'published' and city = 'Birgunj';
+    names := array_append(names, 'saving the city on a published wedding keeps it published'); results := array_append(results, n = 1);
+
+    -- Clearing an English name: the save goes through, the wedding goes back to draft, anon loses it.
+    perform set_config('role', 'authenticated', true);
+    perform set_config('request.jwt.claims', owner_claims, true);
+    update public.weddings set couple_first_en = '' where id = wid;
+    select count(*) into still from public.weddings where id = wid and status = 'draft' and couple_first_en = '';
+    update public.weddings set couple_first_en = 'Ram' where id = wid;
+    perform public.set_wedding_status(wid, 'published');
+    update public.weddings set couple_second_en = '   ' where id = wid;
+    select count(*) into n from public.weddings where id = wid and status = 'draft';
+    still := still + n;
+    perform set_config('role', 'anon', true);
+    perform set_config('request.jwt.claims', anon_claims, true);
+    select count(*) into n from public.weddings where id = wid;
+    names := array_append(names, 'clearing a name on a published wedding takes it back to draft'); results := array_append(results, still = 2 and n = 0);
+
+    -- Clearing the date: the same.
+    perform set_config('role', 'authenticated', true);
+    perform set_config('request.jwt.claims', owner_claims, true);
+    update public.weddings set couple_second_en = 'Sita' where id = wid;
+    perform public.set_wedding_status(wid, 'published');
+    update public.weddings set date_ad = null, date_bs = null where id = wid;
+    select count(*) into still from public.weddings where id = wid and status = 'draft' and date_ad is null;
+    perform set_config('role', 'anon', true);
+    perform set_config('request.jwt.claims', anon_claims, true);
+    select count(*) into n from public.weddings where id = wid;
+    select count(*) + n into n from public.events where wedding_id = wid;
+    names := array_append(names, 'clearing the date on a published wedding takes it back to draft'); results := array_append(results, still = 1 and n = 0);
+
     raise exception using errcode = 'RLSCK', message = 'rls_check: rolling back';
   exception when sqlstate 'RLSCK' then
     null; -- expected: everything above is rolled back

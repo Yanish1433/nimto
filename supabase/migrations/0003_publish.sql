@@ -7,6 +7,8 @@
 --     one (dabu) only once is_paid is true.
 --   * set_wedding_status() publishes or unpublishes: members only, and a wedding goes live only with
 --     both English names and the AD date filled in. Going back to draft is always allowed.
+--   * A published wedding whose English name or date is cleared goes back to draft by itself
+--     (trigger weddings_unpublish_incomplete), so a blank invite never stays live.
 --   * The template list now holds the designs still to come (lokta, janti), so they need no migration.
 --     The app shows only the templates in src/templates/index.ts; keep the premium list in step with it.
 --
@@ -83,6 +85,31 @@ begin
 end;
 $$;
 
+-- ---------------------------------------------------------------- a live page never goes blank
+-- set_wedding_status() checks once, when publishing. After that the editor still saves the names
+-- and the date one by one, so a couple could clear one while the page is live. This trigger takes
+-- such a row back to draft in the same update: the save goes through, the page goes offline.
+-- The editor reads the status back from the save and says why.
+
+create function public.weddings_unpublish_incomplete()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  if new.status = 'published'
+     and (btrim(new.couple_first_en) = '' or btrim(new.couple_second_en) = '' or new.date_ad is null) then
+    new.status := 'draft';
+  end if;
+  return new;
+end;
+$$;
+
+create trigger weddings_unpublish_incomplete
+  before update on public.weddings
+  for each row execute function public.weddings_unpublish_incomplete();
+
+revoke execute on function public.weddings_unpublish_incomplete() from public, anon, authenticated;
 revoke execute on function public.set_wedding_template(uuid, text) from public, anon;
 revoke execute on function public.set_wedding_status(uuid, text) from public, anon;
 grant execute on function public.set_wedding_template(uuid, text) to authenticated;
