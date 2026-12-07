@@ -1,0 +1,90 @@
+{
+  "id": "D1",
+  "branch": "zr/D1",
+  "branchSha": "044135437bb97d4bb8656b6593fb5d6cda3edf20",
+  "mainSha": "df7511487a9c97925dc088799cfd4c893712bae2",
+  "startedAt": "2026-12-07T02:01:56.804Z",
+  "endedAt": "2026-12-07T02:05:13.994Z",
+  "steps": [
+    {
+      "name": "install",
+      "boot": false,
+      "exitCode": 0,
+      "timedOut": false,
+      "durationSec": 60,
+      "counts": {},
+      "expect": null,
+      "ok": true
+    },
+    {
+      "name": "lint",
+      "boot": false,
+      "exitCode": 0,
+      "timedOut": false,
+      "durationSec": 9.8,
+      "counts": {},
+      "expect": null,
+      "ok": true
+    },
+    {
+      "name": "typecheck",
+      "boot": false,
+      "exitCode": 0,
+      "timedOut": false,
+      "durationSec": 4.2,
+      "counts": {},
+      "expect": null,
+      "ok": true
+    },
+    {
+      "name": "unit",
+      "boot": false,
+      "exitCode": 0,
+      "timedOut": false,
+      "durationSec": 2.5,
+      "counts": {},
+      "expect": null,
+      "ok": true
+    },
+    {
+      "name": "build",
+      "boot": false,
+      "exitCode": 0,
+      "timedOut": false,
+      "durationSec": 12.2,
+      "counts": {},
+      "expect": null,
+      "ok": true
+    },
+    {
+      "name": "boot",
+      "boot": true,
+      "exitCode": 0,
+      "timedOut": false,
+      "durationSec": 1.7,
+      "counts": {},
+      "expect": null,
+      "ok": true
+    }
+  ],
+  "reruns": [],
+  "flakes": [],
+  "result": "ok",
+  "reason": "",
+  "expectFromBranch": [],
+  "branchProfileIgnored": [],
+  "floor": {
+    "findings": [],
+    "allowed": []
+  },
+  "size": {
+    "files": 56,
+    "lines": 3536
+  },
+  "review": {
+    "needed": true,
+    "why": "56 files (more than 2); 3536 changed lines (50 or more)"
+  },
+  "cleaned": [],
+  "bootCheck": "passed"
+}
