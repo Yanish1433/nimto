@@ -1,5 +1,5 @@
--- RLS proof for 0001_weddings.sql and 0002_content_limits.sql. Paste into Supabase > SQL Editor > Run
--- (after both migrations).
+-- RLS proof for 0001_weddings.sql, 0002_content_limits.sql and 0003_publish.sql. Paste into
+-- Supabase > SQL Editor > Run (after all three migrations).
 -- Returns one row per check; every `pass` must be true.
 --
 -- How it leaves nothing behind: all the work runs inside one block whose last step raises an
@@ -31,6 +31,7 @@ declare
   wid uuid;
   event_id uuid;
   section_id uuid;
+  admin_role constant text := current_user; -- the SQL editor's own role; it stands in for the server
   n int;
   still int;
   denied boolean;
@@ -239,9 +240,11 @@ begin
     names := array_append(names, 'anon cannot create a wedding'); results := array_append(results, denied);
 
     ------------------------------------------------------------------ owner publishes
+    -- Through set_wedding_status (0003), which needs both English names and the AD date first.
     perform set_config('role', 'authenticated', true);
     perform set_config('request.jwt.claims', owner_claims, true);
-    update public.weddings set status = 'published' where id = wid;
+    update public.weddings set couple_first_en = 'Ram', couple_second_en = 'Sita', date_ad = '2027-04-22' where id = wid;
+    perform public.set_wedding_status(wid, 'published');
 
     ------------------------------------------------------------------ anon, published
     perform set_config('role', 'anon', true);
@@ -306,6 +309,150 @@ begin
     delete from public.sections where id = section_id;
     get diagnostics n = row_count;
     names := array_append(names, 'other user cannot delete a section once published'); results := array_append(results, n = 0);
+
+    ------------------------------------------------------------------ 0003: template and publish only through the functions
+    -- The wedding is published here, with names and a date (see "owner publishes").
+    perform set_config('role', 'authenticated', true);
+    perform set_config('request.jwt.claims', owner_claims, true);
+
+    n := 0;
+    begin
+      update public.weddings set template = 'dabu' where id = wid;
+    exception when insufficient_privilege then n := n + 1;
+    end;
+    begin
+      update public.weddings set status = 'draft' where id = wid;
+    exception when insufficient_privilege then n := n + 1;
+    end;
+    begin
+      update public.weddings set subdomain = 'rls-check-renamed' where id = wid;
+    exception when insufficient_privilege then n := n + 1;
+    end;
+    names := array_append(names, 'member cannot update template, status or subdomain directly'); results := array_append(results, n = 3);
+
+    -- Positive control: the editor's other columns still save, and a free template can be picked.
+    n := 0;
+    still := 0;
+    begin
+      update public.weddings set city = 'Janakpur' where id = wid;
+      get diagnostics n = row_count;
+      perform public.set_wedding_template(wid, 'janti');
+      select count(*) into still from public.weddings where id = wid and template = 'janti';
+      perform public.set_wedding_template(wid, 'sindoor');
+    exception when others then null; -- recorded as false below
+    end;
+    names := array_append(names, 'member still saves other columns and picks a free template'); results := array_append(results, n = 1 and still = 1);
+
+    denied := false;
+    begin
+      perform public.set_wedding_template(wid, 'gulab');
+    exception when invalid_parameter_value or check_violation then denied := true;
+    end;
+    names := array_append(names, 'member cannot pick a template that is not on the list'); results := array_append(results, denied);
+
+    denied := false;
+    begin
+      perform public.set_wedding_template(wid, 'dabu');
+    exception when raise_exception then denied := true;
+      when others then null; -- any other error is not the premium refusal: recorded as false
+    end;
+    select count(*) into n from public.weddings where id = wid and template = 'sindoor';
+    names := array_append(names, 'member cannot pick dabu while unpaid'); results := array_append(results, denied and n = 1);
+
+    -- Unpublish, then try to publish with a name missing.
+    perform public.set_wedding_status(wid, 'draft');
+    perform set_config('role', 'anon', true);
+    perform set_config('request.jwt.claims', anon_claims, true);
+    select count(*) into n from public.weddings where id = wid;
+    names := array_append(names, 'unpublish hides it from anon'); results := array_append(results, n = 0);
+
+    perform set_config('role', 'authenticated', true);
+    perform set_config('request.jwt.claims', owner_claims, true);
+    update public.weddings set couple_second_en = '  ' where id = wid;
+    denied := false;
+    begin
+      perform public.set_wedding_status(wid, 'published');
+    exception when raise_exception then denied := true;
+    end;
+    update public.weddings set couple_second_en = 'Sita', date_ad = null where id = wid;
+    n := 0;
+    begin
+      perform public.set_wedding_status(wid, 'published');
+    exception when raise_exception then n := 1;
+    end;
+    select count(*) into still from public.weddings where id = wid and status = 'draft';
+    names := array_append(names, 'publishing with a missing name or date is refused'); results := array_append(results, denied and n = 1 and still = 1);
+
+    -- Other user: neither function works on someone else's wedding.
+    perform set_config('request.jwt.claims', other_claims, true);
+    n := 0;
+    begin
+      perform public.set_wedding_status(wid, 'published');
+    exception when insufficient_privilege then n := n + 1;
+      when others then null; -- any other refusal is not the member check: recorded as false
+    end;
+    begin
+      perform public.set_wedding_template(wid, 'janti');
+    exception when insufficient_privilege then n := n + 1;
+      when others then null;
+    end;
+    perform set_config('request.jwt.claims', owner_claims, true);
+    select count(*) into still from public.weddings where id = wid and status = 'draft' and template = 'sindoor';
+    names := array_append(names, 'other user cannot call either function on this wedding'); results := array_append(results, n = 2 and still = 1);
+
+    perform set_config('role', 'anon', true);
+    perform set_config('request.jwt.claims', anon_claims, true);
+    n := 0;
+    begin
+      perform public.set_wedding_status(wid, 'published');
+    exception when insufficient_privilege then n := n + 1;
+      when others then null;
+    end;
+    begin
+      perform public.set_wedding_template(wid, 'janti');
+    exception when insufficient_privilege then n := n + 1;
+      when others then null;
+    end;
+    -- The functions refuse a caller with no user anyway, so also check the grant itself.
+    if has_function_privilege('anon', 'public.set_wedding_status(uuid, text)', 'execute')
+       or has_function_privilege('anon', 'public.set_wedding_template(uuid, text)', 'execute') then
+      n := 0;
+    end if;
+    names := array_append(names, 'anon cannot call either function'); results := array_append(results, n = 2);
+
+    -- A complete wedding publishes, and anon can read it.
+    perform set_config('role', 'authenticated', true);
+    perform set_config('request.jwt.claims', owner_claims, true);
+    update public.weddings set date_ad = '2027-04-22' where id = wid;
+    denied := false;
+    begin
+      perform public.set_wedding_status(wid, 'published');
+    exception when others then denied := true;
+    end;
+    perform set_config('role', 'anon', true);
+    perform set_config('request.jwt.claims', anon_claims, true);
+    select count(*) into n from public.weddings where id = wid and status = 'published';
+    names := array_append(names, 'a complete wedding publishes and anon reads it'); results := array_append(results, not denied and n = 1);
+
+    -- Payment is the server's job: the SQL editor's role sets is_paid, then dabu is allowed.
+    perform set_config('role', admin_role, true);
+    update public.weddings set is_paid = true where id = wid;
+    perform set_config('role', 'authenticated', true);
+    perform set_config('request.jwt.claims', owner_claims, true);
+    denied := false;
+    begin
+      perform public.set_wedding_template(wid, 'dabu');
+    exception when others then denied := true;
+    end;
+    select count(*) into n from public.weddings where id = wid and template = 'dabu';
+    names := array_append(names, 'member can pick dabu once paid'); results := array_append(results, not denied and n = 1);
+
+    perform public.set_wedding_status(wid, 'draft');
+    perform set_config('role', 'anon', true);
+    perform set_config('request.jwt.claims', anon_claims, true);
+    select count(*) into n from public.weddings where id = wid;
+    select count(*) into still from public.events where wedding_id = wid;
+    names := array_append(names, 'unpublish hides it and its events from anon again'); results := array_append(results, n = 0 and still = 0);
 
     raise exception using errcode = 'RLSCK', message = 'rls_check: rolling back';
   exception when sqlstate 'RLSCK' then
