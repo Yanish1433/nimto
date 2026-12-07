@@ -87,6 +87,10 @@ const checks = [
   { name: "/dashboard/w/x signed out redirects to /login", host: `localhost:${port}`, path: "/dashboard/w/x", status: 307, location: "/login?next=/dashboard/w/x", sameOrigin: true },
   { name: "/dashboard/w/ram-sita signed out redirects to /login", host: `localhost:${port}`, path: "/dashboard/w/ram-sita", status: 307, location: "/login?next=/dashboard/w/ram-sita", sameOrigin: true },
   { name: "/dashboard/w/x is 404 on a wedding subdomain", host: `ram-sita.localhost:${port}`, path: "/dashboard/w/x", status: 404 },
+  // Preview (N8).
+  { name: "/dashboard/w/x/preview signed out redirects to /login", host: `localhost:${port}`, path: "/dashboard/w/x/preview", status: 307, location: "/login?next=/dashboard/w/x/preview", sameOrigin: true },
+  { name: "/dashboard/w/ram-sita/preview signed out redirects to /login", host: `localhost:${port}`, path: "/dashboard/w/ram-sita/preview", status: 307, location: "/login?next=/dashboard/w/ram-sita/preview", sameOrigin: true },
+  { name: "/dashboard/w/x/preview is 404 on a wedding subdomain", host: `ram-sita.localhost:${port}`, path: "/dashboard/w/x/preview", status: 404 },
   // Marketing pages (D1): served on the app host only.
   { name: "/templates lists the designs", host: `localhost:${port}`, path: "/templates", status: 200, texts: ["Wedding website designs", "Sindoor", "Dabu", "More designs coming"] },
   { name: "/about serves the about page", host: `localhost:${port}`, path: "/about", status: 200, texts: ["Nimto puts a Nepali wedding on one link"] },

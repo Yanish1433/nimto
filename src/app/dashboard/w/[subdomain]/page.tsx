@@ -5,8 +5,9 @@ import { isValidSlug } from "@/lib/host";
 import { safeNext } from "@/lib/safe-next";
 import { supabaseEnv } from "@/lib/supabase/env";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { templates } from "@/templates";
 import { EditorView } from "./editor-view";
-import { EDITOR_COLUMNS, type EditorWedding } from "./editor-types";
+import { EDITOR_COLUMNS, type EditorWedding, type TemplateOption } from "./editor-types";
 
 export const metadata: Metadata = { title: "Edit your wedding · Nimto" };
 
@@ -39,5 +40,7 @@ export default async function EditorPage({ params }: PageProps<"/dashboard/w/[su
   if (!data) notFound();
 
   // An empty embed filters without returning the member rows.
-  return <EditorView wedding={data as EditorWedding} />;
+  // Only the templates the app can render; the database's list (lokta, janti) runs ahead of it.
+  const options: TemplateOption[] = Object.values(templates).map(({ id, name, premium, swatch }) => ({ id, name, premium, swatch }));
+  return <EditorView wedding={data as EditorWedding} templates={options} />;
 }

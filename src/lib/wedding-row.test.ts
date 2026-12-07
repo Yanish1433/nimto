@@ -98,6 +98,13 @@ describe("weddingFromRow", () => {
     expect(weddingFromRow({ ...full, template: "" }).template).toBe("sindoor");
     expect(weddingFromRow({ ...full, template: "sindoor" }).template).toBe("sindoor");
   });
+
+  it("shows sindoor for a template the database allows but the app can't render yet", () => {
+    // 0003_publish.sql allows lokta and janti ahead of their templates (N9, N10).
+    expect(weddingFromRow({ ...full, template: "lokta" }).template).toBe("sindoor");
+    expect(weddingFromRow({ ...full, template: "janti" }).template).toBe("sindoor");
+    expect(weddingFromRow({ ...full, template: "dabu" }).template).toBe("dabu");
+  });
 });
 
 describe("formatters", () => {

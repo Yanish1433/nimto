@@ -4,13 +4,27 @@ import Link from "next/link";
 import { useId, useState } from "react";
 import { adToBs, BS_MAX_YEAR, BS_MIN_YEAR, BS_MONTHS, bsMonthLength, bsToAd, BsDateError, formatBsNepali, type BsDate } from "@/lib/bs-date";
 import { brandFontClasses } from "@/lib/brand-fonts";
+import { missingForPublish } from "@/lib/publish";
 import { saveWeddingDate, saveWeddingField } from "./actions";
 import { AutoField, inputClass, linkButton, SaveStatus, useAutosave } from "./autosave";
-import type { EditorWedding, SaveResult } from "./editor-types";
+import type { EditorWedding, SaveResult, TemplateOption } from "./editor-types";
 import { EventsEditor, SectionsEditor } from "./lists";
+import { DesignPicker, PublishPanel } from "./publish";
 
-export function EditorView({ wedding }: { wedding: EditorWedding }) {
+export function EditorView({ wedding, templates }: { wedding: EditorWedding; templates: TemplateOption[] }) {
   const field = (column: string) => (value: string) => saveWeddingField(wedding.id, column, value);
+  const [status, setStatus] = useState(wedding.status);
+  // What publishing needs, as last saved, so the page can say what is missing before asking the server.
+  const [facts, setFacts] = useState({
+    couple_first_en: wedding.couple_first_en,
+    couple_second_en: wedding.couple_second_en,
+    date_ad: wedding.date_ad,
+  });
+  const tracked = (column: "couple_first_en" | "couple_second_en") => async (value: string) => {
+    const result = await field(column)(value);
+    if (result.ok) setFacts((f) => ({ ...f, [column]: value.trim() }));
+    return result;
+  };
   return (
     <main className={`${brandFontClasses} mx-auto min-h-screen max-w-xl px-4 py-8 text-body leading-relaxed sm:px-6`}>
       <Link href="/dashboard" className="font-semibold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sindoor">
@@ -18,20 +32,28 @@ export function EditorView({ wedding }: { wedding: EditorWedding }) {
       </Link>
       <h1 className="mt-4 font-display text-h2 leading-tight font-semibold break-words">Edit {wedding.subdomain}</h1>
       <p className="mt-1 text-caption">
-        {wedding.status === "published" ? "Published" : "Draft"}. Every field saves by itself as you type.
+        {status === "published" ? "Published" : "Draft"}. Every field saves by itself as you type.
       </p>
+
+      <Card title="Publish" id="publish">
+        <PublishPanel weddingId={wedding.id} subdomain={wedding.subdomain} status={status} missing={missingForPublish(facts)} onStatus={setStatus} />
+      </Card>
+
+      <Card title="Design" id="design">
+        <DesignPicker weddingId={wedding.id} initial={wedding.template} isPaid={wedding.is_paid} options={templates} />
+      </Card>
 
       <Card title="The couple" id="couple">
         <div className="grid gap-4 sm:grid-cols-2">
-          <AutoField label="First name (English)" initial={wedding.couple_first_en} save={field("couple_first_en")} autoComplete="off" />
+          <AutoField label="First name (English)" initial={wedding.couple_first_en} save={tracked("couple_first_en")} autoComplete="off" />
           <AutoField label="पहिलो नाम (नेपाली)" lang="ne" initial={wedding.couple_first_ne} save={field("couple_first_ne")} autoComplete="off" />
-          <AutoField label="Second name (English)" initial={wedding.couple_second_en} save={field("couple_second_en")} autoComplete="off" />
+          <AutoField label="Second name (English)" initial={wedding.couple_second_en} save={tracked("couple_second_en")} autoComplete="off" />
           <AutoField label="दोस्रो नाम (नेपाली)" lang="ne" initial={wedding.couple_second_ne} save={field("couple_second_ne")} autoComplete="off" />
         </div>
       </Card>
 
       <Card title="The day" id="day">
-        <WeddingDate weddingId={wedding.id} initial={wedding.date_ad ?? ""} />
+        <WeddingDate weddingId={wedding.id} initial={wedding.date_ad ?? ""} onSaved={(ad) => setFacts((f) => ({ ...f, date_ad: ad || null }))} />
         <AutoField label="City" initial={wedding.city ?? ""} save={field("city")} autoComplete="address-level2" />
         <AutoField label="Venue" initial={wedding.venue ?? ""} save={field("venue")} />
         <AutoField
@@ -85,9 +107,17 @@ const YEARS = Array.from({ length: BS_MAX_YEAR - BS_MIN_YEAR + 1 }, (_, i) => BS
 
 // One stored fact, the AD date; the BS date is worked out from it (here for the page, on the server for storage).
 // Either side can be entered and the other follows.
-function WeddingDate({ weddingId, initial }: { weddingId: string; initial: string }) {
+function WeddingDate({ weddingId, initial, onSaved }: { weddingId: string; initial: string; onSaved: (ad: string) => void }) {
   const id = useId();
-  const date = useAutosave(initial, (ad) => saveWeddingDate(weddingId, ad), { holdEmpty: true });
+  const date = useAutosave(
+    initial,
+    async (ad) => {
+      const result = await saveWeddingDate(weddingId, ad);
+      if (result.ok) onSaved(ad);
+      return result;
+    },
+    { holdEmpty: true },
+  );
   const fromAd = toBs(date.value);
   // A half-picked BS date (say, a year with no month yet) lives here until it is complete.
   const [draft, setDraft] = useState<Partial<BsDate> | null>(null);

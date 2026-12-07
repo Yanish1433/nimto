@@ -1,6 +1,16 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createSupabaseServerClient } from "../../../../lib/supabase/server";
-import { addEvent, addSection, moveEvent, saveEventField, saveSectionField, saveWeddingDate, saveWeddingField } from "./actions";
+import {
+  addEvent,
+  addSection,
+  moveEvent,
+  saveEventField,
+  saveSectionField,
+  saveWeddingDate,
+  saveWeddingField,
+  setWeddingStatus,
+  setWeddingTemplate,
+} from "./actions";
 
 // The Supabase client is mocked: these tests never reach a real client or the network.
 vi.mock("../../../../lib/supabase/server", () => ({ createSupabaseServerClient: vi.fn() }));
@@ -12,10 +22,19 @@ const EID = "22222222-2222-4222-8222-222222222222";
 type Call = { table: string; op: string; payload?: unknown; filters: [string, unknown][] };
 
 // A stand-in for the query builder that records every write and answers `rows`.
-function fakeClient({ user = { id: "u1" } as object | null, rows = [{ id: WID }] as unknown[], error = null as object | null } = {}) {
+function fakeClient({
+  user = { id: "u1" } as object | null,
+  rows = [{ id: WID }] as unknown[],
+  error = null as object | null,
+  rpcError = null as object | null,
+} = {}) {
   const calls: Call[] = [];
   const client = {
     auth: { getUser: async () => ({ data: { user } }) },
+    async rpc(fn: string, args: unknown) {
+      calls.push({ table: fn, op: "rpc", payload: args, filters: [] });
+      return { data: null, error: rpcError };
+    },
     from(table: string) {
       const call: Call = { table, op: "select", filters: [] };
       calls.push(call);
@@ -143,5 +162,63 @@ describe("editor Server Actions", () => {
     const calls = fakeClient({ rows: [{ id: EID, wedding_id: WID, sort: 0 }] });
     await moveEvent(EID, 1);
     for (const w of writes(calls)) expect(Object.keys(w.payload as object)).toEqual(["sort"]);
+  });
+});
+
+describe("design and publish Server Actions", () => {
+  it("change the template only through set_wedding_template, never an update", async () => {
+    const calls = fakeClient();
+    expect(await setWeddingTemplate(WID, "sindoor")).toEqual({ ok: true });
+    expect(calls).toEqual([{ table: "set_wedding_template", op: "rpc", payload: { p_wedding: WID, p_template: "sindoor" }, filters: [] }]);
+  });
+
+  it("change the status only through set_wedding_status, never an update", async () => {
+    const calls = fakeClient();
+    expect(await setWeddingStatus(WID, "published")).toEqual({ ok: true });
+    expect(await setWeddingStatus(WID, "draft")).toEqual({ ok: true });
+    expect(calls.map((c) => [c.table, c.op, c.payload])).toEqual([
+      ["set_wedding_status", "rpc", { p_wedding: WID, p_status: "published" }],
+      ["set_wedding_status", "rpc", { p_wedding: WID, p_status: "draft" }],
+    ]);
+  });
+
+  it("refuse a template the app can't render, a bad status or a bad id before asking the database", async () => {
+    const calls = fakeClient();
+    for (const t of ["lokta", "janti", "royal", "", "__proto__"]) {
+      expect(await setWeddingTemplate(WID, t)).toEqual({ ok: false, error: "Pick a design from the list." });
+    }
+    expect((await setWeddingStatus(WID, "archived")).ok).toBe(false);
+    expect((await setWeddingStatus("1 or 1=1", "published")).ok).toBe(false);
+    expect((await setWeddingTemplate("1 or 1=1", "sindoor")).ok).toBe(false);
+    expect(calls).toEqual([]);
+  });
+
+  it("check the user with getUser first", async () => {
+    const calls = fakeClient({ user: null });
+    expect(await setWeddingTemplate(WID, "sindoor")).toEqual({ ok: false, error: "You've been signed out. Sign in again, then try once more." });
+    expect(await setWeddingStatus(WID, "published")).toEqual({ ok: false, error: "You've been signed out. Sign in again, then try once more." });
+    expect(calls).toEqual([]);
+  });
+
+  it("put the database's refusals in plain words", async () => {
+    fakeClient({ rpcError: { code: "P0001", message: "premium template needs payment" } });
+    expect(await setWeddingTemplate(WID, "dabu")).toEqual({ ok: false, error: "Premium: available after payment" });
+    fakeClient({ rpcError: { code: "42501" } });
+    expect(await setWeddingTemplate(WID, "sindoor")).toEqual({ ok: false, error: "This isn't your wedding any more. Reload the page." });
+    expect(await setWeddingStatus(WID, "draft")).toEqual({ ok: false, error: "This isn't your wedding any more. Reload the page." });
+    fakeClient({ rpcError: { code: "57014" } });
+    expect(await setWeddingStatus(WID, "draft")).toEqual({ ok: false, error: "Couldn't save. Check your connection, then try again." });
+  });
+
+  it("name the missing fields when the database refuses to publish", async () => {
+    const calls = fakeClient({
+      rpcError: { code: "P0001", message: "wedding is incomplete" },
+      rows: [{ couple_first_en: "Ram", couple_second_en: " ", date_ad: null }],
+    });
+    expect(await setWeddingStatus(WID, "published")).toEqual({
+      ok: false,
+      error: "Fill these in before you publish: Second name (English), Wedding date.",
+    });
+    expect(writes(calls).map((c) => c.op)).toEqual(["rpc"]);
   });
 });

@@ -22,6 +22,8 @@ export type EditorWedding = {
   id: string;
   subdomain: string;
   status: string;
+  template: string;
+  is_paid: boolean;
   couple_first_en: string;
   couple_first_ne: string;
   couple_second_en: string;
@@ -40,8 +42,12 @@ export type EditorWedding = {
 export const EVENT_COLUMNS = "id, name, starts_at, venue, map_url, dress_code, sort";
 export const SECTION_COLUMNS = "id, type, title, body_en, body_ne, sort";
 export const EDITOR_COLUMNS =
-  "id, subdomain, status, couple_first_en, couple_first_ne, couple_second_en, couple_second_ne, " +
+  "id, subdomain, status, template, is_paid, couple_first_en, couple_first_ne, couple_second_en, couple_second_ne, " +
   "date_ad, date_bs, city, venue, map_url, contact, language_default, " +
   `events(${EVENT_COLUMNS}), sections(${SECTION_COLUMNS})`;
+
+// A design the picker offers: plain data from src/templates/index.ts, so the editor's bundle never
+// pulls in the template components.
+export type TemplateOption = { id: string; name: string; premium: boolean; swatch: readonly string[] };
 
 export type { SaveResult } from "../../../../lib/autosaver";

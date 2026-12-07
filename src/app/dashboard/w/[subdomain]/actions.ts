@@ -6,6 +6,8 @@
 //     an id that isn't the user's matches no row, and the save reports it,
 //   * writes only a column from the allow-lists in src/lib/editor-fields.ts (never id, subdomain,
 //     status, template or is_paid), after the same checks the database runs.
+//   * changes the template and the status only through set_wedding_template / set_wedding_status
+//     (0003_publish.sql), which check membership, payment and completeness in the database.
 import { adToBs, BsDateError, formatBsIso } from "../../../../lib/bs-date";
 import {
   checkField,
@@ -14,7 +16,9 @@ import {
   SECTION_TYPES,
   WEDDING_FIELDS,
 } from "../../../../lib/editor-fields";
+import { missingForPublish, missingMessage, PREMIUM_LOCKED } from "../../../../lib/publish";
 import { supabaseEnv } from "../../../../lib/supabase/env";
+import { TEMPLATE_IDS } from "../../../../lib/wedding-row";
 import { createSupabaseServerClient } from "../../../../lib/supabase/server";
 import { EVENT_COLUMNS, SECTION_COLUMNS, type EditorEvent, type EditorSection, type SaveResult } from "./editor-types";
 
@@ -172,4 +176,48 @@ export async function moveEvent(eventId: string, direction: -1 | 1): Promise<Sav
 
 export async function moveSection(sectionId: string, direction: -1 | 1): Promise<SaveResult> {
   return moveChild("sections", sectionId, direction);
+}
+
+// ------------------------------------------------------------------ design and publish
+
+export type ChangeResult = { ok: true } | { ok: false; error: string };
+
+const CHANGE_SIGNED_OUT: ChangeResult = { ok: false, error: "You've been signed out. Sign in again, then try once more." };
+const CHANGE_NOT_YOURS: ChangeResult = { ok: false, error: "This isn't your wedding any more. Reload the page." };
+const CHANGE_FAILED: ChangeResult = { ok: false, error: "Couldn't save. Check your connection, then try again." };
+
+async function callChange(fn: "set_wedding_template" | "set_wedding_status", args: Record<string, string>) {
+  const supabase = await signedInClient();
+  if (!supabase) return { supabase: null, error: null } as const;
+  const { error } = await supabase.rpc(fn, args);
+  return { supabase, error } as const;
+}
+
+export async function setWeddingTemplate(weddingId: string, template: string): Promise<ChangeResult> {
+  if (typeof weddingId !== "string" || !UUID.test(weddingId)) return CHANGE_NOT_YOURS;
+  // Only a template the app can render; the database decides whether a premium one is paid for.
+  if (!(TEMPLATE_IDS as readonly string[]).includes(template)) return { ok: false, error: "Pick a design from the list." };
+  const { supabase, error } = await callChange("set_wedding_template", { p_wedding: weddingId, p_template: template });
+  if (!supabase) return CHANGE_SIGNED_OUT;
+  if (!error) return { ok: true };
+  if (error.code === "42501") return CHANGE_NOT_YOURS;
+  if (error.code === "P0001") return { ok: false, error: PREMIUM_LOCKED };
+  if (error.code === "22023") return { ok: false, error: "Pick a design from the list." };
+  return CHANGE_FAILED;
+}
+
+export async function setWeddingStatus(weddingId: string, status: string): Promise<ChangeResult> {
+  if (typeof weddingId !== "string" || !UUID.test(weddingId)) return CHANGE_NOT_YOURS;
+  if (status !== "draft" && status !== "published") return CHANGE_FAILED;
+  const { supabase, error } = await callChange("set_wedding_status", { p_wedding: weddingId, p_status: status });
+  if (!supabase) return CHANGE_SIGNED_OUT;
+  if (!error) return { ok: true };
+  if (error.code === "42501") return CHANGE_NOT_YOURS;
+  if (error.code === "P0001") {
+    // The database refused an incomplete wedding: say which fields, from what is stored now.
+    const { data } = await supabase.from("weddings").select("couple_first_en, couple_second_en, date_ad").eq("id", weddingId).maybeSingle();
+    const missing = data ? missingForPublish(data) : [];
+    return { ok: false, error: missing.length ? missingMessage(missing) : "Fill in both English names and the wedding date before you publish." };
+  }
+  return CHANGE_FAILED;
 }

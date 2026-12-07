@@ -1,0 +1,214 @@
+"use client";
+
+import Link from "next/link";
+import { useId, useState } from "react";
+import { missingMessage, PREMIUM_LOCKED } from "@/lib/publish";
+import { weddingHost, weddingUrl } from "@/lib/site";
+import { setWeddingStatus, setWeddingTemplate } from "./actions";
+import { linkButton, smallButton } from "./autosave";
+import type { TemplateOption } from "./editor-types";
+
+const primaryButton =
+  "rounded-md bg-sindoor px-4 py-2.5 font-semibold text-patra hover:underline underline-offset-4 " +
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-masi disabled:opacity-60 disabled:hover:no-underline";
+
+type Note = { kind: "idle" } | { kind: "busy" } | { kind: "ok"; text: string } | { kind: "error"; text: string };
+
+function NoteLine({ id, note }: { id: string; note: Note }) {
+  return (
+    <p id={id} aria-live="polite" className="mt-1 min-h-6 text-caption">
+      {note.kind === "busy" && <span>Saving…</span>}
+      {note.kind === "ok" && <span className="font-semibold text-pati">{note.text}</span>}
+      {note.kind === "error" && <span className="font-semibold text-sindoor">{note.text}</span>}
+    </p>
+  );
+}
+
+// Publish or unpublish, the preview link, and the live link once published.
+// `missing` is worked out by the page from what has been saved; the database checks the same again.
+export function PublishPanel({
+  weddingId,
+  subdomain,
+  status,
+  missing,
+  onStatus,
+}: {
+  weddingId: string;
+  subdomain: string;
+  status: string;
+  missing: string[];
+  onStatus: (status: string) => void;
+}) {
+  const id = useId();
+  const [note, setNote] = useState<Note>({ kind: "idle" });
+  const [copied, setCopied] = useState<Note>({ kind: "idle" });
+  const [pressed, setPressed] = useState(false);
+  const published = status === "published";
+  const blocked = !published && missing.length > 0;
+
+  async function change(next: "draft" | "published") {
+    if (next === "published" && missing.length > 0) {
+      setPressed(true); // the missing-fields line becomes the live note; no call to the server
+      return;
+    }
+    setPressed(false);
+    setNote({ kind: "busy" });
+    const result = await setWeddingStatus(weddingId, next);
+    if (result.ok) {
+      onStatus(next);
+      setNote({ kind: "ok", text: next === "published" ? "Published. Your page is live." : "Unpublished. Guests can't open it now." });
+    } else {
+      setNote({ kind: "error", text: result.error });
+    }
+  }
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(weddingUrl(subdomain));
+      setCopied({ kind: "ok", text: "Link copied" });
+    } catch {
+      setCopied({ kind: "error", text: "Couldn't copy. Select the link and copy it." });
+    }
+  }
+
+  return (
+    <div className="space-y-3">
+      <p>
+        {published ? (
+          <>
+            <span className="rounded-full bg-pati px-3 py-0.5 text-caption font-semibold text-patra">Published</span> Guests can open your page.
+          </>
+        ) : (
+          <>
+            <span className="rounded-full bg-lokta px-3 py-0.5 text-caption font-semibold text-masi">Draft</span> Only you can see it.
+          </>
+        )}
+      </p>
+
+      {published && (
+        <div>
+          <p className="font-semibold" id={`${id}-live`}>
+            Your live link
+          </p>
+          <div className="mt-1 flex flex-wrap items-center gap-3">
+            <a href={weddingUrl(subdomain)} target="_blank" rel="noopener" aria-describedby={`${id}-live`} className={`${linkButton} break-all`}>
+              {weddingHost(subdomain)}
+            </a>
+            <button type="button" onClick={copy} className={smallButton} aria-describedby={`${id}-copied`}>
+              Copy
+            </button>
+          </div>
+          <NoteLine id={`${id}-copied`} note={copied} />
+        </div>
+      )}
+
+      <div className="flex flex-wrap items-center gap-3">
+        {published ? (
+          <button type="button" onClick={() => change("draft")} disabled={note.kind === "busy"} className={smallButton} aria-describedby={`${id}-note`}>
+            Unpublish
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={() => change("published")}
+            disabled={note.kind === "busy"}
+            className={primaryButton}
+            aria-describedby={`${id}-missing ${id}-note`}
+          >
+            Publish
+          </button>
+        )}
+        <Link href={`/dashboard/w/${subdomain}/preview`} className={linkButton}>
+          Preview
+        </Link>
+      </div>
+      {/* Shown before any call to the server. After a press of Publish it is the live note instead. */}
+      {blocked && !pressed && (
+        <p id={`${id}-missing`} className="text-caption font-semibold text-sindoor">
+          {missingMessage(missing)}
+        </p>
+      )}
+      <NoteLine id={`${id}-note`} note={blocked && pressed ? { kind: "error", text: missingMessage(missing) } : note} />
+    </div>
+  );
+}
+
+// The design list. A premium design stays locked until the wedding is paid for; the database
+// (set_wedding_template) refuses it too.
+export function DesignPicker({
+  weddingId,
+  initial,
+  isPaid,
+  options,
+}: {
+  weddingId: string;
+  initial: string;
+  isPaid: boolean;
+  options: TemplateOption[];
+}) {
+  const id = useId();
+  const [chosen, setChosen] = useState(initial);
+  const [note, setNote] = useState<Note>({ kind: "idle" });
+
+  async function pick(template: string) {
+    const before = chosen;
+    setChosen(template);
+    setNote({ kind: "busy" });
+    const result = await setWeddingTemplate(weddingId, template);
+    if (result.ok) {
+      setNote({ kind: "ok", text: "Saved" });
+    } else {
+      setChosen(before);
+      setNote({ kind: "error", text: result.error });
+    }
+  }
+
+  return (
+    <fieldset aria-describedby={`${id}-note`}>
+      <legend className="sr-only">Choose a design</legend>
+      <div className="grid gap-3 sm:grid-cols-2">
+        {options.map((t) => {
+          const locked = t.premium && !isPaid;
+          const selected = chosen === t.id;
+          return (
+            <label
+              key={t.id}
+              className={`flex items-start gap-3 rounded-md border-2 p-3 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-sindoor ${
+                selected ? "border-sindoor" : "border-masi/40"
+              } ${locked ? "bg-lokta/60" : "bg-patra"}`}
+            >
+              <input
+                type="radio"
+                name={`${id}-template`}
+                value={t.id}
+                checked={selected}
+                disabled={locked || note.kind === "busy"}
+                onChange={() => pick(t.id)}
+                aria-describedby={`${id}-${t.id}-about`}
+                className="mt-1 size-5 accent-sindoor focus-visible:outline-none"
+              />
+              <span className="min-w-0">
+                <span className="block font-semibold">{t.name}</span>
+                <span className="mt-1 flex gap-1" aria-hidden="true">
+                  {t.swatch.map((c) => (
+                    <span key={c} className="size-5 rounded-full border border-masi/40" style={{ background: c }} />
+                  ))}
+                </span>
+                <span id={`${id}-${t.id}-about`} className="mt-1 block text-caption">
+                  {locked ? (
+                    <span className="font-semibold">Locked. {PREMIUM_LOCKED}.</span>
+                  ) : t.premium ? (
+                    "Premium, unlocked"
+                  ) : (
+                    "Free"
+                  )}
+                </span>
+              </span>
+            </label>
+          );
+        })}
+      </div>
+      <NoteLine id={`${id}-note`} note={note} />
+    </fieldset>
+  );
+}

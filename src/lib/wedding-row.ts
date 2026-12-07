@@ -41,7 +41,9 @@ export const WEDDING_COLUMNS =
   "date_ad, date_bs, city, venue, map_url, " +
   "events(id, name, starts_at, venue, dress_code, sort), sections(id, type, title, body_en, body_ne, sort)";
 
-const TEMPLATES: readonly TemplateId[] = ["sindoor", "dabu"];
+// The templates the app can render (src/templates/index.ts). The database also allows lokta and janti,
+// which have no template yet: a wedding with one of those shows as Sindoor.
+export const TEMPLATE_IDS: readonly TemplateId[] = ["sindoor", "dabu"];
 
 // Event times are shown in Nepal time, wherever the server runs.
 const EVENT_TIME = new Intl.DateTimeFormat("en-US", {
@@ -101,7 +103,7 @@ function firstOfType(sections: SectionRow[], type: string): SectionRow | undefin
 }
 
 export function weddingFromRow(row: WeddingRow): Wedding {
-  const template = (TEMPLATES as readonly string[]).includes(row.template) ? (row.template as TemplateId) : "sindoor";
+  const template = (TEMPLATE_IDS as readonly string[]).includes(row.template) ? (row.template as TemplateId) : "sindoor";
   const sections = row.sections ?? [];
   const story = firstOfType(sections, "story");
   const info = firstOfType(sections, "info");
