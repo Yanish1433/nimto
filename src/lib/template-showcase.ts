@@ -1,0 +1,94 @@
+import type { TemplateId } from "./wedding";
+import { sampleWeddings } from "./sample-wedding";
+
+// How the marketing pages present each design. Colours and fonts follow plan 6.2 and architecture/template-spec.md.
+// Built designs carry a TemplateId from src/templates; designs still on the drawing board carry none.
+export type Swatch = { name: string; hex: string };
+
+export type Showcase = {
+  key: string;
+  name: string;
+  /** Set when the design is built and in src/templates. */
+  templateId?: TemplateId;
+  premium: boolean;
+  /** One line on what sets it apart. */
+  signature: string;
+  fonts: string[];
+  swatches: Swatch[];
+  /** A phone-sized picture in public/, path without extension (an .avif and a .webp exist). */
+  shot: string;
+  shotAlt: string;
+};
+
+export const showcases: Showcase[] = [
+  {
+    key: "sindoor",
+    name: "Sindoor",
+    templateId: "sindoor",
+    premium: false,
+    signature: "A marigold garland across the top and gold rules between the ceremonies.",
+    fonts: ["Rozha One", "Martel"],
+    swatches: [
+      { name: "Sindoor", hex: "#B3122E" },
+      { name: "Marigold", hex: "#F2A007" },
+      { name: "Gold", hex: "#C8A24A" },
+      { name: "Ivory", hex: "#FBF6EC" },
+      { name: "Ink", hex: "#2A1A14" },
+    ],
+    shot: "/marketing/sindoor-phone",
+    shotAlt: "The Sindoor design on a phone: red header with a marigold garland and the couple's names in Nepali",
+  },
+  {
+    key: "dabu",
+    name: "Dabu",
+    templateId: "dabu",
+    premium: true,
+    signature: "Each ceremony framed in a carved Newari window, on brick and lime-wash.",
+    fonts: ["Laila", "Hind"],
+    swatches: [
+      { name: "Brick", hex: "#9C3D25" },
+      { name: "Carved wood", hex: "#4A2C1D" },
+      { name: "Gold", hex: "#D4A43A" },
+      { name: "Lime-wash", hex: "#F7F1E6" },
+    ],
+    shot: "/marketing/dabu-phone",
+    shotAlt: "The Dabu design on a phone: brick-red header and a carved window around the first ceremony",
+  },
+  {
+    key: "lokta",
+    name: "Lokta",
+    premium: false,
+    signature: "Handmade-paper ground, a dhaka weave band and a ceremony timeline.",
+    fonts: ["Cormorant Garamond", "Tiro Devanagari Hindi", "Anek Devanagari"],
+    swatches: [
+      { name: "Paper", hex: "#F3EEE4" },
+      { name: "Ink", hex: "#1F1D1A" },
+      { name: "Stone", hex: "#8A8178" },
+      { name: "Dhaka maroon", hex: "#7A1F2B" },
+    ],
+    shot: "/marketing/design-lokta",
+    shotAlt: "The Lokta design: a dhaka weave band over paper, the names in English and Nepali, a ceremony timeline",
+  },
+  {
+    key: "janti",
+    name: "Janti",
+    premium: false,
+    signature: "Prayer-flag bunting and an illustrated janti procession with the doli.",
+    fonts: ["Kalam", "Mukta"],
+    swatches: [
+      { name: "Cream", hex: "#FFF8EC" },
+      { name: "Flag blue", hex: "#2E6FD8" },
+      { name: "Flag red", hex: "#D93A3A" },
+      { name: "Flag green", hex: "#2E9E5B" },
+      { name: "Flag yellow", hex: "#F2C230" },
+    ],
+    shot: "/marketing/design-janti",
+    shotAlt: "The Janti design: prayer-flag bunting, the janti band and doli, and ceremony cards with stamps",
+  },
+];
+
+// The sample wedding that shows a built design live, if there is one.
+export function sampleSlugFor(templateId: TemplateId | undefined): string | undefined {
+  if (!templateId) return undefined;
+  return sampleWeddings.find((w) => w.template === templateId)?.slug;
+}
