@@ -12,7 +12,16 @@ import { EventsEditor, SectionsEditor } from "./lists";
 import { PhotosEditor } from "./photos";
 import { DesignPicker, PublishPanel } from "./publish";
 
-export function EditorView({ wedding, templates }: { wedding: EditorWedding; templates: TemplateOption[] }) {
+export function EditorView({
+  wedding,
+  templates,
+  legacy = null,
+}: {
+  wedding: EditorWedding;
+  templates: TemplateOption[];
+  // The design the wedding shows when the picker doesn't list it (Sindoor).
+  legacy?: { id: string; name: string } | null;
+}) {
   const field = (column: string) => (value: string) => saveWeddingField(wedding.id, column, value);
   const [status, setStatus] = useState(wedding.status);
   // True once a save cleared something a live page needs and the database took it back to draft.
@@ -62,10 +71,11 @@ export function EditorView({ wedding, templates }: { wedding: EditorWedding; tem
       </Card>
 
       <Card title="Design" id="design">
-        {/* An id the picker can't show (lokta, janti set through the database) renders as Sindoor, like weddingFromRow. */}
+        {/* An id the picker doesn't list renders as `legacy` (Sindoor), like weddingFromRow. */}
         <DesignPicker
           weddingId={wedding.id}
-          initial={templates.some((t) => t.id === wedding.template) ? wedding.template : "sindoor"}
+          initial={templates.some((t) => t.id === wedding.template) ? wedding.template : (legacy?.id ?? templates[0].id)}
+          legacy={legacy}
           isPaid={wedding.is_paid}
           options={templates}
         />

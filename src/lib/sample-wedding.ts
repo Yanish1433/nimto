@@ -1,5 +1,18 @@
 import type { Wedding } from "./wedding";
 
+// Stand-in pictures for the built-in samples (public/samples/), so the photo section shows in previews.
+const samplePhotos: NonNullable<Wedding["photos"]> = {
+  cover: { url: "/samples/couple-cover.jpg", width: 1000, height: 1340 },
+  gallery: [
+    { url: "/samples/g1-landscape.jpg", width: 1344, height: 756 },
+    { url: "/samples/g2-closeup.jpg", width: 1000, height: 714 },
+    { url: "/samples/g3-cards.jpg", width: 800, height: 800 },
+    { url: "/samples/g4-detail.jpg", width: 800, height: 800 },
+    { url: "/samples/g5-paper.jpg", width: 1200, height: 675 },
+    { url: "/samples/g6-wide.jpg", width: 1000, height: 670 },
+  ],
+};
+
 const ramSita: Wedding = {
   slug: "ram-sita",
   template: "sindoor",
@@ -86,8 +99,99 @@ const sujanAnjali: Wedding = {
     title: "Getting there",
     body: "The lanes of old Bhaktapur are narrow, so please park at the Durbar Square lot and take the small shuttle to the hall. The Bhoj begins at 7:30 PM and is served in the traditional way, seated on mats.",
   },
+  photos: samplePhotos,
+};
+
+const bikashSarita: Wedding = {
+  slug: "bikash-sarita",
+  template: "chameli",
+  couple: {
+    first: { en: "Bikash", ne: "बिकास" },
+    second: { en: "Sarita", ne: "सरिता" },
+  },
+  date: { ad: "26 November 2027", bs: "११ मंसिर २०८४" },
+  city: "Kathmandu",
+  venue: "Garden of Dreams Pavilion",
+  mapUrl: "https://maps.google.com/?q=Kathmandu,Nepal",
+  events: [
+    {
+      id: "mehendi",
+      name: "Mehendi",
+      time: "Thu 25 November, 3:00 PM",
+      venue: "Sarita's family home, Baneshwor",
+      dressCode: "Green or yellow, light and comfortable",
+    },
+    {
+      id: "wedding",
+      name: "Wedding ceremony",
+      time: "Fri 26 November, 11:00 AM",
+      venue: "Garden of Dreams Pavilion, Kathmandu",
+      dressCode: "Traditional: sari, lehenga or daura suruwal",
+    },
+    {
+      id: "reception",
+      name: "Reception",
+      time: "Fri 26 November, 6:30 PM",
+      venue: "Garden of Dreams Pavilion, Kathmandu",
+      dressCode: "Formal evening wear",
+    },
+  ],
+  story: {
+    en: "We met in a rainy Thamel doorway, sharing one umbrella and one plate of momo. Six winters later, we would love you beside us as we begin the next chapter.",
+    ne: "हामी थमेलको एउटा वर्षाको ढोकामा भेटियौं, एउटै छाता र एउटै थाल मःमः बाँडेर। छ जाडो पछि, हाम्रो नयाँ अध्यायको सुरुवातमा तपाईंलाई हामीसँगै पाउन चाहन्छौं।",
+  },
+  info: {
+    title: "Getting there",
+    body: "Parking is limited, so please come by taxi or share a ride. The pavilion is a short walk from the Thamel gate; ushers will point the way.",
+  },
+  photos: samplePhotos,
+};
+
+const rohanPrerana: Wedding = {
+  slug: "rohan-prerana",
+  template: "gulab",
+  couple: {
+    first: { en: "Rohan", ne: "रोहन" },
+    second: { en: "Prerana", ne: "प्रेरणा" },
+  },
+  date: { ad: "4 December 2027", bs: "१९ मंसिर २०८४" },
+  city: "Pokhara",
+  venue: "Lakeside Grand Hall",
+  mapUrl: "https://maps.google.com/?q=Pokhara,Nepal",
+  events: [
+    {
+      id: "sangeet",
+      name: "Sangeet",
+      time: "Fri 3 December, 6:00 PM",
+      venue: "Lakeside Grand Hall, Pokhara",
+      dressCode: "Festive and colourful",
+    },
+    {
+      id: "wedding",
+      name: "Wedding ceremony",
+      time: "Sat 4 December, 10:30 AM",
+      venue: "Lakeside Grand Hall, Pokhara",
+      dressCode: "Traditional: sari, lehenga or daura suruwal",
+    },
+    {
+      id: "reception",
+      name: "Reception",
+      time: "Sat 4 December, 7:00 PM",
+      venue: "Lakeside Grand Hall, Pokhara",
+      dressCode: "Formal evening wear",
+    },
+  ],
+  story: {
+    en: "A borrowed boat, a lake that would not stay still and a very bad sense of direction brought us together. We hope you will celebrate with us on the shore where it all began.",
+    ne: "सापटी लिएको डुङ्गा, स्थिर नबस्ने ताल र दिशाको कमजोर ज्ञानले हामीलाई भेटायो। सबै कुरा सुरु भएको किनारमा हामीसँग रमाइलो गर्न आउनुहोला।",
+  },
+  info: {
+    title: "Getting there",
+    body: "The hall is a ten minute walk from the Lakeside bus park. Rooms are held for family at the Fewa View hotel next door.",
+  },
+  photos: samplePhotos,
 };
 
 // The landing page shows the free sample; getWeddingBySlug looks through both.
 export const sampleWedding = ramSita;
-export const sampleWeddings: Wedding[] = [ramSita, sujanAnjali];
+export const sampleWeddings: Wedding[] = [ramSita, sujanAnjali, bikashSarita, rohanPrerana];

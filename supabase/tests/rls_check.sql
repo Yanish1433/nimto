@@ -1,5 +1,5 @@
--- RLS proof for 0001_weddings.sql, 0002_content_limits.sql, 0003_publish.sql and 0004_photos.sql. Paste into
--- Supabase > SQL Editor > Run (after all four migrations).
+-- RLS proof for 0001_weddings.sql, 0002_content_limits.sql, 0003_publish.sql, 0004_photos.sql and 0005_free_templates.sql. Paste into
+-- Supabase > SQL Editor > Run (after all five migrations).
 -- Returns one row per check; every `pass` must be true.
 --
 -- How it leaves nothing behind: all the work runs inside one block whose last step raises an
@@ -345,19 +345,24 @@ begin
 
     denied := false;
     begin
-      perform public.set_wedding_template(wid, 'gulab');
+      perform public.set_wedding_template(wid, 'royal');
     exception when invalid_parameter_value or check_violation then denied := true;
     end;
     names := array_append(names, 'member cannot pick a template that is not on the list'); results := array_append(results, denied);
 
-    denied := false;
+    -- 0005: no template needs payment. A free (unpaid) account can pick gulab, chameli and dabu.
+    n := 0;
     begin
-      perform public.set_wedding_template(wid, 'dabu');
-    exception when raise_exception then denied := true;
-      when others then null; -- any other error is not the premium refusal: recorded as false
+      perform public.set_wedding_template(wid, 'gulab');
+      select count(*) into still from public.weddings where id = wid and template = 'gulab' and not is_paid;
+      n := n + still;
+      perform public.set_wedding_template(wid, 'chameli');
+      select count(*) into still from public.weddings where id = wid and template = 'chameli';
+      n := n + still;
+      perform public.set_wedding_template(wid, 'sindoor');
+    exception when others then null; -- recorded as false below
     end;
-    select count(*) into n from public.weddings where id = wid and template = 'sindoor';
-    names := array_append(names, 'member cannot pick dabu while unpaid'); results := array_append(results, denied and n = 1);
+    names := array_append(names, 'a free account can set gulab and chameli'); results := array_append(results, n = 2);
 
     -- Unpublish, then try to publish with a name missing.
     perform public.set_wedding_status(wid, 'draft');
@@ -434,7 +439,7 @@ begin
     select count(*) into n from public.weddings where id = wid and status = 'published';
     names := array_append(names, 'a complete wedding publishes and anon reads it'); results := array_append(results, not denied and n = 1);
 
-    -- Payment is the server's job: the SQL editor's role sets is_paid, then dabu is allowed.
+    -- Payment is the server's job: the SQL editor's role sets is_paid, then dabu is still allowed (it is free since 0005).
     perform set_config('role', admin_role, true);
     update public.weddings set is_paid = true where id = wid;
     perform set_config('role', 'authenticated', true);

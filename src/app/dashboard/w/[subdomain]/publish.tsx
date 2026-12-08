@@ -156,11 +156,14 @@ export function DesignPicker({
   initial,
   isPaid,
   options,
+  legacy = null,
 }: {
   weddingId: string;
   initial: string;
   isPaid: boolean;
   options: TemplateOption[];
+  // A retired design the wedding still uses; named, not offered.
+  legacy?: { id: string; name: string } | null;
 }) {
   const id = useId();
   const [chosen, setChosen] = useState(initial);
@@ -187,6 +190,11 @@ export function DesignPicker({
   return (
     <fieldset aria-describedby={`${id}-note`}>
       <legend className="sr-only">Choose a design</legend>
+      {legacy && chosen === legacy.id && (
+        <p className="mb-3 text-caption">
+          Current design: <strong>{legacy.name}</strong>. It is no longer offered; pick one below to switch.
+        </p>
+      )}
       <div className="grid gap-3 sm:grid-cols-2">
         {options.map((t) => {
           const locked = t.premium && !isPaid;
