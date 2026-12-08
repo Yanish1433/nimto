@@ -484,6 +484,44 @@
   text-decoration-color: var(--ch-gold);
 }
 
+/* ---- narrow phones: keep the card text clear of the frame and the corner sprays */
+@media (max-width: 479px) {
+  .ch-hero {
+    padding: 10rem 2.5rem 12.5rem;
+  }
+  .ch-kicker {
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    line-height: 1.7;
+    text-wrap: balance;
+  }
+  .ch-closing {
+    max-width: 15rem;
+    margin-inline: auto;
+    text-wrap: balance;
+  }
+  .ch-quote {
+    right: 1.6rem;
+    width: 48%;
+  }
+  /* the date band may use a little of the side padding, so the day and time never break mid-word */
+  .ch-date {
+    margin-inline: -1.5rem;
+  }
+  .ch-d-mid {
+    padding: 0.3rem 0.8rem;
+  }
+  .ch-d-side {
+    padding: 0 0.3rem;
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    overflow-wrap: normal;
+  }
+  .ch-d-side .tp-ne {
+    font-size: 0.9rem;
+  }
+}
+
 /* ---- wider screens */
 @media (min-width: 640px) {
   .ch {
