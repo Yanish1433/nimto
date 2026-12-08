@@ -3,17 +3,27 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { useLang } from "@/components/landing/LangProvider";
 import Logo from "./Logo";
-
-const links = [
-  { href: "/templates", label: "Templates" },
-  { href: "/about", label: "About" },
-  { href: "/contact", label: "Contact" },
-];
 
 export default function SiteHeader() {
   const pathname = usePathname();
+  const { t, lang, setLang } = useLang();
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const links = [
+    { href: "/templates", label: t.nav.templates },
+    { href: "/about", label: t.nav.about },
+    { href: "/contact", label: t.nav.contact },
+  ];
+
+  // Glass bar once the page has moved 40px.
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 40);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   // While the sheet is open: Escape closes it, the page behind it is inert (no focus, no clicks, hidden from
   // screen readers) and the body does not scroll.
@@ -33,10 +43,10 @@ export default function SiteHeader() {
   }, [open]);
 
   return (
-    <header className="mk-nav">
+    <header className="mk-nav" data-home={pathname === "/" ? "" : undefined} data-scrolled={scrolled ? "" : undefined}>
       <div className="nm-wrap mk-nav__row">
         <a className="mk-skip" href="#top">
-          Skip to content
+          {t.nav.skip}
         </a>
         <Link href="/" className="mk-nav__logo nm-focus" aria-label="Nimto home">
           <Logo />
@@ -48,11 +58,14 @@ export default function SiteHeader() {
             </Link>
           ))}
           <Link href="/login" className="mk-nav__link nm-focus">
-            Sign in
+            {t.nav.signIn}
           </Link>
         </nav>
+        <button type="button" className="mk-lang nm-focus" lang={lang === "en" ? "ne" : "en"} aria-label={t.nav.langLabel} onClick={() => setLang(lang === "en" ? "ne" : "en")}>
+          {t.nav.switchTo}
+        </button>
         <Link href="/login" className="nm-btn nm-btn--primary mk-nav__cta">
-          Make your nimto
+          {t.nav.cta}
         </Link>
         <button
           type="button"
@@ -61,7 +74,7 @@ export default function SiteHeader() {
           aria-controls="mk-menu"
           onClick={() => setOpen((v) => !v)}
         >
-          {open ? "Close" : "Menu"}
+          {open ? t.nav.close : t.nav.menu}
         </button>
       </div>
       <div id="mk-menu" className="mk-menu" hidden={!open} onClick={() => setOpen(false)}>
@@ -72,10 +85,10 @@ export default function SiteHeader() {
             </Link>
           ))}
           <Link href="/login" className="mk-menu__link nm-focus">
-            Sign in
+            {t.nav.signIn}
           </Link>
           <Link href="/login" className="nm-btn nm-btn--primary mk-menu__cta">
-            Make your nimto
+            {t.nav.cta}
           </Link>
         </nav>
       </div>

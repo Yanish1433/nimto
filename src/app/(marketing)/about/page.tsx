@@ -55,15 +55,11 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section className="mk-band mk-surface" aria-labelledby="about-rsvp">
+      <section className="mk-band mk-surface" aria-labelledby="about-start">
         <div className="nm-wrap">
           <div className="mk-prose">
-            <h2 id="about-rsvp">Coming soon: who is coming to each ceremony</h2>
-            <p>
-              Next, guests will answer for each ceremony they are invited to. The couple will see a count for every
-              event and a list of families who have not replied, so the caterer gets a number and the reminders go to
-              the right people.
-            </p>
+            <h2 id="about-start">Start tonight</h2>
+            <p>It is free to start, and nobody sees your page until you publish it.</p>
             <p>
               <Link href="/login" className="nm-btn nm-btn--primary">
                 Make your nimto
