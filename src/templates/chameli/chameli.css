@@ -1,0 +1,590 @@
+/* Chameli (free). White card in a thin gold frame on deep potey green, with jasmine sprays.
+   Colours: white #ffffff, potey green #0f6b3f, gold #b8892c, marigold #f2a20c, ink #1c0f1f.
+   Gold is for frames, rules and large script only (about 3:1 on white). Body text, dates and the venue are ink. */
+
+.ch {
+  --ch-white: #ffffff;
+  --ch-green: #0f6b3f;
+  --ch-green-deep: #0a4a2b;
+  --ch-gold: #b8892c;
+  --ch-gold-text: #9a6f1c; /* the same gold, deepened a little for the large script names */
+  --ch-ink: #1c0f1f;
+  --tp-lang-line: var(--ch-gold);
+  --tp-lang-on: var(--ch-green);
+  --tp-focus: var(--ch-gold);
+  --tp-g-gap: 0.625rem;
+  --tp-g-pad: 5px;
+  --tp-g-mat: #ffffff;
+  --tp-g-border: 1px solid var(--ch-gold);
+  --tp-g-radius: 0px;
+  --tp-g-row: 15rem;
+
+  min-height: 100vh;
+  padding: 1.25rem 1rem 0;
+  background: radial-gradient(ellipse 120% 60% at 50% 0, #11703f 0, #0a4a2b 55%, #073a22 100%) fixed, #0a4a2b;
+  color: var(--ch-ink);
+  font-family: var(--ch-serif), var(--ch-deva), Georgia, serif;
+  font-size: 1.125rem;
+  line-height: 1.6;
+  font-variant-numeric: lining-nums;
+}
+.ch * {
+  box-sizing: border-box;
+}
+.ch [lang="ne"],
+.ch .tp-ne {
+  font-family: var(--ch-deva), var(--ch-serif), serif;
+  line-height: 1.8;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.ch a {
+  color: var(--ch-ink);
+  text-decoration-color: var(--ch-gold);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+.ch a:focus-visible {
+  outline: 3px solid var(--ch-gold);
+  outline-offset: 3px;
+}
+.ch h1,
+.ch h2,
+.ch h3,
+.ch p {
+  margin: 0;
+}
+
+/* ---- sheets: each section is a white card with its own hairline gold frame */
+.ch-sheet {
+  position: relative;
+  max-width: 60rem;
+  margin: 0 auto 1.5rem;
+  background: var(--ch-white);
+  overflow: hidden;
+  box-shadow: 0 14px 40px rgb(0 0 0 / 0.28);
+}
+.ch-frame {
+  position: absolute;
+  inset: 12px;
+  border: 1.5px solid var(--ch-gold);
+  pointer-events: none;
+}
+.ch-section {
+  padding: 3.5rem 1.75rem 3.25rem;
+  text-align: center;
+}
+.ch-title {
+  position: relative;
+  font-family: var(--ch-script), var(--ch-deva), cursive;
+  font-weight: 400;
+  font-size: 3rem;
+  line-height: 1.2;
+  color: var(--ch-green);
+}
+.ch-title .tp-ne {
+  font-family: var(--ch-deva), serif;
+  font-size: 2.1rem;
+  line-height: 1.5;
+}
+.ch-heartrule {
+  display: block;
+  width: 10rem;
+  height: 0.9rem;
+  margin: 0.4rem auto 0;
+}
+.ch-title-rule {
+  margin-bottom: 2rem;
+}
+.ch-label {
+  display: block;
+  font-family: var(--ch-caps), var(--ch-deva), serif;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ch-ink);
+}
+
+/* ---- hero card */
+.ch-hero {
+  padding: 9.5rem 1.75rem 8.5rem;
+  text-align: center;
+}
+.ch-spray {
+  position: absolute;
+  width: clamp(11rem, 52vw, 19rem);
+  height: auto;
+  pointer-events: none;
+}
+.ch-spray--tl {
+  top: -0.5rem;
+  left: -0.5rem;
+  transform-origin: 0 0;
+}
+.ch-spray--br {
+  right: -0.5rem;
+  bottom: -0.5rem;
+  transform: rotate(180deg);
+  transform-origin: 50% 50%;
+}
+.ch-sprig {
+  position: absolute;
+  width: 3.4rem;
+  height: 3.4rem;
+  background: var(--ch-white);
+  pointer-events: none;
+}
+.ch-sprig--tr {
+  top: 6px;
+  right: 6px;
+}
+.ch-sprig--bl {
+  bottom: 6px;
+  left: 6px;
+  transform: rotate(180deg);
+}
+.ch-quote {
+  position: absolute;
+  top: 3.6rem;
+  right: 1.9rem;
+  width: 46%;
+  max-width: 15rem;
+  font-style: italic;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  text-align: center;
+}
+.ch-quote .tp-ne {
+  font-size: 0.875rem;
+  font-style: normal;
+  line-height: 1.7;
+}
+.ch-quote .ch-heartrule {
+  width: 100%;
+  margin-top: 0.4rem;
+}
+.ch-hero-body {
+  position: relative;
+  margin: 0 auto;
+  max-width: 34rem;
+}
+.ch-kicker {
+  font-family: var(--ch-caps), var(--ch-deva), serif;
+  font-size: 0.8125rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.ch-names {
+  margin-top: 1.1rem;
+  font-weight: 400;
+}
+.ch-name {
+  display: block;
+  font-family: var(--ch-script), var(--ch-deva), cursive;
+  font-size: 4.1rem;
+  line-height: 1.15;
+  color: var(--ch-gold-text);
+  overflow-wrap: anywhere;
+}
+.ch-name .tp-ne {
+  font-family: var(--ch-deva), serif;
+  font-size: 0.66em;
+  line-height: 1.5;
+}
+.ch-and {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin: 0.15rem auto;
+  max-width: 20rem;
+  font-style: italic;
+  font-size: 1.5rem;
+  color: var(--ch-gold-text);
+}
+.ch-and i {
+  flex: 1;
+  height: 1px;
+  background: var(--ch-gold);
+}
+.ch-invite {
+  margin-top: 1.4rem;
+  font-size: 1.1875rem;
+  font-style: italic;
+  line-height: 1.5;
+}
+.ch-invite .tp-ne {
+  font-style: normal;
+  font-size: 1rem;
+}
+
+.ch-date {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  max-width: 32rem;
+  margin: 2.2rem auto 0;
+}
+.ch-date--two {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.ch-d-side {
+  padding: 0 0.6rem;
+  font-family: var(--ch-caps), var(--ch-deva), serif;
+  font-size: 0.8125rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+.ch-d-side > span {
+  display: block;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid var(--ch-gold);
+}
+.ch-d-side .tp-ne {
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+.ch-d-mid {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.3rem 1.3rem;
+  border-left: 1px solid var(--ch-gold);
+  border-right: 1px solid var(--ch-gold);
+  font-family: var(--ch-caps), var(--ch-deva), serif;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.ch-d-month,
+.ch-d-year {
+  font-size: 0.8125rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  line-height: 1.7;
+}
+.ch-d-day {
+  font-size: 2.9rem;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--ch-ink);
+}
+.ch-d-mid .tp-ne {
+  font-family: var(--ch-deva), serif;
+  line-height: 1.5;
+}
+.ch-d-month .tp-ne,
+.ch-d-year .tp-ne {
+  font-size: 1rem;
+}
+.ch-d-day .tp-ne {
+  font-size: 2.6rem;
+  font-weight: 400;
+}
+.ch-date-raw {
+  margin-top: 2rem;
+  font-size: 1.4rem;
+}
+.ch-bs {
+  margin-top: 0.9rem;
+  font-size: 1.0625rem;
+  letter-spacing: 0.04em;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.ch-venue {
+  margin-top: 2.2rem;
+}
+.ch-venue-name {
+  font-size: 1.5rem;
+  line-height: 1.3;
+  font-weight: 500;
+}
+.ch-venue .ch-label {
+  margin-bottom: 0.4rem;
+}
+.ch-close-rule {
+  margin-top: 2rem;
+  width: 12rem;
+}
+.ch-closing {
+  margin-top: 1rem;
+  font-style: italic;
+  font-size: 1.1875rem;
+}
+.ch-closing .tp-ne {
+  font-style: normal;
+  font-size: 1rem;
+}
+
+/* ---- couple photo in a gold-framed arch */
+.ch-couple {
+  padding-bottom: 3.5rem;
+}
+.ch-arch {
+  position: relative;
+  margin: 0 auto;
+  width: min(21rem, 82%);
+}
+.ch-arch-outer {
+  padding: 9px;
+  border: 2px solid var(--ch-gold);
+  border-radius: 999px 999px 0 0;
+}
+.ch-arch-inner {
+  border: 1px solid var(--ch-gold);
+  border-radius: 999px 999px 0 0;
+  overflow: hidden;
+  padding: 5px;
+}
+.ch-arch-inner img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  object-position: 50% 30%;
+  border-radius: 999px 999px 0 0;
+}
+.ch-cluster {
+  position: absolute;
+  bottom: 2.6rem;
+  width: 6.5rem;
+  height: auto;
+  pointer-events: none;
+}
+.ch-cluster--l {
+  left: -2.8rem;
+}
+.ch-cluster--r {
+  right: -2.8rem;
+  transform: scaleX(-1) rotate(8deg);
+}
+.ch-caption {
+  margin-top: 1.4rem;
+  font-family: var(--ch-script), cursive;
+  font-size: 2.3rem;
+  line-height: 1.3;
+  color: var(--ch-gold-text);
+}
+.ch-caption .tp-ne,
+.ch-caption .tp-en {
+  font-size: 0.7em;
+  font-family: inherit;
+}
+
+/* ---- ceremonies */
+.ch-events {
+  list-style: none;
+  margin: 0 auto;
+  padding: 0;
+  max-width: 62rem;
+  display: grid;
+  gap: 0;
+}
+.ch-event {
+  padding: 1.5rem 1rem;
+  border-top: 1px solid rgb(184 137 44 / 0.55);
+}
+.ch-event:first-child {
+  border-top: 0;
+}
+.ch-event h3 {
+  font-family: var(--ch-caps), serif;
+  font-weight: 600;
+  font-size: 1rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ch-green);
+  line-height: 1.5;
+}
+.ch-event p {
+  margin-top: 0.3rem;
+}
+.ch-event-time {
+  white-space: nowrap;
+  font-size: 1.15rem;
+  font-weight: 500;
+}
+.ch-event-dress {
+  margin-top: 0.8rem;
+  font-size: 1rem;
+  font-style: italic;
+}
+.ch-event-dress .ch-label {
+  margin-bottom: 0.15rem;
+  font-style: normal;
+  font-size: 0.75rem;
+}
+
+/* ---- story */
+.ch .ch-story-text {
+  max-width: 38rem;
+  margin: 0 auto;
+  font-size: 1.3125rem;
+  line-height: 1.7;
+}
+.ch-story-text .tp-ne {
+  font-size: 1.125rem;
+  line-height: 1.95;
+}
+
+/* ---- venue and map */
+.ch-where-grid {
+  display: grid;
+  gap: 1.75rem;
+  align-items: center;
+  max-width: 50rem;
+  margin: 0 auto;
+}
+.ch-map {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--ch-gold);
+}
+.ch-where-text h3 {
+  margin-top: 1.6rem;
+  font-family: var(--ch-caps), serif;
+  font-size: 0.875rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ch-green);
+}
+.ch-where-text p {
+  margin-top: 0.4rem;
+}
+.ch-btn {
+  display: inline-block;
+  margin-top: 0.8rem;
+  padding: 0.6rem 1.4rem;
+  min-height: 2.75rem;
+  border: 1px solid var(--ch-green);
+  border-radius: 999px;
+  color: var(--ch-green) !important;
+  text-decoration: none !important;
+  font-family: var(--ch-caps), var(--ch-deva), serif;
+  font-size: 0.8125rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.ch-btn:hover {
+  background: var(--ch-green);
+  color: #fff !important;
+}
+
+.ch-foot {
+  max-width: 56rem;
+  margin: 0 auto;
+  padding: 1rem 0 2.5rem;
+  text-align: center;
+  color: #fff;
+  font-size: 1rem;
+}
+.ch-foot a {
+  color: #fff;
+  text-decoration-color: var(--ch-gold);
+}
+
+/* ---- wider screens */
+@media (min-width: 640px) {
+  .ch {
+    padding-inline: 1.5rem;
+  }
+  .ch-name {
+    font-size: 5.2rem;
+  }
+  .ch-hero {
+    padding: 8rem 4rem 8rem;
+  }
+  .ch-quote {
+    right: 3.5rem;
+    max-width: 17rem;
+    font-size: 1.0625rem;
+  }
+  .ch-spray {
+    width: 18rem;
+  }
+}
+@media (min-width: 1024px) {
+  .ch {
+    padding: 2.5rem 2rem 0;
+    font-size: 1.1875rem;
+  }
+  .ch-sheet {
+    margin-bottom: 2rem;
+  }
+  .ch-hero {
+    max-width: 52rem;
+    padding: 9.5rem 5rem 9rem;
+  }
+  .ch-spray {
+    width: 22rem;
+  }
+  .ch-quote {
+    top: 3.4rem;
+    right: 4.5rem;
+    width: 17rem;
+  }
+  .ch-section {
+    padding: 4.5rem 4rem 4rem;
+  }
+  .ch-title {
+    font-size: 3.6rem;
+  }
+  .ch-title .tp-ne {
+    font-size: 2.5rem;
+  }
+  .ch-events {
+    grid-template-columns: repeat(var(--ch-cols, 3), minmax(0, 1fr));
+  }
+  .ch-event {
+    padding: 0.5rem 1.75rem;
+    border-top: 0;
+    border-left: 1px solid rgb(184 137 44 / 0.55);
+  }
+  .ch-event:first-child {
+    border-left: 0;
+  }
+  .ch-where-grid {
+    grid-template-columns: 1.1fr 1fr;
+    text-align: left;
+    gap: 3rem;
+  }
+  .ch-where-text {
+    text-align: left;
+  }
+  .ch-arch {
+    width: 24rem;
+  }
+}
+
+/* ---- entrance: the sprays drift in from their corners, then the card text rises. One motion, once. */
+@media (prefers-reduced-motion: no-preference) {
+  .ch-spray--tl {
+    animation: ch-drift-tl 1.4s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  }
+  .ch-spray--br {
+    animation: ch-drift-br 1.4s cubic-bezier(0.2, 0.7, 0.2, 1) 0.15s backwards;
+  }
+  .ch-hero-body,
+  .ch-quote {
+    animation: ch-rise 1s ease-out 0.35s backwards;
+  }
+  @keyframes ch-drift-tl {
+    from {
+      opacity: 0;
+      transform: translate(-1.6rem, -1.6rem) rotate(-3deg);
+    }
+  }
+  @keyframes ch-drift-br {
+    from {
+      opacity: 0;
+      transform: rotate(180deg) translate(-1.6rem, -1.6rem) rotate(-3deg);
+    }
+  }
+  @keyframes ch-rise {
+    from {
+      opacity: 0;
+      transform: translateY(0.9rem);
+    }
+  }
+}
