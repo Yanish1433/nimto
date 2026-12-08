@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
+import { preload } from "react-dom";
 import Bento from "@/components/landing/Bento";
 import Designs from "@/components/landing/Designs";
 import FinalCta from "@/components/landing/FinalCta";
@@ -28,6 +29,14 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Home() {
+  // The hero photo is the largest paint: fetch it first.
+  preload("/marketing/hero-nepal-1280.avif", {
+    as: "image",
+    type: "image/avif",
+    imageSrcSet: "/marketing/hero-nepal-768.avif 768w, /marketing/hero-nepal-1280.avif 1280w, /marketing/hero-nepal.avif 1344w",
+    imageSizes: "100vw",
+    fetchPriority: "high",
+  });
   const lang = parseLang((await cookies()).get(LANG_COOKIE)?.value);
   const t = landingCopy[lang];
   const sampleUrl = weddingUrl(sampleWedding.slug);

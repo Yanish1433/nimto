@@ -625,7 +625,7 @@ html.lenis body {
   color: #4a3a4d;
   max-width: 38ch;
 }
-.ld-tile--events { grid-column: span 3; background: #fdf3dc; }
+.ld-tile--events { grid-column: span 3; background: #ffecb8; }
 .ld-tile--dates { grid-column: span 3; background: #e6f2ea; }
 .ld-tile--photos { grid-column: span 3; background: #fbe6ee; }
 .ld-tile--share { grid-column: span 3; background: var(--ld-plum); }
@@ -1206,4 +1206,36 @@ html.lenis body {
   .ld-flowcard {
     transition: none;
   }
+}
+
+/* Phone centre at 62% of the screen, in front of the mandap's left curtain. */
+@media (min-width: 900px) {
+  .ld-hero__stage {
+    position: absolute;
+    left: 62%;
+    top: calc(50% + var(--nm-nav) / 2 - 8px);
+    transform: translate(-50%, -50%);
+    display: block;
+  }
+  .ld-phone {
+    transform: none;
+  }
+  .ld-hero__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ld-hero__copy {
+    max-width: min(560px, 46vw);
+  }
+}
+
+.mk-footer.ld-footer {
+  min-height: 0;
+  padding: 0;
+  content-visibility: visible;
+}
+.ld-tile--events {
+  background: #ffecb8;
+}
+.ld-tile--dates {
+  background: #dff1e6;
 }
