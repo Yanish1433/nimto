@@ -1,9 +1,13 @@
 import { Hind, Yatra_One } from "next/font/google";
 import type { Wedding } from "@/lib/wedding";
 import CardOpen from "./CardOpen";
-import Gallery from "./Gallery";
 import Petals from "./Petals";
 import Window from "./Window";
+import Gallery from "../shared/Gallery";
+import LangToggle from "../shared/lang";
+import T from "../shared/T";
+import { dateParts, WORDS } from "../shared/date";
+import "../shared/shared.css";
 import "./dabu.css";
 
 // Only this template's fonts and weights; they load only when this template renders.
@@ -21,48 +25,58 @@ const hind = Hind({
   preload: false,
 });
 
-// Section title in English with the Nepali under it.
-function Heading({ id, en, ne }: { id: string; en: string; ne: string }) {
+// Section title, in the chosen script.
+function Heading({ id, w }: { id: string; w: { en: string; ne: string } }) {
   return (
     <h2 id={id}>
-      {en}
-      <span lang="ne" className="db-h2-ne">
-        {ne}
-      </span>
+      <T en={w.en} ne={w.ne} />
     </h2>
   );
 }
 
 export default function Dabu({ wedding }: { wedding: Wedding }) {
-  const { couple, date, city, venue, mapUrl, events, story, info, photos } = wedding;
-  const namesNe = `${couple.first.ne} र ${couple.second.ne}`;
+  const { couple, city, venue, mapUrl, events, story, info, photos } = wedding;
+  const namesNe = `${couple.first.ne} ${WORDS.and.ne} ${couple.second.ne}`;
   const namesEn = `${couple.first.en} & ${couple.second.en}`;
   const cover = photos?.cover ?? null;
   const gallery = photos?.gallery ?? [];
+  const d = dateParts(wedding);
 
   return (
-    <main className={`db ${yatra.variable} ${hind.variable}`}>
+    <main className={`db ${yatra.variable} ${hind.variable}`} data-tpl="dabu" data-lang="en">
+      <LangToggle />
       <CardOpen names={namesNe} />
 
       <header className="db-hero">
         <div className="db-beam" aria-hidden="true" />
         <Petals />
         <div className="db-wrap">
-          <p lang="ne" className="db-blessing">
-            शुभ विवाह
+          <p className="db-blessing">
+            <T en="With the blessings of our families" ne="शुभ विवाह" />
           </p>
           <h1>
-            <span lang="ne" className="db-names-ne">
-              {namesNe}
-            </span>
-            <span className="db-names-en">{namesEn}</span>
+            <T en={namesEn} ne={namesNe} />
           </h1>
           <div className="db-orn" aria-hidden="true" />
-          <p className="db-date">
-            <span className="db-date-ad">{date.ad}</span>
-            <span lang="ne" className="db-date-bs">
-              {date.bs}
-            </span>
+          {d.ok ? (
+            <div className="db-lockup">
+              <span>
+                <T en={d.weekday.en} ne={d.weekday.ne} />
+              </span>
+              <span className="db-lockup-mid">
+                <T en={`${d.day.en} ${d.month.en} ${d.year.en}`} ne={`${d.day.ne} ${d.month.ne} ${d.year.ne}`} />
+              </span>
+              {d.time && (
+                <span>
+                  <T en={d.time.en} ne={d.time.ne} />
+                </span>
+              )}
+            </div>
+          ) : (
+            <p className="db-lockup-mid">{d.raw}</p>
+          )}
+          <p className="db-bs">
+            <T en={d.bs.en} ne={d.bs.ne} />
           </p>
           <p className="db-where">
             {venue}, {city}
@@ -80,7 +94,7 @@ export default function Dabu({ wedding }: { wedding: Wedding }) {
       )}
 
       <section className="db-section db-events-section" aria-labelledby="db-events">
-        <Heading id="db-events" en="Ceremonies" ne="समारोहहरू" />
+        <Heading id="db-events" w={WORDS.ceremonies} />
         <ol className="db-events">
           {events.map((e) => (
             <li key={e.id}>
@@ -89,7 +103,10 @@ export default function Dabu({ wedding }: { wedding: Wedding }) {
                 <p className="db-time">{e.time}</p>
                 <p>{e.venue}</p>
                 <p>
-                  <strong>Dress code:</strong> {e.dressCode}
+                  <strong>
+                    <T en={`${WORDS.dress.en}:`} ne={`${WORDS.dress.ne}:`} />
+                  </strong>{" "}
+                  {e.dressCode}
                 </p>
               </Window>
             </li>
@@ -99,18 +116,19 @@ export default function Dabu({ wedding }: { wedding: Wedding }) {
 
       {gallery.length > 0 && (
         <section className="db-section db-gallery" aria-labelledby="db-gallery">
-          <Heading id="db-gallery" en="Gallery" ne="तस्बिरहरू" />
+          <Heading id="db-gallery" w={WORDS.gallery} />
           <div className="db-gallery-grid">
-            <Gallery photos={gallery} alt={namesEn} labels={{ open: "Open photo", close: "Close", prev: "Previous photo", next: "Next photo" }} />
+            <Gallery photos={gallery} label={`Photo of ${namesEn}`} />
           </div>
         </section>
       )}
 
       <section className="db-section db-story" aria-labelledby="db-story">
-        <Heading id="db-story" en="Our story" ne="हाम्रो कथा" />
-        <div className="db-story-cols">
-          <p>{story.en}</p>
-          <p lang="ne">{story.ne}</p>
+        <Heading id="db-story" w={WORDS.story} />
+        <div className="db-story-text">
+          <p>
+            <T en={story.en} ne={story.ne} />
+          </p>
         </div>
       </section>
 
@@ -120,13 +138,12 @@ export default function Dabu({ wedding }: { wedding: Wedding }) {
             <path d="M16 1C8 1 2 7 2 15c0 10 14 24 14 24s14-14 14-24C30 7 24 1 16 1Z" fill="#d4a43a" />
             <circle cx="16" cy="15" r="6" fill="#6f2815" />
           </svg>
-          <Heading id="db-venue" en="Venue" ne="स्थान" />
+          <Heading id="db-venue" w={WORDS.venue} />
           <p className="db-venue-name">{venue}</p>
           <p>{city}</p>
           {mapUrl.startsWith("https://") && (
             <a className="db-map" href={mapUrl}>
-              Open in maps
-              <span lang="ne">नक्सामा हेर्नुहोस्</span>
+              <T en={WORDS.maps.en} ne={WORDS.maps.ne} />
             </a>
           )}
           <div className="db-info">
