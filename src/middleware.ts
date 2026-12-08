@@ -36,6 +36,7 @@ export async function middleware(request: NextRequest) {
 }
 
 // /p/ (photo files, src/app/p) is exempt: it must answer on every host, and an image needs no session refresh.
+// So is /samples/ (public/samples: the stand-in pictures the built-in sample weddings show).
 export const config = {
-  matcher: ["/((?!_next/|p/|favicon.ico).*)"],
+  matcher: ["/((?!_next/|p/|samples/|favicon.ico).*)"],
 };
