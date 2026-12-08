@@ -1,0 +1,557 @@
+/* Gulab Arch (free). Colours: deep rose #7a1233 to sindoor #b3122e ground, white cards, rani pink #d6336c roses
+   and ribbons, gold #c9a14a for lines and ornaments only, ink #1c0f1f for text.
+   Contrast: ink on white about 18:1; white on the ground 8:1 or better; white on rani 4.6:1 (buttons, 600 weight).
+   Gold is never body text. */
+
+.gl {
+  --gl-rose: #7a1233;
+  --gl-sindoor: #b3122e;
+  --gl-rani: #d6336c;
+  --gl-gold: #c9a14a;
+  --gl-ink: #1c0f1f;
+  position: relative;
+  min-height: 100vh;
+  overflow-x: clip;
+  background: linear-gradient(175deg, var(--gl-rose) 0%, #94123a 42%, var(--gl-sindoor) 100%);
+  color: #fff;
+  font-family: var(--font-mukta), system-ui, sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.65;
+}
+.gl [lang="ne"] {
+  font-family: var(--font-mukta), system-ui, sans-serif;
+  line-height: 1.8;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.gl a:focus-visible,
+.gl button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+.gl p,
+.gl h1,
+.gl h2,
+.gl h3 {
+  margin: 0;
+}
+
+/* ---------- Hero card ---------- */
+.gl-hero {
+  position: relative;
+  padding: 3rem 0 4rem;
+  overflow: clip;
+}
+.gl-ribbon {
+  position: absolute;
+  width: clamp(9rem, 30vw, 20rem);
+  height: auto;
+  pointer-events: none;
+  z-index: 0;
+}
+.gl-ribbon-tl {
+  top: -1rem;
+  left: -1.5rem;
+}
+.gl-ribbon-br {
+  bottom: -1rem;
+  right: -1.5rem;
+  rotate: 180deg;
+}
+
+.gl-card {
+  position: relative;
+  z-index: 1;
+  width: min(92vw, 36rem);
+  margin: 0 auto;
+  color: var(--gl-ink);
+}
+.gl-cap {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.gl-cap-bottom {
+  transform: scaleY(-1);
+}
+.gl-card-body {
+  position: relative;
+  background: #fff;
+  padding: 1.4rem 10% 0.25rem;
+  text-align: center;
+  margin: -2px 1%;
+}
+/* The two gold side lines, at the same x as the SVG caps (1% and 3% of the width). */
+.gl-card-body::before,
+.gl-card-body::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-left: 1.5px solid var(--gl-gold);
+  border-right: 1.5px solid var(--gl-gold);
+  pointer-events: none;
+}
+.gl-card-body::before {
+  left: -0.75px;
+  right: -0.75px;
+}
+.gl-card-body::after {
+  left: calc(2.04% - 0.5px);
+  right: calc(2.04% - 0.5px);
+  border-left-width: 1px;
+  border-right-width: 1px;
+}
+
+.gl-kicker {
+  font-family: var(--font-italiana), serif;
+  font-size: 0.92rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  line-height: 1.7;
+  text-wrap: balance;
+}
+.gl-names {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 1rem;
+  font-weight: 400;
+  color: var(--gl-rose);
+}
+.gl-name {
+  font-family: var(--font-pinyon), cursive;
+  font-size: clamp(3.4rem, 15vw, 5rem);
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+.gl-and {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  width: 60%;
+  margin: 0.1rem 0;
+  font-family: var(--font-italiana), serif;
+  font-size: 0.95rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gl-ink);
+}
+.gl-and i {
+  flex: 1;
+  height: 1px;
+  background: var(--gl-gold);
+}
+/* Nepali in display positions: Amita (Pinyon has no Devanagari). */
+.gl-name .tp-ne,
+.gl-heading .tp-ne,
+.gl-event h3 {
+  font-family: var(--font-amita), var(--font-mukta), serif;
+}
+.gl-name .tp-ne {
+  font-size: 0.62em;
+  font-weight: 700;
+  line-height: 1.5;
+}
+[data-lang="ne"] .gl-event-dress span,
+[data-lang="ne"] .gl-event-time {
+  letter-spacing: 0;
+}
+.gl-swash {
+  display: block;
+  width: 9rem;
+  height: auto;
+  margin: 0.6rem auto 0.9rem;
+}
+.gl-swash-light {
+  margin: 0.4rem auto 0;
+  width: 8rem;
+}
+
+/* Date band: DAY | NUMBER | MONTH YEAR, gold rules above and below the two outer cells. */
+.gl-band {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: stretch;
+  margin: 0.3rem 0 0;
+}
+.gl-band p {
+  font-family: var(--font-italiana), serif;
+}
+.gl-band .gl-band-num {
+  font-family: var(--font-mukta), sans-serif;
+}
+.gl-band-day,
+.gl-band-month {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.35em;
+  align-items: center;
+  justify-content: center;
+  padding: 0.7rem 0.2rem;
+  font-size: 0.9rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  line-height: 1.5;
+  border-top: 1px solid var(--gl-gold);
+  border-bottom: 1px solid var(--gl-gold);
+  text-wrap: balance;
+}
+.gl-band-num {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 0 0.9rem;
+  font-size: clamp(3rem, 13vw, 3.8rem);
+  font-family: var(--font-mukta), sans-serif;
+  font-weight: 400;
+  line-height: 1;
+  color: var(--gl-rose);
+  border-left: 1px solid var(--gl-gold);
+  border-right: 1px solid var(--gl-gold);
+}
+.gl-band-plain {
+  font-family: var(--font-italiana), serif;
+  font-size: 1.4rem;
+}
+.gl-bs {
+  margin-top: 0.8rem;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+.gl-time {
+  margin-top: 0.5rem;
+  font-family: var(--font-italiana), serif;
+  font-size: 0.95rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.gl-venue {
+  margin-top: 1.4rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--gl-gold);
+}
+.gl-pin {
+  display: block;
+  width: 1.4rem;
+  height: auto;
+  margin: 0 auto 0.3rem;
+}
+.gl-venue-name {
+  font-family: var(--font-pinyon), cursive;
+  font-size: clamp(2rem, 8vw, 2.6rem);
+  line-height: 1.2;
+  color: var(--gl-rose);
+}
+.gl-venue-city {
+  font-family: var(--font-italiana), serif;
+  font-size: 0.88rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.gl-maplink {
+  display: inline-block;
+  margin-top: 0.6rem;
+  color: var(--gl-rose);
+  font-weight: 600;
+  font-size: 0.95rem;
+  text-underline-offset: 4px;
+}
+.gl-maplink:focus-visible {
+  outline-color: var(--gl-rose);
+}
+.gl-crest-small {
+  display: block;
+  width: 5.5rem;
+  height: auto;
+  margin: 1.2rem auto 0.4rem;
+}
+
+/* Rose sprays: top-right and bottom-left of the card, reaching past its edge. */
+.gl-spray {
+  position: absolute;
+  width: 46%;
+  height: auto;
+  pointer-events: none;
+  z-index: 2;
+}
+.gl-spray-tr {
+  top: -6%;
+  right: -9%;
+  transform-origin: 100% 0;
+}
+.gl-spray-bl {
+  bottom: -5%;
+  left: -9%;
+  rotate: 180deg;
+  transform-origin: 50% 50%;
+}
+
+/* ---------- Sections on the ground ---------- */
+.gl-section {
+  position: relative;
+  max-width: 68rem;
+  margin: 0 auto;
+  padding: 2.5rem 1.25rem;
+}
+.gl-heading {
+  margin-bottom: 1.6rem;
+  text-align: center;
+}
+.gl-heading h2 {
+  font-family: var(--font-italiana), serif;
+  font-weight: 400;
+  font-size: clamp(1.5rem, 5vw, 2rem);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  line-height: 1.3;
+}
+
+/* Couple photo in the arch. */
+.gl-cover-section {
+  padding-top: 1rem;
+}
+.gl-cover {
+  position: relative;
+  width: min(80vw, 24rem);
+  margin: 0 auto;
+  aspect-ratio: 600 / 760;
+}
+.gl-cover-back,
+.gl-cover-front,
+.gl-cover-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.gl-cover-img {
+  object-fit: cover;
+  clip-path: url(#gl-clip-cover);
+}
+.gl-cover-front {
+  pointer-events: none;
+}
+
+/* Ceremonies: white arch-topped cards. */
+.gl-events {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15.5rem, 1fr));
+  gap: 1.5rem;
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+  max-width: 62rem;
+}
+.gl-event {
+  position: relative;
+  padding: 4.2rem 1.5rem 1.8rem;
+  text-align: center;
+  background: #fff;
+  color: var(--gl-ink);
+  border: 1.5px solid var(--gl-gold);
+  border-radius: 8rem 8rem 0.75rem 0.75rem;
+}
+.gl-event::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border: 1px solid var(--gl-gold);
+  border-radius: 7.6rem 7.6rem 0.45rem 0.45rem;
+  pointer-events: none;
+}
+.gl-event h3 {
+  font-family: var(--font-pinyon), cursive;
+  font-weight: 400;
+  font-size: 2rem;
+  line-height: 1.15;
+  color: var(--gl-rose);
+}
+.gl-event-time {
+  margin: 0.4rem 0 0.5rem;
+  font-family: var(--font-italiana), serif;
+  font-size: 0.92rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.gl-event-dress {
+  margin-top: 0.6rem;
+  font-size: 0.95rem;
+}
+.gl-event-dress span {
+  display: block;
+  font-family: var(--font-italiana), serif;
+  font-size: 0.78rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gl-rose);
+}
+
+/* White panels (story, venue). */
+.gl-panel {
+  position: relative;
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 2.4rem 1.6rem;
+  background: #fff;
+  color: var(--gl-ink);
+  text-align: center;
+  border: 1.5px solid var(--gl-gold);
+  border-radius: 1.25rem 1.25rem 0.5rem 0.5rem;
+}
+.gl-panel::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border: 1px solid var(--gl-gold);
+  border-radius: 0.95rem 0.95rem 0.25rem 0.25rem;
+  pointer-events: none;
+}
+.gl-story p + p {
+  margin-top: 1.1rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--gl-gold);
+}
+.gl-where .gl-pin {
+  width: 1.6rem;
+}
+.gl-button {
+  display: inline-block;
+  margin-top: 1rem;
+  padding: 0.65rem 1.6rem;
+  background: var(--gl-rani);
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+  border-radius: 999px;
+}
+.gl-button:focus-visible {
+  outline-color: var(--gl-rose);
+}
+.gl-info {
+  margin-top: 1.6rem;
+  padding-top: 1.3rem;
+  border-top: 1px solid var(--gl-gold);
+}
+.gl-info h3 {
+  font-family: var(--font-italiana), serif;
+  font-weight: 400;
+  font-size: 1rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gl-rose);
+  margin-bottom: 0.4rem;
+}
+
+.gl-footer {
+  padding: 1.5rem 1rem 3rem;
+  text-align: center;
+  font-family: var(--font-italiana), serif;
+  font-size: 0.9rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.gl-crest-light {
+  width: 4rem;
+  margin: 0 auto 0.8rem;
+  opacity: 0.9;
+}
+
+/* ---------- Gallery (shared bento + lightbox, styled through --tp-g-*) ---------- */
+.gl {
+  --tp-g-gap: 0.7rem;
+  --tp-g-pad: 4px;
+  --tp-g-mat: #fff;
+  --tp-g-border: 1px solid var(--gl-gold);
+  --tp-g-radius: 0.5rem;
+  --tp-g-row: clamp(10rem, 17vw, 14rem);
+  --tp-focus: #fff;
+  --tp-lang-line: var(--gl-gold);
+  --tp-lang-on: var(--gl-rose);
+}
+.gl-gallery {
+  max-width: 62rem;
+  margin: 0 auto;
+}
+.gl .tp-lightbox,
+.gl .tp-lightbox::backdrop {
+  background: rgb(40 4 18 / 0.95);
+}
+.gl .tp-lightbox img {
+  border: 3px solid #fff;
+  border-radius: 0.3rem;
+}
+
+/* ---------- Wider screens ---------- */
+@media (min-width: 1024px) {
+  .gl-hero {
+    padding: 4.5rem 0 6rem;
+  }
+  .gl-card-body {
+    font-size: 1.08rem;
+  }
+  .gl-section {
+    padding: 3.5rem 2rem;
+  }
+  .gl-cover {
+    width: 27rem;
+  }
+}
+
+/* ---------- Entrance: the card rises, the roses open, the ribbons drift in. Off for reduced motion. ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .gl-card {
+    animation: gl-rise 0.95s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .gl-spray {
+    animation: gl-bloom 1.3s 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .gl-ribbon-tl {
+    animation: gl-drift-tl 1.4s 0.1s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .gl-ribbon-br {
+    animation: gl-drift-br 1.4s 0.1s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+}
+@keyframes gl-rise {
+  from {
+    opacity: 0;
+    transform: translateY(26px) scale(0.985);
+  }
+}
+@keyframes gl-bloom {
+  from {
+    opacity: 0;
+    transform: scale(0.8) rotate(-5deg);
+  }
+}
+@keyframes gl-drift-tl {
+  from {
+    opacity: 0;
+    transform: translate(-30px, -30px);
+  }
+}
+@keyframes gl-drift-br {
+  from {
+    opacity: 0;
+    transform: translate(30px, 30px);
+  }
+}
+
+/* Figures read better in Mukta than in Italiana's old-style numerals. */
+.gl-event-time,
+.gl-time,
+.gl-band-month {
+  font-family: var(--font-mukta), sans-serif;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+.gl-event-time,
+.gl-time {
+  font-size: 0.9rem;
+}
+[data-lang="ne"] .gl-event-time,
+[data-lang="ne"] .gl-time,
+[data-lang="ne"] .gl-band-month {
+  letter-spacing: 0;
+}
