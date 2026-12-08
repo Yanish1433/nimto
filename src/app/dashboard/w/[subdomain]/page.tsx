@@ -35,6 +35,8 @@ export default async function EditorPage({ params }: PageProps<"/dashboard/w/[su
     .order("id", { referencedTable: "events" })
     .order("sort", { referencedTable: "sections" })
     .order("id", { referencedTable: "sections" })
+    .order("sort", { referencedTable: "photos" })
+    .order("id", { referencedTable: "photos" })
     .maybeSingle();
   if (error) throw new Error("Could not load your wedding");
   if (!data) notFound();

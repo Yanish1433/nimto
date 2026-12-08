@@ -18,6 +18,8 @@ export type WeddingEvent = {
 
 export type TemplateId = "sindoor" | "dabu";
 
+export type WeddingPhoto = { url: string; width: number; height: number };
+
 export type Wedding = {
   slug: string;
   template: TemplateId;
@@ -30,6 +32,8 @@ export type Wedding = {
   events: WeddingEvent[];
   story: Bilingual;
   info: { title: string; body: string };
+  // Absent on the built-in samples. An empty slot (cover null, gallery []) is hidden on the guest page.
+  photos?: { cover: WeddingPhoto | null; gallery: WeddingPhoto[] };
 };
 
 // The built-in samples first, then a published wedding from Supabase.

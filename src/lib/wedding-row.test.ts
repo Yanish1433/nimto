@@ -42,7 +42,22 @@ describe("weddingFromRow", () => {
       ],
       story: { en: "We met in Pokhara.", ne: "हामी पोखरामा भेटियौं।" },
       info: { title: "Getting there", body: "Parking is free." },
+      photos: { cover: null, gallery: [] },
     });
+  });
+
+  it("maps photos: the cover, and the gallery in order; none means empty slots", () => {
+    const K = "w/0000a11c-0000-4000-8000-000000000001/0000b0b0-0000-4000-8000-00000000000";
+    const wedding = weddingFromRow({
+      ...full,
+      photos: [
+        { id: "b", kind: "gallery", r2_key: `${K}2.webp`, width: 800, height: 600, sort: 2 },
+        { id: "c", kind: "cover", r2_key: `${K}3.webp`, width: 1600, height: 900, sort: 0 },
+        { id: "a", kind: "gallery", r2_key: `${K}1.jpg`, width: 600, height: 800, sort: 1 },
+      ],
+    });
+    expect(wedding.photos?.cover).toEqual({ url: `/p/${K}3.webp`, width: 1600, height: 900 });
+    expect(wedding.photos?.gallery.map((p) => p.url)).toEqual([`/p/${K}1.jpg`, `/p/${K}2.webp`]);
   });
 
   it("fills missing optional fields with empty text", () => {

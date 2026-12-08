@@ -1,5 +1,5 @@
--- RLS proof for 0001_weddings.sql, 0002_content_limits.sql and 0003_publish.sql. Paste into
--- Supabase > SQL Editor > Run (after all three migrations).
+-- RLS proof for 0001_weddings.sql, 0002_content_limits.sql, 0003_publish.sql and 0004_photos.sql. Paste into
+-- Supabase > SQL Editor > Run (after all four migrations).
 -- Returns one row per check; every `pass` must be true.
 --
 -- How it leaves nothing behind: all the work runs inside one block whose last step raises an
@@ -492,6 +492,122 @@ begin
     select count(*) into n from public.weddings where id = wid;
     select count(*) + n into n from public.events where wedding_id = wid;
     names := array_append(names, 'clearing the date on a published wedding takes it back to draft'); results := array_append(results, still = 1 and n = 0);
+
+    -- ------------------------------------------------------------ photos (0004_photos.sql)
+    -- The wedding is a draft here (its date was just cleared): complete it, then check the draft rules.
+    perform set_config('role', 'authenticated', true);
+    perform set_config('request.jwt.claims', owner_claims, true);
+    update public.weddings set date_ad = '2027-04-22', date_bs = '2084-01-09' where id = wid;
+    insert into public.photos (wedding_id, kind, r2_key, width, height)
+    values (wid, 'cover', 'w/' || wid || '/00000000-0000-4000-8000-0000000000c0.webp', 1600, 1000);
+    insert into public.photos (wedding_id, kind, r2_key, width, height, sort)
+    values (wid, 'gallery', 'w/' || wid || '/00000000-0000-4000-8000-000000000001.webp', 1600, 1000, 1);
+
+    select count(*) into n from public.photos where wedding_id = wid;
+    names := array_append(names, 'owner reads own photos on a draft'); results := array_append(results, n = 2);
+
+    perform set_config('role', 'anon', true);
+    perform set_config('request.jwt.claims', anon_claims, true);
+    select count(*) into n from public.photos where wedding_id = wid;
+    names := array_append(names, 'anon sees no photos of a draft'); results := array_append(results, n = 0);
+
+    perform set_config('role', 'authenticated', true);
+    perform set_config('request.jwt.claims', owner_claims, true);
+    perform public.set_wedding_status(wid, 'published');
+    perform set_config('role', 'anon', true);
+    perform set_config('request.jwt.claims', anon_claims, true);
+    select count(*) into n from public.photos where wedding_id = wid;
+    names := array_append(names, 'anon sees the photos of a published wedding'); results := array_append(results, n = 2);
+
+    perform set_config('role', 'authenticated', true);
+    perform set_config('request.jwt.claims', other_claims, true);
+    select count(*) into n from public.photos where wedding_id = wid;
+    still := n; -- published, so readable by everyone: only the write rules apply to a non-member
+    denied := false;
+    begin
+      insert into public.photos (wedding_id, kind, r2_key, width, height)
+      values (wid, 'gallery', 'w/' || wid || '/00000000-0000-4000-8000-000000000002.webp', 100, 100);
+    exception when others then denied := true;
+    end;
+    update public.photos set sort = 9 where wedding_id = wid;
+    delete from public.photos where wedding_id = wid;
+    perform set_config('role', 'authenticated', true);
+    perform set_config('request.jwt.claims', owner_claims, true);
+    select count(*) into n from public.photos where wedding_id = wid and sort <> 9;
+    names := array_append(names, 'a non-member cannot add, reorder or delete photos'); results := array_append(results, denied and n = 2 and still = 2);
+
+    -- Unpublished again: a non-member sees nothing at all.
+    perform public.set_wedding_status(wid, 'draft');
+    perform set_config('request.jwt.claims', other_claims, true);
+    select count(*) into n from public.photos where wedding_id = wid;
+    names := array_append(names, 'a non-member sees no photos of a draft'); results := array_append(results, n = 0);
+
+    -- A member can reorder but not re-point a row, and a key must belong to the wedding.
+    perform set_config('request.jwt.claims', owner_claims, true);
+    update public.photos set sort = 5 where wedding_id = wid and kind = 'gallery';
+    select count(*) into n from public.photos where wedding_id = wid and kind = 'gallery' and sort = 5;
+    still := n;
+    denied := false;
+    begin
+      update public.photos set r2_key = 'w/' || wid || '/00000000-0000-4000-8000-000000000009.webp' where wedding_id = wid and kind = 'gallery';
+    exception when others then denied := true;
+    end;
+    names := array_append(names, 'a member can change sort but not r2_key'); results := array_append(results, still = 1 and denied);
+
+    denied := false;
+    begin
+      insert into public.photos (wedding_id, kind, r2_key, width, height)
+      values (wid, 'gallery', 'w/' || other_id || '/00000000-0000-4000-8000-000000000003.webp', 100, 100);
+    exception when others then denied := true;
+    end;
+    names := array_append(names, 'a key under another wedding is refused'); results := array_append(results, denied);
+
+    -- One cover per wedding.
+    denied := false;
+    begin
+      insert into public.photos (wedding_id, kind, r2_key, width, height)
+      values (wid, 'cover', 'w/' || wid || '/00000000-0000-4000-8000-0000000000c1.webp', 1600, 1000);
+    exception when others then denied := true;
+    end;
+    names := array_append(names, 'a second cover fails'); results := array_append(results, denied);
+
+    -- The cap: 15 gallery photos free (one already there), the 16th fails; 50 once paid.
+    insert into public.photos (wedding_id, kind, r2_key, width, height, sort)
+    select wid, 'gallery', 'w/' || wid || '/00000000-0000-4000-8000-' || lpad(i::text, 12, '0') || '.webp', 100, 100, i
+    from generate_series(100, 113) as i;
+    select count(*) into n from public.photos where wedding_id = wid and kind = 'gallery';
+    still := n;
+    denied := false;
+    begin
+      insert into public.photos (wedding_id, kind, r2_key, width, height)
+      values (wid, 'gallery', 'w/' || wid || '/00000000-0000-4000-8000-000000000200.webp', 100, 100);
+    exception when sqlstate 'P0001' then denied := true;
+    end;
+    names := array_append(names, 'the 16th gallery photo is refused on a free wedding'); results := array_append(results, still = 15 and denied);
+
+    perform set_config('role', admin_role, true);
+    update public.weddings set is_paid = true where id = wid;
+    perform set_config('role', 'authenticated', true);
+    perform set_config('request.jwt.claims', owner_claims, true);
+    insert into public.photos (wedding_id, kind, r2_key, width, height, sort)
+    select wid, 'gallery', 'w/' || wid || '/00000000-0000-4000-8000-' || lpad(i::text, 12, '0') || '.webp', 100, 100, i
+    from generate_series(300, 334) as i;
+    select count(*) into n from public.photos where wedding_id = wid and kind = 'gallery';
+    still := n;
+    denied := false;
+    begin
+      insert into public.photos (wedding_id, kind, r2_key, width, height)
+      values (wid, 'gallery', 'w/' || wid || '/00000000-0000-4000-8000-000000000201.webp', 100, 100);
+    exception when sqlstate 'P0001' then denied := true;
+    end;
+    names := array_append(names, 'a paid wedding holds 50 gallery photos and the 51st is refused'); results := array_append(results, still = 50 and denied);
+
+    -- Deleting a wedding takes its photo rows with it.
+    perform public.set_wedding_status(wid, 'draft');
+    delete from public.weddings where id = wid;
+    perform set_config('role', admin_role, true);
+    select count(*) into n from public.photos where wedding_id = wid;
+    names := array_append(names, 'deleting a wedding deletes its photo rows'); results := array_append(results, n = 0);
 
     raise exception using errcode = 'RLSCK', message = 'rls_check: rolling back';
   exception when sqlstate 'RLSCK' then

@@ -1,0 +1,54 @@
+// Photo rules shared by the browser (compression), the upload route and the editor.
+// The database enforces the same cap and key shape (supabase/migrations/0004_photos.sql); keep them in step.
+
+export type PhotoKind = "cover" | "gallery";
+export type PhotoExt = "webp" | "jpg";
+
+export const MAX_EDGE = 1600; // longest side after compression, in pixels
+export const MAX_DIMENSION = 4000; // the server and the database refuse anything larger
+export const MAX_BYTES = 1_500_000; // the server refuses a larger file; compression aims near 200 KB
+export const TARGET_BYTES = 200_000;
+export const FREE_GALLERY_CAP = 15;
+export const PAID_GALLERY_CAP = 50;
+
+export const galleryCap = (isPaid: boolean) => (isPaid ? PAID_GALLERY_CAP : FREE_GALLERY_CAP);
+export const canAddGallery = (count: number, isPaid: boolean) => count < galleryCap(isPaid);
+
+// Scale to fit MAX_EDGE on the longest side; never enlarge. Whole pixels, at least 1.
+export function fitSize(width: number, height: number, maxEdge = MAX_EDGE): { width: number; height: number } {
+  const longest = Math.max(width, height);
+  if (!(width > 0) || !(height > 0)) return { width: 1, height: 1 };
+  const scale = longest > maxEdge ? maxEdge / longest : 1;
+  return { width: Math.max(1, Math.round(width * scale)), height: Math.max(1, Math.round(height * scale)) };
+}
+
+// JPEG quality steps tried until the file is near TARGET_BYTES (highest first).
+export const QUALITY_STEPS = [0.85, 0.75, 0.65, 0.55, 0.45] as const;
+export function pickQuality(sizeAt: (quality: number) => number | Promise<number>): Promise<number> {
+  return (async () => {
+    for (const q of QUALITY_STEPS) if ((await sizeAt(q)) <= TARGET_BYTES) return q;
+    return QUALITY_STEPS[QUALITY_STEPS.length - 1];
+  })();
+}
+
+const UUID = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
+export const KEY_PATTERN = new RegExp(`^w/(${UUID})/(${UUID})\.(webp|jpg)$`);
+
+export const photoKey = (weddingId: string, id: string, ext: PhotoExt) => `w/${weddingId}/${id}.${ext}`;
+export const isPhotoKey = (key: string) => KEY_PATTERN.test(key);
+export const photoUrl = (key: string) => `/p/${key}`;
+
+// The file's own first bytes, not the Content-Type the client claims.
+export function sniffImage(bytes: Uint8Array): { ext: PhotoExt; type: string } | null {
+  const ascii = (from: number, to: number) => String.fromCharCode(...bytes.subarray(from, to));
+  if (bytes.length >= 12 && ascii(0, 4) === "RIFF" && ascii(8, 12) === "WEBP") return { ext: "webp", type: "image/webp" };
+  if (bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return { ext: "jpg", type: "image/jpeg" };
+  return null;
+}
+
+export const inRange = (n: unknown): n is number => typeof n === "number" && Number.isInteger(n) && n >= 1 && n <= MAX_DIMENSION;
+
+export type EditorPhoto = { id: string; kind: PhotoKind; r2_key: string; width: number; height: number; sort: number };
+export const PHOTO_COLUMNS = "id, kind, r2_key, width, height, sort";
+
+export const STORAGE_MISSING = "Photo storage is not set up";

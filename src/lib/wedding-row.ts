@@ -1,4 +1,5 @@
 import { formatBsNepali, parseBsIso } from "./bs-date";
+import { photoUrl } from "./photos";
 import type { TemplateId, Wedding } from "./wedding";
 
 // The shape getWeddingBySlug selects from Supabase (see supabase/migrations/0001_weddings.sql).
@@ -20,6 +21,8 @@ export type SectionRow = {
   sort: number;
 };
 
+export type PhotoRow = { kind: string; r2_key: string; width: number; height: number; sort: number; id?: string };
+
 export type WeddingRow = {
   subdomain: string;
   template: string;
@@ -34,12 +37,13 @@ export type WeddingRow = {
   map_url: string | null;
   events: EventRow[] | null;
   sections: SectionRow[] | null;
+  photos?: PhotoRow[] | null;
 };
 
 export const WEDDING_COLUMNS =
   "subdomain, template, couple_first_en, couple_first_ne, couple_second_en, couple_second_ne, " +
   "date_ad, date_bs, city, venue, map_url, " +
-  "events(id, name, starts_at, venue, dress_code, sort), sections(id, type, title, body_en, body_ne, sort)";
+  "events(id, name, starts_at, venue, dress_code, sort), sections(id, type, title, body_en, body_ne, sort), photos(id, kind, r2_key, width, height, sort)";
 
 // The templates the app can render (src/templates/index.ts). The database also allows lokta and janti,
 // which have no template yet: a wedding with one of those shows as Sindoor.
@@ -102,6 +106,16 @@ function firstOfType(sections: SectionRow[], type: string): SectionRow | undefin
   return sections.filter((s) => s.type === type).sort(bySortThenId)[0];
 }
 
+const toPhoto = (p: PhotoRow) => ({ url: photoUrl(p.r2_key), width: p.width, height: p.height });
+
+export function photosFromRows(rows: PhotoRow[]): NonNullable<Wedding["photos"]> {
+  const cover = rows.find((p) => p.kind === "cover");
+  return {
+    cover: cover ? toPhoto(cover) : null,
+    gallery: rows.filter((p) => p.kind === "gallery").sort((a, b) => a.sort - b.sort || (a.id ?? "").localeCompare(b.id ?? "")).map(toPhoto),
+  };
+}
+
 export function weddingFromRow(row: WeddingRow): Wedding {
   const template = (TEMPLATE_IDS as readonly string[]).includes(row.template) ? (row.template as TemplateId) : "sindoor";
   const sections = row.sections ?? [];
@@ -129,5 +143,6 @@ export function weddingFromRow(row: WeddingRow): Wedding {
       })),
     story: { en: story?.body_en ?? "", ne: story?.body_ne ?? "" },
     info: { title: info?.title ?? "", body: info?.body_en ?? "" },
+    photos: photosFromRows(row.photos ?? []),
   };
 }

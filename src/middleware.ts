@@ -35,6 +35,7 @@ export async function middleware(request: NextRequest) {
   return NextResponse.rewrite(url);
 }
 
+// /p/ (photo files, src/app/p) is exempt: it must answer on every host, and an image needs no session refresh.
 export const config = {
-  matcher: ["/((?!_next/|favicon.ico).*)"],
+  matcher: ["/((?!_next/|p/|favicon.ico).*)"],
 };
