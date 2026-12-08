@@ -14,7 +14,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
         Nimto
       </Link>
       <h1 className="mt-8 font-display text-h2 leading-tight font-semibold">Sign in</h1>
-      <p className="mt-2">We&rsquo;ll email you a link. No password to remember.</p>
+      <p className="mt-2">Use your email and a password.</p>
       <LoginForm next={safeNext(typeof next === "string" ? next : null)} linkError={error === "link"} />
     </main>
   );

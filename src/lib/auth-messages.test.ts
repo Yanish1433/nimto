@@ -4,8 +4,11 @@ import {
   claimErrorMessage,
   looksLikeEmail,
   RATE_LIMITED,
-  SEND_FAILED,
-  sendLinkErrorMessage,
+  authErrorMessage,
+  BAD_LOGIN,
+  EMAIL_TAKEN,
+  NOT_CONFIRMED,
+  WEAK_PASSWORD,
   SLUG_RESERVED,
   SLUG_TAKEN,
   SOMETHING_WRONG,
@@ -30,21 +33,24 @@ describe("claimErrorMessage (create_wedding RPC)", () => {
   );
 });
 
-describe("sendLinkErrorMessage (signInWithOtp)", () => {
+describe("authErrorMessage (password sign-in and sign-up)", () => {
   it("rate limits are 'Please wait a minute and try again'", () => {
-    expect(sendLinkErrorMessage({ status: 429 })).toBe(RATE_LIMITED);
-    expect(sendLinkErrorMessage({ status: 400, code: "over_email_send_rate_limit" })).toBe(RATE_LIMITED);
-    expect(sendLinkErrorMessage({ code: "over_request_rate_limit" })).toBe(RATE_LIMITED);
-    expect(RATE_LIMITED).toBe("Please wait a minute and try again");
+    expect(authErrorMessage({ status: 429 })).toBe(RATE_LIMITED);
+    expect(authErrorMessage({ status: 400, code: "over_email_send_rate_limit" })).toBe(RATE_LIMITED);
+    expect(authErrorMessage({ code: "over_request_rate_limit" })).toBe(RATE_LIMITED);
   });
 
-  it("an invalid address asks to check it", () => {
-    expect(sendLinkErrorMessage({ status: 400, code: "email_address_invalid" })).toBe(BAD_EMAIL);
+  it("maps the known codes", () => {
+    expect(authErrorMessage({ code: "invalid_credentials" })).toBe(BAD_LOGIN);
+    expect(authErrorMessage({ code: "email_not_confirmed" })).toBe(NOT_CONFIRMED);
+    expect(authErrorMessage({ code: "user_already_exists" })).toBe(EMAIL_TAKEN);
+    expect(authErrorMessage({ code: "weak_password" })).toBe(WEAK_PASSWORD);
+    expect(authErrorMessage({ code: "email_address_invalid" })).toBe(BAD_EMAIL);
   });
 
   it("anything else is a plain message, never the raw error", () => {
-    expect(sendLinkErrorMessage({ status: 500, code: "unexpected_failure" })).toBe(SEND_FAILED);
-    expect(sendLinkErrorMessage(null)).toBe(SEND_FAILED);
+    expect(authErrorMessage({ status: 500, code: "unexpected_failure" })).toBe(SOMETHING_WRONG);
+    expect(authErrorMessage(null)).toBe(SOMETHING_WRONG);
   });
 });
 
