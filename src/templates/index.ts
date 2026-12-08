@@ -18,7 +18,7 @@ export type TemplateEntry = {
 
 export const templates: Record<TemplateId, TemplateEntry> = {
   sindoor: { id: "sindoor", name: "Sindoor", premium: false, hidden: true, swatch: ["#b3122e", "#f2a007", "#fbf6ec"], component: Sindoor },
-  dabu: { id: "dabu", name: "Dabu", premium: false, swatch: ["#9c3d25", "#d4a43a", "#ffffff"], component: Dabu },
+  dabu: { id: "dabu", name: "Dabu", premium: false, swatch: ["#9c3d25", "#6f2815", "#d4a43a"], component: Dabu },
   chameli: { id: "chameli", name: "Chameli", premium: false, swatch: ["#0f6b3f", "#b8892c", "#ffffff"], component: Chameli },
   gulab: { id: "gulab", name: "Gulab Arch", premium: false, swatch: ["#7a1233", "#d6336c", "#c9a14a"], component: Gulab },
 };

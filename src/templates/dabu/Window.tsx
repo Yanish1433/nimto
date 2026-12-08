@@ -9,9 +9,10 @@ const WOOD = "#4A2C1D";
 const BRICK = "#9C3D25";
 const GOLD = "#D4A43A";
 
-export default function Window({ children }: { children: ReactNode }) {
+// photo: the pane holds the couple's picture edge to edge instead of text, in the same frame.
+export default function Window({ children, photo = false }: { children: ReactNode; photo?: boolean }) {
   return (
-    <div className="db-window">
+    <div className={photo ? "db-window db-window-photo" : "db-window"}>
       <svg className="db-lintel" viewBox="0 0 324 76" aria-hidden="true" focusable="false">
         {/* tympanum: wood arch, brick field, gold cusps and a fan of rays */}
         <path d="M62 50A100 44 0 0 1 262 50Z" fill={WOOD} />
