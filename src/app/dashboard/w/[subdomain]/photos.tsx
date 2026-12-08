@@ -144,17 +144,13 @@ export function PhotosEditor({ weddingId, initial, isPaid }: { weddingId: string
         </div>
       </div>
 
-      {!isPaid && gallery.length === 0 ? (
-        <div>
-          <h3 className="font-semibold">Gallery</h3>
-          <p className="mt-2 text-caption">Gallery (up to {PAID_GALLERY_CAP} photos) comes with Premium.</p>
-        </div>
-      ) : (
+      {(
       <div>
           <h3 className="font-semibold">
             Gallery <span className="text-caption font-normal">({gallery.length} / {cap})</span>
           </h3>
           {gallery.length === 0 && <p className="mt-2 text-caption">No gallery photos yet.</p>}
+          {!isPaid && <p className="mt-2 text-caption">Free: one &ldquo;moment&rdquo; photo. A gallery of up to {PAID_GALLERY_CAP} comes with Premium.</p>}
           <ul className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-3">
             {gallery.map((p, i) => (
               <li key={p.id} className="space-y-2">

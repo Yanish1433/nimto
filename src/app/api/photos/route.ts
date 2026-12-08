@@ -50,7 +50,7 @@ export async function POST(request: Request) {
   const rows = existing ?? [];
   const gallery = rows.filter((r) => r.kind === "gallery");
   if (kind === "gallery" && !canAddGallery(gallery.length, wedding.is_paid === true))
-    return fail(isPaid(wedding) ? `The gallery is full (${gallery.length} photos).` : "A gallery comes with Premium.", 409);
+    return fail(isPaid(wedding) ? `The gallery is full (${gallery.length} photos).` : "Free weddings have one gallery photo. A gallery of up to 10 comes with Premium.", 409);
 
   const key = photoKey(weddingId, randomUUID(), sniffed.ext);
   try {

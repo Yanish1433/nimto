@@ -503,7 +503,7 @@ begin
     perform set_config('role', 'authenticated', true);
     perform set_config('request.jwt.claims', owner_claims, true);
     update public.weddings set date_ad = '2027-04-22', date_bs = '2084-01-09' where id = wid;
-    -- Free wedding (0006): the cover works, the very first gallery photo is refused.
+    -- Free wedding (0007): the cover and one gallery photo work, the 2nd gallery photo is refused.
     perform set_config('role', admin_role, true);
     update public.weddings set is_paid = false where id = wid;
     perform set_config('role', 'authenticated', true);
@@ -511,14 +511,18 @@ begin
     insert into public.photos (wedding_id, kind, r2_key, width, height)
     values (wid, 'cover', 'w/' || wid || '/00000000-0000-4000-8000-0000000000c0.webp', 1600, 1000);
     select count(*) into still from public.photos where wedding_id = wid and kind = 'cover';
+    insert into public.photos (wedding_id, kind, r2_key, width, height, sort)
+    values (wid, 'gallery', 'w/' || wid || '/00000000-0000-4000-8000-0000000000f1.webp', 1600, 1000, 1);
     denied := false;
     begin
       insert into public.photos (wedding_id, kind, r2_key, width, height, sort)
-      values (wid, 'gallery', 'w/' || wid || '/00000000-0000-4000-8000-000000000001.webp', 1600, 1000, 1);
+      values (wid, 'gallery', 'w/' || wid || '/00000000-0000-4000-8000-0000000000f2.webp', 1600, 1000, 2);
     exception when sqlstate 'P0001' then denied := true;
     end;
     select count(*) into n from public.photos where wedding_id = wid and kind = 'gallery';
-    names := array_append(names, 'a free wedding takes a cover but refuses the 1st gallery photo'); results := array_append(results, still = 1 and denied and n = 0);
+    names := array_append(names, 'a free wedding takes a cover and 1 gallery photo but refuses the 2nd'); results := array_append(results, still = 1 and denied and n = 1);
+    -- Clean up the free gallery photo so the paid checks below start from the cover alone.
+    delete from public.photos where wedding_id = wid and kind = 'gallery';
 
     -- Paid from here on: one gallery photo, so the draft/published checks below see two rows.
     perform set_config('role', admin_role, true);

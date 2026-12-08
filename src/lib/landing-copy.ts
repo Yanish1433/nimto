@@ -128,7 +128,7 @@ const en: LandingCopy = {
   },
   plans: {
     title: "Free now. More when you want it.",
-    free: { h: "Free", tag: "Available now", items: ["3 designs", "Your own link", "Every ceremony", "Nepali and English", "BS and AD dates", "Your couple photo"] },
+    free: { h: "Free", tag: "Available now", items: ["3 designs", "Your own link", "Every ceremony", "Nepali and English", "BS and AD dates", "2 photos: cover + one moment"] },
     premium: { h: "Premium", tag: "Coming soon", items: ["More designs", "Photo gallery, up to 10 photos", "Prices announced when it opens"] },
     cta: "Create your nimto",
   },
@@ -235,7 +235,7 @@ const ne: LandingCopy = {
   },
   plans: {
     title: "अहिले निःशुल्क। चाहिएमा थप।",
-    free: { h: "निःशुल्क", tag: "अहिले उपलब्ध", items: ["३ डिजाइन", "आफ्नै लिंक", "हरेक रीत", "नेपाली र अंग्रेजी", "वि.सं. र ई.सं. मिति", "तपाईंहरूको जोडी फोटो"] },
+    free: { h: "निःशुल्क", tag: "अहिले उपलब्ध", items: ["३ डिजाइन", "आफ्नै लिंक", "हरेक रीत", "नेपाली र अंग्रेजी", "वि.सं. र ई.सं. मिति", "२ फोटो: कभर + एउटा मोमेन्ट"] },
     premium: { h: "प्रिमियम", tag: "छिट्टै आउँदैछ", items: ["थप डिजाइन", "फोटो ग्यालरी, १० वटासम्म", "खुलेपछि मूल्य बताइनेछ"] },
     cta: "निम्तो बनाउनुहोस्",
   },

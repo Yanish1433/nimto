@@ -30,11 +30,12 @@ describe("pickQuality", () => {
 
 describe("gallery cap", () => {
   it("is none when free and 10 when paid", () => {
-    expect(galleryCap(false)).toBe(0);
+    expect(galleryCap(false)).toBe(1);
     expect(galleryCap(true)).toBe(10);
   });
-  it("refuses any gallery photo when free; allows the 10th and refuses the 11th when paid", () => {
-    expect(canAddGallery(0, false)).toBe(false);
+  it("allows 1 gallery photo when free, refuses the 2nd; allows the 10th and refuses the 11th when paid", () => {
+    expect(canAddGallery(0, false)).toBe(true);
+    expect(canAddGallery(1, false)).toBe(false);
     expect(canAddGallery(9, true)).toBe(true);
     expect(canAddGallery(10, true)).toBe(false);
   });

@@ -10,7 +10,7 @@ export const MAX_EDGE = 1600; // longest side after compression, in pixels
 export const MAX_DIMENSION = 4000; // the server and the database refuse anything larger
 export const MAX_BYTES = 1_500_000; // the server refuses a larger file; compression aims near 200 KB
 export const TARGET_BYTES = 200_000;
-export const FREE_GALLERY_CAP = 0; // a free wedding holds only its cover
+export const FREE_GALLERY_CAP = 1; // a free wedding: cover + one "moment" photo
 export const PAID_GALLERY_CAP = 10; // a paid wedding: cover + up to 10 gallery photos
 
 export const galleryCap = (isPaid: boolean) => (isPaid ? PAID_GALLERY_CAP : FREE_GALLERY_CAP);
