@@ -34,7 +34,7 @@
 | **Guests don't RSVP.** Many Nepali guests just show up, often with family. | If only 30% reply, the couple's numbers are wrong and RSVP feels broken. | Make RSVP one RSVP per family, take seconds (phone number, then Yes/No per event), show a "not replied yet" list, and offer one-tap WhatsApp reminders. Keep the site useful (map, times, dress code) even without replies. |
 | **"Free tier only" has limits.** | Supabase's free plan pauses projects after a week of no activity and has 1 GB of file storage. Vercel's free plan doesn't allow commercial use. | Store photos on Cloudflare R2 (10 GB free, no download fees). Host on Cloudflare, whose free plan allows commercial use. Run a free uptime ping so Supabase never goes idle. Budget about NPR 1,500 a year for the domain. |
 | **eSewa and Khalti need a registered business** (PAN/VAT) before going live. | No registration means no revenue, and your success goal depends on revenue. | Start registration now. Build payments in test mode in parallel. Launch with free templates first if registration is slow. |
-| **Photos are heavy on mobile data.** | Guests open the link on 4G in a hall. A slow page means nobody RSVPs. | Compress every photo in the browser before upload (WebP, max 1600 px, about 200 KB), lazy-load the gallery, and cap photos at 15 free and 50 paid. |
+| **Photos are heavy on mobile data.** | Guests open the link on 4G in a hall. A slow page means nobody RSVPs. | Compress every photo in the browser before upload (WebP, max 1600 px, about 200 KB), lazy-load the gallery, and cap photos at 2 free (cover + one moment) and 1-10 gallery photos plus the cover on paid. |
 | **Phone-number lookup can be guessed.** | Someone could try numbers to see who is invited or RSVP for someone else. | Rate-limit lookups, add Cloudflare Turnstile (free bot check), show only first names after lookup, and log changes so the couple can see who edited an RSVP. |
 | **Guest phone numbers are personal data.** | Nepal's Individual Privacy Act 2075 (2018) applies. Leaks damage trust. | Lock every row to its wedding with database rules (Supabase Row Level Security). Never expose phone numbers on the public page. Let couples delete everything, and auto-delete guest data 6 months after the wedding. |
 | **Five templates is a lot for one builder.** | Each one-off template doubles the bugs. | Build one shared layout system. A template is a "theme file" (fonts, colours, decorations, section order), not a separate website. |
@@ -61,7 +61,7 @@
 | M2 | Wedding details: names, date (BS + AD), city, venue, Google Maps link, contact number | This is the core content of every invite. |
 | M3 | Events (Haldi, Mehendi, Wedding, Reception and others), each with date, time, venue and dress code | Nepali weddings run over several days. |
 | M4 | Story and info blocks (travel, hotel, FAQ, gifts) as simple text sections | One reusable block covers all of these. It's cheap and guests expect it. |
-| M5 | Cover photo and gallery, compressed automatically, capped at 15 free and 50 paid | Photos sell the site. Compression keeps it fast and inside the free storage limit. |
+| M5 | Cover photo and gallery, compressed automatically, capped at 2 free (cover + one moment) and cover + 1-10 gallery photos paid | Photos sell the site. Compression keeps it fast and inside the free storage limit. |
 | M6 | 3 free templates, switchable at any time without losing content | This is the product promise. |
 | M7 | Preview, then publish to `name.nimto.com`, with a check that the name is free | Without the link there is no product. |
 | M8 | Guest list: add families with phone numbers and choose which events each is invited to | The phone-lookup RSVP depends on it. |
@@ -120,7 +120,7 @@
 | | Free | Paid (one-time, about NPR 999–1,499) |
 |---|---|---|
 | Templates | 3 | All 5 |
-| Photos | 15 | 50 |
+| Photos | 2 (cover + 1 moment) | cover + 1-10 gallery |
 | Guest families for RSVP | 150 | Unlimited |
 | "Made with Nimto" footer | Shown | Removed |
 | Background music | No | Yes (once built) |
@@ -314,7 +314,7 @@ Each phase leaves something working that you can test. The core journey works en
   - Cover photo and gallery with reordering.
   - Lazy-loading.
   - Photo caps.
-- **Done when:** a 12 MB phone photo uploads as about 200 KB, and a 15-photo gallery doesn't slow the first screen.
+- **Done when:** a 12 MB phone photo uploads as about 200 KB, and a 10-photo gallery doesn't slow the first screen.
 
 ### Phase 4: Guests + RSVP (core journey complete)
 - **Goal:** the full loop works.
