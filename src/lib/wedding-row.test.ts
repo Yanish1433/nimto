@@ -119,6 +119,8 @@ describe("weddingFromRow", () => {
     expect(weddingFromRow({ ...full, template: "lokta" }).template).toBe("sindoor");
     expect(weddingFromRow({ ...full, template: "janti" }).template).toBe("sindoor");
     expect(weddingFromRow({ ...full, template: "dabu" }).template).toBe("dabu");
+    expect(weddingFromRow({ ...full, template: "chameli" }).template).toBe("chameli");
+    expect(weddingFromRow({ ...full, template: "gulab" }).template).toBe("gulab");
   });
 });
 

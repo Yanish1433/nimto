@@ -16,7 +16,7 @@ export type WeddingEvent = {
   dressCode: string;
 };
 
-export type TemplateId = "sindoor" | "dabu";
+export type TemplateId = "sindoor" | "dabu" | "chameli" | "gulab";
 
 export type WeddingPhoto = { url: string; width: number; height: number };
 

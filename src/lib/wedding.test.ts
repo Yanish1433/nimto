@@ -45,6 +45,10 @@ describe("getWeddingBySlug", () => {
     expect(wedding?.couple.first.ne).toBe("सुजन");
     expect(wedding?.events).toHaveLength(3);
   });
+  it("returns the Chameli and Gulab Arch sample weddings", async () => {
+    expect((await getWeddingBySlug("bikash-sarita"))?.template).toBe("chameli");
+    expect((await getWeddingBySlug("rohan-prerana"))?.template).toBe("gulab");
+  });
   it("returns null for an unknown slug", async () => {
     expect(await getWeddingBySlug("nobody-here")).toBeNull();
     expect(await getWeddingBySlug("")).toBeNull();

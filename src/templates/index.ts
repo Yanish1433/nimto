@@ -1,18 +1,30 @@
 import type { ComponentType } from "react";
 import type { TemplateId, Wedding } from "@/lib/wedding";
+import Chameli from "./chameli/Chameli";
 import Dabu from "./dabu/Dabu";
+import Gulab from "./gulab/Gulab";
 import Sindoor from "./sindoor/Sindoor";
 
 export type TemplateEntry = {
   id: TemplateId;
   name: string;
   premium: boolean;
+  // Kept so existing weddings still render, but the editor's design picker doesn't offer it.
+  hidden?: boolean;
   // A few of the template's own colours, for the editor's design picker.
   swatch: readonly string[];
   component: ComponentType<{ wedding: Wedding }>;
 };
 
 export const templates: Record<TemplateId, TemplateEntry> = {
-  sindoor: { id: "sindoor", name: "Sindoor", premium: false, swatch: ["#b3122e", "#f2a007", "#fbf6ec"], component: Sindoor },
-  dabu: { id: "dabu", name: "Dabu", premium: true, swatch: ["#9c3d25", "#d4a43a", "#f7f1e6"], component: Dabu },
+  sindoor: { id: "sindoor", name: "Sindoor", premium: false, hidden: true, swatch: ["#b3122e", "#f2a007", "#fbf6ec"], component: Sindoor },
+  dabu: { id: "dabu", name: "Dabu", premium: false, swatch: ["#9c3d25", "#d4a43a", "#ffffff"], component: Dabu },
+  chameli: { id: "chameli", name: "Chameli", premium: false, swatch: ["#0f6b3f", "#b8892c", "#ffffff"], component: Chameli },
+  gulab: { id: "gulab", name: "Gulab Arch", premium: false, swatch: ["#7a1233", "#d6336c", "#c9a14a"], component: Gulab },
 };
+
+// New weddings start here (supabase/migrations/0005_free_templates.sql sets the same default).
+export const DEFAULT_TEMPLATE: TemplateId = "chameli";
+
+// What the editor's design picker lists, in order.
+export const pickerTemplates: TemplateEntry[] = (["dabu", "chameli", "gulab"] as const).map((id) => templates[id]);

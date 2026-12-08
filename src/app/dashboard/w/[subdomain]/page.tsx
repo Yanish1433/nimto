@@ -5,7 +5,7 @@ import { isValidSlug } from "@/lib/host";
 import { safeNext } from "@/lib/safe-next";
 import { supabaseEnv } from "@/lib/supabase/env";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { templates } from "@/templates";
+import { pickerTemplates, templates } from "@/templates";
 import { EditorView } from "./editor-view";
 import { EDITOR_COLUMNS, type EditorWedding, type TemplateOption } from "./editor-types";
 
@@ -42,7 +42,11 @@ export default async function EditorPage({ params }: PageProps<"/dashboard/w/[su
   if (!data) notFound();
 
   // An empty embed filters without returning the member rows.
-  // Only the templates the app can render; the database's list (lokta, janti) runs ahead of it.
-  const options: TemplateOption[] = Object.values(templates).map(({ id, name, premium, swatch }) => ({ id, name, premium, swatch }));
-  return <EditorView wedding={data as EditorWedding} templates={options} />;
+  // The picker lists the current designs only. A wedding on a retired one (Sindoor) or on an id the app
+  // can't render yet (lokta, janti: shown as Sindoor, like weddingFromRow) gets it named as its current design.
+  const options: TemplateOption[] = pickerTemplates.map(({ id, name, premium, swatch }) => ({ id, name, premium, swatch }));
+  const current = (data as EditorWedding).template;
+  const shown = current in templates ? templates[current as keyof typeof templates] : templates.sindoor;
+  const legacy = options.some((o) => o.id === shown.id) ? null : { id: shown.id, name: shown.name };
+  return <EditorView wedding={data as EditorWedding} templates={options} legacy={legacy} />;
 }
