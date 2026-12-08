@@ -9,6 +9,7 @@ import { saveWeddingDate, saveWeddingField } from "./actions";
 import { AutoField, inputClass, linkButton, SaveStatus, useAutosave } from "./autosave";
 import type { EditorWedding, SaveResult, TemplateOption, WeddingSaveResult } from "./editor-types";
 import { EventsEditor, SectionsEditor } from "./lists";
+import { PhotosEditor } from "./photos";
 import { DesignPicker, PublishPanel } from "./publish";
 
 export function EditorView({ wedding, templates }: { wedding: EditorWedding; templates: TemplateOption[] }) {
@@ -101,6 +102,10 @@ export function EditorView({ wedding, templates }: { wedding: EditorWedding; tem
         />
         <AutoField label="Contact number" type="tel" inputMode="tel" autoComplete="tel" initial={wedding.contact ?? ""} save={field("contact")} />
         <Language initial={wedding.language_default} save={field("language_default")} />
+      </Card>
+
+      <Card title="Photos" id="photos">
+        <PhotosEditor weddingId={wedding.id} initial={wedding.photos ?? []} isPaid={wedding.is_paid} />
       </Card>
 
       <Card title="Events" id="events">

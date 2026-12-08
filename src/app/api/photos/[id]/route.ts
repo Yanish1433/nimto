@@ -1,0 +1,59 @@
+// Delete one photo (row first, which RLS limits to members; then its R2 object) or move it in the gallery.
+import { PHOTO_COLUMNS, STORAGE_MISSING } from "@/lib/photos";
+import { photoBucket } from "@/lib/r2";
+import { supabaseEnv } from "@/lib/supabase/env";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const fail = (error: string, status: number) => Response.json({ ok: false, error }, { status });
+
+async function signedIn() {
+  if (!supabaseEnv()) return null;
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase.auth.getUser();
+  return data.user ? supabase : null;
+}
+
+export async function DELETE(_req: Request, ctx: RouteContext<"/api/photos/[id]">) {
+  const { id } = await ctx.params;
+  if (!UUID.test(id)) return fail("This photo isn't in your wedding any more.", 404);
+  const supabase = await signedIn();
+  if (!supabase) return fail("You've been signed out. Sign in again.", 401);
+  const bucket = await photoBucket();
+  if (!bucket) return fail(STORAGE_MISSING, 503);
+  const { data, error } = await supabase.from("photos").delete().eq("id", id).select("r2_key");
+  if (error) return fail("Couldn't delete that photo. Try again.", 500);
+  if (!data?.length) return fail("This photo isn't in your wedding any more.", 404);
+  await bucket.delete(data[0].r2_key).catch(() => {}); // an orphaned file is harmless; the row is gone
+  return Response.json({ ok: true });
+}
+
+// PATCH {direction: "up" | "down"}: swap this gallery photo with its neighbour.
+export async function PATCH(request: Request, ctx: RouteContext<"/api/photos/[id]">) {
+  const { id } = await ctx.params;
+  const body = (await request.json().catch(() => null)) as { direction?: unknown } | null;
+  const dir = body?.direction;
+  if (!UUID.test(id) || (dir !== "up" && dir !== "down")) return fail("That move isn't allowed.", 400);
+  const supabase = await signedIn();
+  if (!supabase) return fail("You've been signed out. Sign in again.", 401);
+  const { data: me } = await supabase.from("photos").select("wedding_id, kind").eq("id", id).maybeSingle();
+  if (!me || me.kind !== "gallery") return fail("This photo isn't in your wedding any more.", 404);
+  const { data: rows } = await supabase
+    .from("photos")
+    .select(PHOTO_COLUMNS)
+    .eq("wedding_id", me.wedding_id)
+    .eq("kind", "gallery")
+    .order("sort")
+    .order("id");
+  const list = rows ?? [];
+  const at = list.findIndex((r) => r.id === id);
+  const to = dir === "up" ? at - 1 : at + 1;
+  if (at < 0 || to < 0 || to >= list.length) return Response.json({ ok: true, photos: list });
+  [list[at], list[to]] = [list[to], list[at]];
+  // Renumber the whole gallery 1..n so equal sort values can never leave the order unclear.
+  const results = await Promise.all(
+    list.map((p, i) => (p.sort === i + 1 ? null : supabase.from("photos").update({ sort: i + 1 }).eq("id", p.id))),
+  );
+  if (results.some((r) => r?.error)) return fail("Couldn't move that photo. Try again.", 500);
+  return Response.json({ ok: true, photos: list.map((p, i) => ({ ...p, sort: i + 1 })) });
+}
