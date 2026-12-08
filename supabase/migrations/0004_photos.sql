@@ -40,7 +40,7 @@ create unique index photos_one_cover on public.photos (wedding_id) where kind = 
 
 -- ---------------------------------------------------------------- the cap
 
-create function public.photos_check_cap()
+create or replace function public.photos_check_cap()
 returns trigger
 language plpgsql
 security definer
@@ -57,7 +57,7 @@ begin
   select w.is_paid into paid from public.weddings w where w.id = new.wedding_id for update;
   select count(*) into taken from public.photos p where p.wedding_id = new.wedding_id and p.kind = 'gallery';
   -- Keep in step with galleryCap() in src/lib/photos.ts.
-  if taken >= case when coalesce(paid, false) then 50 else 15 end then
+  if taken >= (case when coalesce(paid, false) then 50 else 15 end) then
     raise exception 'photo limit reached' using errcode = 'P0001';
   end if;
   return new;

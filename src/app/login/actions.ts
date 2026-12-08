@@ -50,7 +50,10 @@ export async function signIn(_prev: AuthState, form: FormData): Promise<AuthStat
 
   const supabase = await createSupabaseServerClient();
   const { error } = await supabase.auth.signInWithPassword({ email, password });
-  if (error) return { status: "error", message: authErrorMessage(error), email, mode: "signin" };
+  if (error) {
+    console.error("[auth] signIn failed", { status: error.status, code: error.code });
+    return { status: "error", message: authErrorMessage(error), email, mode: "signin" };
+  }
   redirect(next);
 }
 
@@ -62,7 +65,10 @@ export async function signUp(_prev: AuthState, form: FormData): Promise<AuthStat
   const emailRedirectTo = `${await thisOrigin()}/auth/confirm?next=${encodeURIComponent(next)}`;
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo } });
-  if (error) return { status: "error", message: authErrorMessage(error), email, mode: "signup" };
+  if (error) {
+    console.error("[auth] signUp failed", { status: error.status, code: error.code });
+    return { status: "error", message: authErrorMessage(error), email, mode: "signup" };
+  }
   // "Confirm email" is still on: a user (or an existing email's empty identities) but no session.
   if (!data.session) return { status: "notice", message: CONFIRM_EMAIL_ON, email, mode: "signin" };
   redirect(next);

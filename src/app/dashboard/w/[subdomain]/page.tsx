@@ -38,7 +38,10 @@ export default async function EditorPage({ params }: PageProps<"/dashboard/w/[su
     .order("sort", { referencedTable: "photos" })
     .order("id", { referencedTable: "photos" })
     .maybeSingle();
-  if (error) throw new Error("Could not load your wedding");
+  if (error) {
+    console.error("[editor] load failed", { code: error.code, message: error.message, details: error.details, hint: error.hint });
+    throw new Error("Could not load your wedding");
+  }
   if (!data) notFound();
 
   // An empty embed filters without returning the member rows.

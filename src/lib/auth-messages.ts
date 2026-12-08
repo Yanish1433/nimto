@@ -46,6 +46,9 @@ export function authErrorMessage(error: AuthError): string {
       return EMAIL_TAKEN;
     case "weak_password":
       return WEAK_PASSWORD;
+    case "email_provider_disabled":
+    case "signup_disabled":
+      return SIGN_IN_OFF;
     case "email_address_invalid":
     case "validation_failed":
       return BAD_EMAIL;
