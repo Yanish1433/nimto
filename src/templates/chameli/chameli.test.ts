@@ -43,7 +43,7 @@ describe.each(IDS)("%s", (id) => {
 });
 
 describe("colours", () => {
-  it("keeps the swatch free of cream and ivory", () => {
+  it("keeps the swatch to the captain palette", () => {
     for (const id of IDS) for (const c of templates[id].swatch) expect(c.toLowerCase()).not.toMatch(/^#(f7f1e6|fbf6ec|f6f0e4|f4ede3|f9f5ee|faf6ec)$/);
   });
 });
