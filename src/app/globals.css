@@ -20,12 +20,9 @@
 /*
   The brand fonts, self-hosted from public/fonts (SIL OFL 1.1, licences beside the files): Eczar 600 for
   headings and Anek Devanagari 400/600 for text. Static instances, split by script: Latin files are 14-18 KB,
-  Devanagari files 51-91 KB. Each script is its own family so a page can hold the Devanagari files back:
+  Devanagari files 51-91 KB. Each script is its own family:
     .nm-brand           sign-in and the dashboard: both scripts at once (people type Nepali there).
-    .nm-brand-deferred  marketing pages: Latin at once; Devanagari once the page has loaded
-                        (html.nm-deva-ready, set by DevanagariFonts). Until then Nepali shows in the
-                        phone's own Devanagari font.
-  The fallback faces match each font's width and line height on Arial and Georgia, so the swap moves nothing.
+    The fallback faces match each font's width and line height on Arial and Georgia, so the swap moves nothing.
 */
 @font-face {
   font-family: "Nimto Anek";
@@ -86,14 +83,9 @@
   descent-override: 70.2%;
   line-gap-override: 0%;
 }
-.nm-brand,
-html.nm-deva-ready .nm-brand-deferred {
+.nm-brand {
   --font-eczar: "Nimto Eczar", "Nimto Eczar Deva", "Nimto Eczar Fallback";
   --font-anek: "Nimto Anek", "Nimto Anek Deva", "Nimto Anek Fallback";
-}
-.nm-brand-deferred {
-  --font-eczar: "Nimto Eczar", "Nimto Eczar Fallback";
-  --font-anek: "Nimto Anek", "Nimto Anek Fallback";
 }
 
 /* The brand pages set these variables through brandFontClasses (src/lib/brand-fonts.ts). */
@@ -106,7 +98,7 @@ html.nm-deva-ready .nm-brand-deferred {
   Shared design tokens for every Nimto page and, later, every wedding template.
   Components in src/components/ui and src/components/motion read only these --nm-* names.
   A template overrides them on its own root element, for example:
-    .sd-root { --nm-ground: #fbf6ec; --nm-accent: #b3122e; --nm-font-display: var(--font-rozha); }
+    .sd-root { --nm-ground: #ffffff; --nm-accent: #b3122e; --nm-font-display: var(--font-rozha); }
 */
 :root {
   /* Colour roles */

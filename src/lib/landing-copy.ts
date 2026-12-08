@@ -18,18 +18,23 @@ export type LandingCopy = {
     stops: { names: string; date: string; events: string; where: string };
   };
   paper: { eyebrow: string; title: string; sub: string; alt: string; phone: string };
-  bento: {
+  offer: { eyebrow: string; title: string; accent: string; sub: string; cta: string; sample: string; free: string; facts: { k: string; v: string }[] };
+  chat: {
     eyebrow: string;
     title: string;
-    ceremonies: { h: string; p: string };
-    dates: { h: string; p: string; bs: string; ad: string };
-    photos: { h: string; p: string; slot: string };
-    share: { h: string; p: string; bubble: string; read: string };
+    sub: string;
+    group: string;
+    reply: string;
+    link: string;
+    outro: string;
+    /** Label on a question that came from the family group. */
+    items: { who: string; q: string; gloss: string; answer: string }[];
+    phone: { site: string; open: string; map: string; dress: string };
   };
   steps: { eyebrow: string; title: string; items: { h: string; p: string; field: string; value: string }[] };
-  designs: { eyebrow: string; title: string; sub: string; sample: string; open: string; soon: string; soonP: string; free: string };
-  proof: { items: string[]; tiersTitle: string; free: { h: string; items: string[] }; premium: { h: string; tag: string; items: string[] } };
-  cta: { title: string; sub: string; button: string; note: string };
+  designs: { eyebrow: string; title: string; sub: string; open: string; items: { name: string; note: string }[] };
+  plans: { title: string; free: { h: string; tag: string; items: string[] }; premium: { h: string; tag: string; items: string[] }; cta: string };
+  cta: { title: string; sub: string; button: string; note: string; alt: string };
   footer: { blurb: string; legal: string };
   whatsapp: string;
 };
@@ -70,13 +75,36 @@ const en: LandingCopy = {
     alt: "Paper wedding invitation cards, a sealed envelope, marigolds and a brass lamp on a wooden table",
     phone: "Your nimto on a phone",
   },
-  bento: {
-    eyebrow: "What you get",
-    title: "Everything a guest asks, answered once.",
-    ceremonies: { h: "A card for every ceremony", p: "Mehendi, Janti, Reception. Each has its own time, place and dress code." },
-    dates: { h: "Both calendars, always", p: "Pick the day once. Nimto writes it in BS and AD.", bs: "९ बैशाख २०८४", ad: "22 April 2027" },
-    photos: { h: "Your photos, in place", p: "Add your own pictures to the gallery.", slot: "Your photo" },
-    share: { h: "Made for WhatsApp", p: "One link opens in any phone browser. No app, no account.", bubble: "Ram & Sita are getting married!", read: "Opened by 128 guests" },
+  offer: {
+    eyebrow: "What Nimto is",
+    title: "A wedding website for Nepali weddings.",
+    accent: "one WhatsApp link",
+    sub: "Every ceremony, in English and Nepali, with dates in BS and AD. You send it as one WhatsApp link.",
+    cta: "Create your nimto",
+    sample: "Open a sample",
+    free: "Free to start, no card needed",
+    facts: [
+      { k: "Every ceremony", v: "Mehendi to reception, each with its own time, place and dress code." },
+      { k: "English + नेपाली", v: "Every line on the page, written in both languages." },
+      { k: "BS + AD", v: "Pick the day once. Both calendars, always matching." },
+      { k: "One WhatsApp link", v: "Opens on any phone. No app, no account." },
+    ],
+  },
+  chat: {
+    eyebrow: "The family group chat",
+    title: "They will ask. The link answers.",
+    sub: "Every question a relative sends already has its answer on your page.",
+    group: "family",
+    reply: "Link ma cha ↓",
+    link: "ram-sita.nimto.app",
+    outro: "Four questions, one link, nothing to type twice.",
+    items: [
+      { who: "Kaka", q: "Kahile ho?", gloss: "When is it?", answer: "Date" },
+      { who: "Mama", q: "Kaha ho?", gloss: "Where is it?", answer: "Venue" },
+      { who: "Didi", q: "K lagaune?", gloss: "What do we wear?", answer: "Dress code" },
+      { who: "Bhauju", q: "Mehendi kati baje?", gloss: "What time is Mehendi?", answer: "Ceremonies" },
+    ],
+    phone: { site: "Wedding of", open: "Open in maps", map: "Map", dress: "Wear" },
   },
   steps: {
     eyebrow: "How it works",
@@ -89,25 +117,26 @@ const en: LandingCopy = {
   },
   designs: {
     eyebrow: "Designs",
-    title: "Start with a design. Make it yours.",
-    sub: "Open the sample to see a real nimto, then build your own.",
-    sample: "Sindoor",
+    title: "Two designs, ready to open.",
+    sub: "Each one is a full wedding site. Open it, then make it yours.",
     open: "Open the sample",
-    soon: "New designs coming",
-    soonP: "We are drawing the next ones now.",
-    free: "Free",
+    items: [
+      { name: "Sindoor", note: "Red and gold. The card opens like a real nimto." },
+      { name: "Dabu", note: "Terracotta, with carved Newari windows around each ceremony." },
+    ],
   },
-  proof: {
-    items: ["Made in Nepal", "Nepali + English", "BS & AD dates", "Open a real sample"],
-    tiersTitle: "Free now, more later",
-    free: { h: "Free", items: ["Your own link", "Every ceremony", "Nepali and English", "BS and AD dates"] },
-    premium: { h: "Premium", tag: "Coming soon", items: ["More designs", "More photos", "Prices when it opens"] },
+  plans: {
+    title: "Free now. More when you want it.",
+    free: { h: "Free", tag: "Available now", items: ["Your own link", "Every ceremony", "Nepali and English", "BS and AD dates", "Your photos in the gallery"] },
+    premium: { h: "Premium", tag: "Coming soon", items: ["More designs", "More photos", "Prices announced when it opens"] },
+    cta: "Create your nimto",
   },
   cta: {
     title: "Your guests are waiting for the card.",
     sub: "Start tonight. It is free, and nobody sees it until you publish.",
     button: "Create your nimto",
     note: "Free to start, no card needed",
+    alt: "A Nepali pagoda temple strung with marigold garlands and prayer flags",
   },
   footer: {
     blurb: "Wedding invitation websites for Nepal.",
@@ -152,13 +181,36 @@ const ne: LandingCopy = {
     alt: "काठको टेबुलमा कागजका बिहेका निम्तो कार्ड, बन्द खाम, सयपत्री र पित्तलको दियो",
     phone: "फोनमा तपाईंको निम्तो",
   },
-  bento: {
-    eyebrow: "तपाईंले पाउने",
-    title: "पाहुनाले सोध्ने सबै कुरा, एकैपटक जवाफ।",
-    ceremonies: { h: "हरेक रीतको आफ्नै कार्ड", p: "मेहन्दी, जन्ती, रिसेप्सन। प्रत्येकको आफ्नै समय, ठाउँ र पहिरन।" },
-    dates: { h: "दुवै पात्रो, सधैं", p: "दिन एक पटक छान्नुहोस्। निम्तोले वि.सं. र ई.सं. दुवै लेख्छ।", bs: "९ बैशाख २०८४", ad: "22 April 2027" },
-    photos: { h: "तपाईंका फोटो, आफ्नै ठाउँमा", p: "ग्यालरीमा आफ्नै तस्बिर राख्नुहोस्।", slot: "तपाईंको फोटो" },
-    share: { h: "ह्वाट्सएपका लागि बनेको", p: "एउटै लिंक कुनै पनि फोनमा खुल्छ। एप चाहिँदैन, खाता चाहिँदैन।", bubble: "राम र सीताको बिहे हुँदैछ!", read: "१२८ पाहुनाले खोले" },
+  offer: {
+    eyebrow: "निम्तो के हो",
+    title: "नेपाली बिहेका लागि वेबसाइट।",
+    accent: "एउटै ह्वाट्सएप लिंक",
+    sub: "हरेक रीत, नेपाली र अंग्रेजीमा, मिति वि.सं. र ई.सं. दुवैमा। तपाईंले पठाउनुहुन्छ एउटै ह्वाट्सएप लिंकमा।",
+    cta: "निम्तो बनाउनुहोस्",
+    sample: "नमुना खोल्नुहोस्",
+    free: "सुरु गर्न निःशुल्क, कार्ड चाहिँदैन",
+    facts: [
+      { k: "हरेक रीत", v: "मेहन्दीदेखि रिसेप्सनसम्म, प्रत्येकको आफ्नै समय, ठाउँ र पहिरन।" },
+      { k: "नेपाली + English", v: "पेजको हरेक वाक्य दुवै भाषामा।" },
+      { k: "वि.सं. + ई.सं.", v: "दिन एक पटक छान्नुहोस्। दुवै पात्रो, सधैं मिलेको।" },
+      { k: "एउटै ह्वाट्सएप लिंक", v: "कुनै पनि फोनमा खुल्छ। एप चाहिँदैन, खाता चाहिँदैन।" },
+    ],
+  },
+  chat: {
+    eyebrow: "परिवारको ग्रुप च्याट",
+    title: "उनीहरूले सोध्नेछन्। लिंकले जवाफ दिन्छ।",
+    sub: "नातेदारले पठाउने हरेक प्रश्नको जवाफ तपाईंको पेजमा पहिल्यै छ।",
+    group: "परिवार",
+    reply: "लिंकमा छ ↓",
+    link: "ram-sita.nimto.app",
+    outro: "चार प्रश्न, एउटै लिंक, दोहोर्‍याएर लेख्नै पर्दैन।",
+    items: [
+      { who: "काका", q: "कहिले हो?", gloss: "Kahile ho?", answer: "मिति" },
+      { who: "मामा", q: "कहाँ हो?", gloss: "Kaha ho?", answer: "स्थान" },
+      { who: "दिदी", q: "के लगाउने?", gloss: "K lagaune?", answer: "पहिरन" },
+      { who: "भौजी", q: "मेहन्दी कति बजे?", gloss: "Mehendi kati baje?", answer: "रीतहरू" },
+    ],
+    phone: { site: "को बिहे", open: "नक्सामा खोल्नुहोस्", map: "नक्सा", dress: "पहिरन" },
   },
   steps: {
     eyebrow: "कसरी काम गर्छ",
@@ -171,25 +223,26 @@ const ne: LandingCopy = {
   },
   designs: {
     eyebrow: "डिजाइन",
-    title: "एउटा डिजाइनबाट सुरु गर्नुहोस्। आफ्नो बनाउनुहोस्।",
-    sub: "साँचो निम्तो कस्तो हुन्छ भनेर नमुना खोलेर हेर्नुहोस्, अनि आफ्नै बनाउनुहोस्।",
-    sample: "सिन्दूर",
+    title: "दुई डिजाइन, खोलेर हेर्न तयार।",
+    sub: "प्रत्येक पूरा बिहेको वेबसाइट हो। खोल्नुहोस्, अनि आफ्नो बनाउनुहोस्।",
     open: "नमुना खोल्नुहोस्",
-    soon: "नयाँ डिजाइन आउँदैछन्",
-    soonP: "अर्का डिजाइनहरू अहिले बनाइँदैछन्।",
-    free: "निःशुल्क",
+    items: [
+      { name: "सिन्दूर", note: "रातो र सुनौलो। साँचो निम्तो झैं कार्ड खुल्छ।" },
+      { name: "डबू", note: "माटो रङ, हरेक रीतको वरिपरि नेवारी कुँदिएका झ्याल।" },
+    ],
   },
-  proof: {
-    items: ["नेपालमै बनेको", "नेपाली + अंग्रेजी", "वि.सं. र ई.सं. मिति", "साँचो नमुना खोल्नुहोस्"],
-    tiersTitle: "अहिले निःशुल्क, पछि थप",
-    free: { h: "निःशुल्क", items: ["आफ्नै लिंक", "हरेक रीत", "नेपाली र अंग्रेजी", "वि.सं. र ई.सं. मिति"] },
+  plans: {
+    title: "अहिले निःशुल्क। चाहिएमा थप।",
+    free: { h: "निःशुल्क", tag: "अहिले उपलब्ध", items: ["आफ्नै लिंक", "हरेक रीत", "नेपाली र अंग्रेजी", "वि.सं. र ई.सं. मिति", "ग्यालरीमा तपाईंका फोटो"] },
     premium: { h: "प्रिमियम", tag: "छिट्टै आउँदैछ", items: ["थप डिजाइन", "थप फोटो", "खुलेपछि मूल्य बताइनेछ"] },
+    cta: "निम्तो बनाउनुहोस्",
   },
   cta: {
     title: "तपाईंका पाहुना निम्तोको प्रतीक्षामा छन्।",
     sub: "आजै सुरु गर्नुहोस्। निःशुल्क छ, र प्रकाशित नगरेसम्म कसैले देख्दैन।",
     button: "निम्तो बनाउनुहोस्",
     note: "सुरु गर्न निःशुल्क, कार्ड चाहिँदैन",
+    alt: "सयपत्रीका माला र प्रार्थना झण्डाले सजिएको नेपाली पगोडा मन्दिर",
   },
   footer: {
     blurb: "नेपालका लागि बिहेको निम्तो वेबसाइट।",

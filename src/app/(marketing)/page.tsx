@@ -1,16 +1,17 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { preload } from "react-dom";
-import Bento from "@/components/landing/Bento";
+import Chat from "@/components/landing/Chat";
 import Designs from "@/components/landing/Designs";
 import FinalCta from "@/components/landing/FinalCta";
 import HowItWorks from "@/components/landing/HowItWorks";
 import PaperToPhone from "@/components/landing/PaperToPhone";
 import PhoneHero from "@/components/landing/PhoneHero";
-import Proof from "@/components/landing/Proof";
+import Offer from "@/components/landing/Offer";
+import Plans from "@/components/landing/Plans";
 import { landingCopy } from "@/lib/landing-copy";
 import { LANG_COOKIE, parseLang } from "@/lib/lang";
-import { sampleWedding } from "@/lib/sample-wedding";
+import { sampleWedding, sampleWeddings } from "@/lib/sample-wedding";
 import { weddingUrl } from "@/lib/site";
 import Sindoor from "@/templates/sindoor/Sindoor";
 
@@ -44,10 +45,11 @@ export default async function Home() {
     <>
       <PhoneHero sample={<Sindoor wedding={sampleWedding} />} sampleUrl={sampleUrl} />
       <PaperToPhone />
-      <Bento t={t.bento} />
+      <Offer t={t.offer} sampleUrl={sampleUrl} />
+      <Chat />
       <HowItWorks />
-      <Designs sampleUrl={sampleUrl} />
-      <Proof t={t.proof} sampleUrl={sampleUrl} />
+      <Designs urls={[sampleUrl, weddingUrl(sampleWeddings[1].slug)]} />
+      <Plans t={t.plans} />
       <FinalCta t={t.cta} />
     </>
   );
