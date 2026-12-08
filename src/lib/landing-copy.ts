@@ -117,18 +117,19 @@ const en: LandingCopy = {
   },
   designs: {
     eyebrow: "Designs",
-    title: "Two designs, ready to open.",
+    title: "Three designs, ready to open.",
     sub: "Each one is a full wedding site. Open it, then make it yours.",
     open: "Open the sample",
     items: [
-      { name: "Sindoor", note: "Red and gold. The card opens like a real nimto." },
+      { name: "Chameli", note: "White and green with gold. Jasmine sprigs and a framed arch." },
+      { name: "Gulab Arch", note: "Deep rose and gold, with a swash-lined arch and ribbon corners." },
       { name: "Dabu", note: "Terracotta, with carved Newari windows around each ceremony." },
     ],
   },
   plans: {
     title: "Free now. More when you want it.",
-    free: { h: "Free", tag: "Available now", items: ["Your own link", "Every ceremony", "Nepali and English", "BS and AD dates", "Your photos in the gallery"] },
-    premium: { h: "Premium", tag: "Coming soon", items: ["More designs", "More photos", "Prices announced when it opens"] },
+    free: { h: "Free", tag: "Available now", items: ["3 designs", "Your own link", "Every ceremony", "Nepali and English", "BS and AD dates", "Your couple photo"] },
+    premium: { h: "Premium", tag: "Coming soon", items: ["More designs", "Photo gallery, up to 10 photos", "Prices announced when it opens"] },
     cta: "Create your nimto",
   },
   cta: {
@@ -223,18 +224,19 @@ const ne: LandingCopy = {
   },
   designs: {
     eyebrow: "डिजाइन",
-    title: "दुई डिजाइन, खोलेर हेर्न तयार।",
+    title: "तीन डिजाइन, खोलेर हेर्न तयार।",
     sub: "प्रत्येक पूरा बिहेको वेबसाइट हो। खोल्नुहोस्, अनि आफ्नो बनाउनुहोस्।",
     open: "नमुना खोल्नुहोस्",
     items: [
-      { name: "सिन्दूर", note: "रातो र सुनौलो। साँचो निम्तो झैं कार्ड खुल्छ।" },
+      { name: "चमेली", note: "सेतो, हरियो र सुनौलो। चमेलीका हाँगा र चौकटमा कमान।" },
+      { name: "गुलाब आर्च", note: "गाढा गुलाबी र सुनौलो, कमान र रिबनका कुना।" },
       { name: "डबू", note: "माटो रङ, हरेक रीतको वरिपरि नेवारी कुँदिएका झ्याल।" },
     ],
   },
   plans: {
     title: "अहिले निःशुल्क। चाहिएमा थप।",
-    free: { h: "निःशुल्क", tag: "अहिले उपलब्ध", items: ["आफ्नै लिंक", "हरेक रीत", "नेपाली र अंग्रेजी", "वि.सं. र ई.सं. मिति", "ग्यालरीमा तपाईंका फोटो"] },
-    premium: { h: "प्रिमियम", tag: "छिट्टै आउँदैछ", items: ["थप डिजाइन", "थप फोटो", "खुलेपछि मूल्य बताइनेछ"] },
+    free: { h: "निःशुल्क", tag: "अहिले उपलब्ध", items: ["३ डिजाइन", "आफ्नै लिंक", "हरेक रीत", "नेपाली र अंग्रेजी", "वि.सं. र ई.सं. मिति", "तपाईंहरूको जोडी फोटो"] },
+    premium: { h: "प्रिमियम", tag: "छिट्टै आउँदैछ", items: ["थप डिजाइन", "फोटो ग्यालरी, १० वटासम्म", "खुलेपछि मूल्य बताइनेछ"] },
     cta: "निम्तो बनाउनुहोस्",
   },
   cta: {

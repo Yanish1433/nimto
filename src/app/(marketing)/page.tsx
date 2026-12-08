@@ -11,9 +11,8 @@ import Offer from "@/components/landing/Offer";
 import Plans from "@/components/landing/Plans";
 import { landingCopy } from "@/lib/landing-copy";
 import { LANG_COOKIE, parseLang } from "@/lib/lang";
-import { sampleWedding, sampleWeddings } from "@/lib/sample-wedding";
+import { sampleFor } from "@/lib/sample-wedding";
 import { weddingUrl } from "@/lib/site";
-import Sindoor from "@/templates/sindoor/Sindoor";
 
 // Title and description in the visitor's language, using the phrases people search for.
 export async function generateMetadata(): Promise<Metadata> {
@@ -40,15 +39,16 @@ export default async function Home() {
   });
   const lang = parseLang((await cookies()).get(LANG_COOKIE)?.value);
   const t = landingCopy[lang];
-  const sampleUrl = weddingUrl(sampleWedding.slug);
+  const chameli = sampleFor("chameli");
+  const sampleUrl = weddingUrl(chameli.slug);
   return (
     <>
-      <PhoneHero sample={<Sindoor wedding={sampleWedding} />} sampleUrl={sampleUrl} />
+      <PhoneHero embedSrc="/sample-embed" sampleUrl={sampleUrl} />
       <PaperToPhone />
       <Offer t={t.offer} sampleUrl={sampleUrl} />
       <Chat />
       <HowItWorks />
-      <Designs urls={[sampleUrl, weddingUrl(sampleWeddings[1].slug)]} />
+      <Designs urls={[sampleUrl, weddingUrl(sampleFor("gulab").slug), weddingUrl(sampleFor("dabu").slug)]} />
       <Plans t={t.plans} />
       <FinalCta t={t.cta} />
     </>
