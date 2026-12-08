@@ -21,7 +21,7 @@ begin
   select w.is_paid into paid from public.weddings w where w.id = new.wedding_id for update;
   select count(*) into taken from public.photos p where p.wedding_id = new.wedding_id and p.kind = 'gallery';
   -- Keep in step with galleryCap() in src/lib/photos.ts: free = 1 gallery photo, paid = 10.
-  if taken >= case when coalesce(paid, false) then 10 else 1 end then
+  if taken >= (case when coalesce(paid, false) then 10 else 1 end) then
     raise exception 'photo limit reached' using errcode = 'P0001';
   end if;
   return new;
