@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 // next/font only works inside Next's build, so give the template modules a stand-in.
 vi.mock("next/font/google", () => {
   const font = () => ({ variable: "font-var", className: "font-class" });
-  return { Laila: font, Hind: font, Rozha_One: font, Martel: font, Alex_Brush: font, Great_Vibes: font, Cinzel: font, Cormorant_Garamond: font, Tiro_Devanagari_Hindi: font };
+  return { Laila: font, Yatra_One: font, Hind: font, Rozha_One: font, Martel: font, Alex_Brush: font, Great_Vibes: font, Cinzel: font, Cormorant_Garamond: font, Tiro_Devanagari_Hindi: font };
 });
 
 const { templates, pickerTemplates, DEFAULT_TEMPLATE } = await import("./index");

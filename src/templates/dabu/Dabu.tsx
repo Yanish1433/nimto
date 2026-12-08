@@ -1,15 +1,17 @@
-import { Hind, Laila } from "next/font/google";
+import { Hind, Yatra_One } from "next/font/google";
 import type { Wedding } from "@/lib/wedding";
 import CardOpen from "./CardOpen";
+import Gallery from "./Gallery";
 import Petals from "./Petals";
 import Window from "./Window";
 import "./dabu.css";
 
 // Only this template's fonts and weights; they load only when this template renders.
-const laila = Laila({
+// Yatra One: a sturdy, chiselled display face with real Devanagari, like carved wood. Hind for reading.
+const yatra = Yatra_One({
   subsets: ["latin", "devanagari"],
-  weight: ["600", "700"],
-  variable: "--font-laila",
+  weight: "400",
+  variable: "--font-yatra",
   preload: false,
 });
 const hind = Hind({
@@ -19,12 +21,27 @@ const hind = Hind({
   preload: false,
 });
 
+// Section title in English with the Nepali under it.
+function Heading({ id, en, ne }: { id: string; en: string; ne: string }) {
+  return (
+    <h2 id={id}>
+      {en}
+      <span lang="ne" className="db-h2-ne">
+        {ne}
+      </span>
+    </h2>
+  );
+}
+
 export default function Dabu({ wedding }: { wedding: Wedding }) {
-  const { couple, date, city, venue, mapUrl, events, story, info } = wedding;
+  const { couple, date, city, venue, mapUrl, events, story, info, photos } = wedding;
   const namesNe = `${couple.first.ne} र ${couple.second.ne}`;
+  const namesEn = `${couple.first.en} & ${couple.second.en}`;
+  const cover = photos?.cover ?? null;
+  const gallery = photos?.gallery ?? [];
 
   return (
-    <main className={`db ${laila.variable} ${hind.variable}`}>
+    <main className={`db ${yatra.variable} ${hind.variable}`}>
       <CardOpen names={namesNe} />
 
       <header className="db-hero">
@@ -34,25 +51,36 @@ export default function Dabu({ wedding }: { wedding: Wedding }) {
           <p lang="ne" className="db-blessing">
             शुभ विवाह
           </p>
-          <h1 lang="ne">{namesNe}</h1>
-          <p className="db-names-en">
-            {couple.first.en} &amp; {couple.second.en}
-          </p>
+          <h1>
+            <span lang="ne" className="db-names-ne">
+              {namesNe}
+            </span>
+            <span className="db-names-en">{namesEn}</span>
+          </h1>
+          <div className="db-orn" aria-hidden="true" />
           <p className="db-date">
-            {date.ad}
-            <br />
-            <span lang="ne">{date.bs}</span>
+            <span className="db-date-ad">{date.ad}</span>
+            <span lang="ne" className="db-date-bs">
+              {date.bs}
+            </span>
           </p>
-          <p>
+          <p className="db-where">
             {venue}, {city}
-            <br />
-            {mapUrl.startsWith("https://") && <a href={mapUrl}>Open in maps</a>}
           </p>
         </div>
       </header>
 
-      <section className="db-section" aria-labelledby="db-events">
-        <h2 id="db-events">Ceremonies</h2>
+      {cover && (
+        <section className="db-cover" aria-label={namesEn}>
+          <Window photo>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={cover.url} alt={`${namesEn}, together`} width={cover.width} height={cover.height} />
+          </Window>
+        </section>
+      )}
+
+      <section className="db-section db-events-section" aria-labelledby="db-events">
+        <Heading id="db-events" en="Ceremonies" ne="समारोहहरू" />
         <ol className="db-events">
           {events.map((e) => (
             <li key={e.id}>
@@ -69,30 +97,46 @@ export default function Dabu({ wedding }: { wedding: Wedding }) {
         </ol>
       </section>
 
-      <div className="db-wrap">
-        <section className="db-section db-story" aria-labelledby="db-story">
-          <h2 id="db-story">Our story</h2>
+      {gallery.length > 0 && (
+        <section className="db-section db-gallery" aria-labelledby="db-gallery">
+          <Heading id="db-gallery" en="Gallery" ne="तस्बिरहरू" />
+          <div className="db-gallery-grid">
+            <Gallery photos={gallery} alt={namesEn} labels={{ open: "Open photo", close: "Close", prev: "Previous photo", next: "Next photo" }} />
+          </div>
+        </section>
+      )}
+
+      <section className="db-section db-story" aria-labelledby="db-story">
+        <Heading id="db-story" en="Our story" ne="हाम्रो कथा" />
+        <div className="db-story-cols">
           <p>{story.en}</p>
           <p lang="ne">{story.ne}</p>
-        </section>
+        </div>
+      </section>
 
-        <div className="db-divider" aria-hidden="true" />
+      <section className="db-section db-venue" aria-labelledby="db-venue">
+        <div className="db-wrap">
+          <svg className="db-pin" viewBox="0 0 32 40" aria-hidden="true" focusable="false">
+            <path d="M16 1C8 1 2 7 2 15c0 10 14 24 14 24s14-14 14-24C30 7 24 1 16 1Z" fill="#d4a43a" />
+            <circle cx="16" cy="15" r="6" fill="#6f2815" />
+          </svg>
+          <Heading id="db-venue" en="Venue" ne="स्थान" />
+          <p className="db-venue-name">{venue}</p>
+          <p>{city}</p>
+          {mapUrl.startsWith("https://") && (
+            <a className="db-map" href={mapUrl}>
+              Open in maps
+              <span lang="ne">नक्सामा हेर्नुहोस्</span>
+            </a>
+          )}
+          <div className="db-info">
+            <h3>{info.title}</h3>
+            <p>{info.body}</p>
+          </div>
+        </div>
+      </section>
 
-        <section className="db-section db-info" aria-labelledby="db-info">
-          <h2 id="db-info">Good to know</h2>
-          <h3>{info.title}</h3>
-          <p>{info.body}</p>
-        </section>
-
-        <div className="db-divider" aria-hidden="true" />
-
-        <section className="db-section db-rsvp" aria-labelledby="db-rsvp">
-          <h2 id="db-rsvp">Will you join us?</h2>
-          <button type="button" disabled>
-            RSVP opens soon
-          </button>
-        </section>
-      </div>
+      <footer className="db-footer">Made with Nimto</footer>
     </main>
   );
 }
