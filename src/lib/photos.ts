@@ -1,5 +1,7 @@
 // Photo rules shared by the browser (compression), the upload route and the editor.
-// The database enforces the same cap and key shape (supabase/migrations/0004_photos.sql); keep them in step.
+// The database enforces the same cap and key shape (supabase/migrations/0004_photos.sql, cap redone in 0006_photo_bucket.sql);
+// keep them in step. The files live in Supabase Storage or R2 (see photo-storage.ts); the column photos.r2_key keeps its
+// old name but now means "storage key" in either mode.
 
 export type PhotoKind = "cover" | "gallery";
 export type PhotoExt = "webp" | "jpg";
@@ -8,8 +10,8 @@ export const MAX_EDGE = 1600; // longest side after compression, in pixels
 export const MAX_DIMENSION = 4000; // the server and the database refuse anything larger
 export const MAX_BYTES = 1_500_000; // the server refuses a larger file; compression aims near 200 KB
 export const TARGET_BYTES = 200_000;
-export const FREE_GALLERY_CAP = 15;
-export const PAID_GALLERY_CAP = 50;
+export const FREE_GALLERY_CAP = 0; // a free wedding holds only its cover
+export const PAID_GALLERY_CAP = 10; // a paid wedding: cover + up to 10 gallery photos
 
 export const galleryCap = (isPaid: boolean) => (isPaid ? PAID_GALLERY_CAP : FREE_GALLERY_CAP);
 export const canAddGallery = (count: number, isPaid: boolean) => count < galleryCap(isPaid);
@@ -36,7 +38,22 @@ export const KEY_PATTERN = new RegExp(`^w/(${UUID})/(${UUID})\.(webp|jpg)$`);
 
 export const photoKey = (weddingId: string, id: string, ext: PhotoExt) => `w/${weddingId}/${id}.${ext}`;
 export const isPhotoKey = (key: string) => KEY_PATTERN.test(key);
-export const photoUrl = (key: string) => `/p/${key}`;
+
+// Where the photo files live. Server: PHOTO_STORAGE (falls back to NEXT_PUBLIC_PHOTO_STORAGE). Browser and
+// the pages: NEXT_PUBLIC_PHOTO_STORAGE only, inlined at build. Set both to the same value (default: supabase).
+export type PhotoMode = "supabase" | "r2";
+export const PHOTO_BUCKET = "wedding-photos";
+export const photoMode = (value: string | undefined | null): PhotoMode => (value === "r2" ? "r2" : "supabase");
+
+// Pure: the public address of a stored photo. Supabase mode with a project URL points straight at Supabase
+// Storage (the Worker never carries the bytes); otherwise the app's own /p/ route (R2 mode, tests, samples).
+export function publicPhotoUrl(key: string, mode: PhotoMode, supabaseUrl: string | undefined | null): string {
+  if (mode === "supabase" && supabaseUrl) return `${supabaseUrl.replace(/\/+$/, "")}/storage/v1/object/public/${PHOTO_BUCKET}/${key}`;
+  return `/p/${key}`;
+}
+// The one choke point for photo addresses; imported by the browser, so it reads only NEXT_PUBLIC_ values.
+export const photoUrl = (key: string) =>
+  publicPhotoUrl(key, photoMode(process.env.NEXT_PUBLIC_PHOTO_STORAGE), process.env.NEXT_PUBLIC_SUPABASE_URL);
 
 // The file's own first bytes, not the Content-Type the client claims.
 export function sniffImage(bytes: Uint8Array): { ext: PhotoExt; type: string } | null {

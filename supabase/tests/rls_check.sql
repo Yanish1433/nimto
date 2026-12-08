@@ -1,5 +1,5 @@
--- RLS proof for 0001_weddings.sql, 0002_content_limits.sql, 0003_publish.sql, 0004_photos.sql and 0005_free_templates.sql. Paste into
--- Supabase > SQL Editor > Run (after all five migrations).
+-- RLS proof for 0001_weddings.sql, 0002_content_limits.sql, 0003_publish.sql, 0004_photos.sql, 0005_free_templates.sql and 0006_photo_bucket.sql. Paste into
+-- Supabase > SQL Editor > Run (after all six migrations).
 -- Returns one row per check; every `pass` must be true.
 --
 -- How it leaves nothing behind: all the work runs inside one block whose last step raises an
@@ -503,8 +503,28 @@ begin
     perform set_config('role', 'authenticated', true);
     perform set_config('request.jwt.claims', owner_claims, true);
     update public.weddings set date_ad = '2027-04-22', date_bs = '2084-01-09' where id = wid;
+    -- Free wedding (0006): the cover works, the very first gallery photo is refused.
+    perform set_config('role', admin_role, true);
+    update public.weddings set is_paid = false where id = wid;
+    perform set_config('role', 'authenticated', true);
+    perform set_config('request.jwt.claims', owner_claims, true);
     insert into public.photos (wedding_id, kind, r2_key, width, height)
     values (wid, 'cover', 'w/' || wid || '/00000000-0000-4000-8000-0000000000c0.webp', 1600, 1000);
+    select count(*) into still from public.photos where wedding_id = wid and kind = 'cover';
+    denied := false;
+    begin
+      insert into public.photos (wedding_id, kind, r2_key, width, height, sort)
+      values (wid, 'gallery', 'w/' || wid || '/00000000-0000-4000-8000-000000000001.webp', 1600, 1000, 1);
+    exception when sqlstate 'P0001' then denied := true;
+    end;
+    select count(*) into n from public.photos where wedding_id = wid and kind = 'gallery';
+    names := array_append(names, 'a free wedding takes a cover but refuses the 1st gallery photo'); results := array_append(results, still = 1 and denied and n = 0);
+
+    -- Paid from here on: one gallery photo, so the draft/published checks below see two rows.
+    perform set_config('role', admin_role, true);
+    update public.weddings set is_paid = true where id = wid;
+    perform set_config('role', 'authenticated', true);
+    perform set_config('request.jwt.claims', owner_claims, true);
     insert into public.photos (wedding_id, kind, r2_key, width, height, sort)
     values (wid, 'gallery', 'w/' || wid || '/00000000-0000-4000-8000-000000000001.webp', 1600, 1000, 1);
 
@@ -576,10 +596,10 @@ begin
     end;
     names := array_append(names, 'a second cover fails'); results := array_append(results, denied);
 
-    -- The cap: 15 gallery photos free (one already there), the 16th fails; 50 once paid.
+    -- The cap (paid): 10 gallery photos (one already there), the 11th fails.
     insert into public.photos (wedding_id, kind, r2_key, width, height, sort)
     select wid, 'gallery', 'w/' || wid || '/00000000-0000-4000-8000-' || lpad(i::text, 12, '0') || '.webp', 100, 100, i
-    from generate_series(100, 113) as i;
+    from generate_series(100, 108) as i;
     select count(*) into n from public.photos where wedding_id = wid and kind = 'gallery';
     still := n;
     denied := false;
@@ -588,24 +608,48 @@ begin
       values (wid, 'gallery', 'w/' || wid || '/00000000-0000-4000-8000-000000000200.webp', 100, 100);
     exception when sqlstate 'P0001' then denied := true;
     end;
-    names := array_append(names, 'the 16th gallery photo is refused on a free wedding'); results := array_append(results, still = 15 and denied);
+    names := array_append(names, 'a paid wedding holds 10 gallery photos and the 11th is refused'); results := array_append(results, still = 10 and denied);
 
-    perform set_config('role', admin_role, true);
-    update public.weddings set is_paid = true where id = wid;
+    -- Storage (0006): the bucket exists, is public, and only members write into their own wedding's folder.
+    select count(*) into n from storage.buckets where id = 'wedding-photos' and public and file_size_limit = 1500000;
+    names := array_append(names, 'bucket wedding-photos exists, public, 1.5 MB limit'); results := array_append(results, n = 1);
+
     perform set_config('role', 'authenticated', true);
-    perform set_config('request.jwt.claims', owner_claims, true);
-    insert into public.photos (wedding_id, kind, r2_key, width, height, sort)
-    select wid, 'gallery', 'w/' || wid || '/00000000-0000-4000-8000-' || lpad(i::text, 12, '0') || '.webp', 100, 100, i
-    from generate_series(300, 334) as i;
-    select count(*) into n from public.photos where wedding_id = wid and kind = 'gallery';
-    still := n;
+    perform set_config('request.jwt.claims', other_claims, true);
     denied := false;
     begin
-      insert into public.photos (wedding_id, kind, r2_key, width, height)
-      values (wid, 'gallery', 'w/' || wid || '/00000000-0000-4000-8000-000000000201.webp', 100, 100);
-    exception when sqlstate 'P0001' then denied := true;
+      insert into storage.objects (bucket_id, name) values ('wedding-photos', 'w/' || wid || '/00000000-0000-4000-8000-0000000000a1.webp');
+    exception when others then denied := true;
     end;
-    names := array_append(names, 'a paid wedding holds 50 gallery photos and the 51st is refused'); results := array_append(results, still = 50 and denied);
+    names := array_append(names, 'a non-member cannot upload into another wedding folder'); results := array_append(results, denied);
+
+    perform set_config('request.jwt.claims', owner_claims, true);
+    denied := false;
+    begin
+      insert into storage.objects (bucket_id, name) values ('wedding-photos', 'w/' || wid || '/00000000-0000-4000-8000-0000000000a2.webp');
+    exception when others then denied := true;
+    end;
+    names := array_append(names, 'a member can upload into their own wedding folder'); results := array_append(results, not denied);
+
+    denied := false;
+    begin
+      insert into storage.objects (bucket_id, name) values ('wedding-photos', 'w/not-a-uuid/x.webp');
+    exception when others then denied := true;
+    end;
+    names := array_append(names, 'a malformed path is denied'); results := array_append(results, denied);
+
+    perform set_config('request.jwt.claims', other_claims, true);
+    delete from storage.objects where bucket_id = 'wedding-photos' and name = 'w/' || wid || '/00000000-0000-4000-8000-0000000000a2.webp';
+    perform set_config('role', admin_role, true);
+    select count(*) into n from storage.objects where bucket_id = 'wedding-photos' and name = 'w/' || wid || '/00000000-0000-4000-8000-0000000000a2.webp';
+    names := array_append(names, 'a non-member cannot delete another wedding photo file'); results := array_append(results, n = 1);
+
+    perform set_config('role', 'anon', true);
+    perform set_config('request.jwt.claims', anon_claims, true);
+    select count(*) into n from storage.objects where bucket_id = 'wedding-photos';
+    names := array_append(names, 'anon cannot list files (public URLs still serve them)'); results := array_append(results, n = 0);
+    perform set_config('role', 'authenticated', true);
+    perform set_config('request.jwt.claims', owner_claims, true);
 
     -- Deleting a wedding takes its photo rows with it.
     perform public.set_wedding_status(wid, 'draft');
