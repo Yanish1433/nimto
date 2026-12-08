@@ -121,7 +121,7 @@ export default function PaperToPhone() {
         <div ref={shade} className="ld-paper__shade" aria-hidden="true" />
         <div ref={card} className="ld-paper__card" aria-hidden="true">
           <div ref={shot} className="ld-paper__shot">
-            <Screenshot src="/marketing/sindoor-phone" alt="" width={390} height={844} />
+            <Screenshot src="/marketing/chameli-phone" alt="" width={390} height={844} />
           </div>
         </div>
         <p ref={cap} className="ld-paper__cap" aria-hidden="true">
@@ -131,7 +131,7 @@ export default function PaperToPhone() {
       <div className="ld-paper__still">
         <div className="ld-paper__still-phone">
           <DeviceFrame kind="phone">
-            <Screenshot src="/marketing/sindoor-phone" alt={t.paper.phone} width={390} height={844} />
+            <Screenshot src="/marketing/chameli-phone" alt={t.paper.phone} width={390} height={844} />
           </DeviceFrame>
         </div>
       </div>

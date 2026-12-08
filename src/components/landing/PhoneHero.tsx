@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
 import { prefersReducedMotion } from "@/components/motion/reduced-motion";
 import DeviceFrame from "@/components/ui/DeviceFrame";
 import Screenshot from "@/components/ui/Screenshot";
@@ -11,16 +11,19 @@ type Stop = "names" | "date" | "events" | "where";
 
 /**
  * The first screen. The mandap photo fills it; the headline sits over the sky on the left, and a phone stands in
- * front of the mandap's left curtain. The phone shows a still of the sample site first and the live sample once
- * the browser is idle. The live sample tours itself: names, date, ceremonies, the venue.
+ * front of the mandap's left curtain. The phone shows a still of the sample site first and the live sample (an
+ * iframe, so the template gets a real phone-sized viewport) once the browser is idle. The live sample tours itself:
+ * names, date, ceremonies, the venue.
  */
-export default function PhoneHero({ sample, sampleUrl }: { sample: ReactNode; sampleUrl: string }) {
+export default function PhoneHero({ embedSrc, sampleUrl }: { embedSrc: string; sampleUrl: string }) {
   const { t } = useLang();
   const root = useRef<HTMLElement>(null);
   const phone = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
+  const frame = useRef<HTMLIFrameElement>(null);
   const [live, setLive] = useState(false);
   const [stop, setStop] = useState<Stop>("names");
+  const [loaded, setLoaded] = useState(false);
 
   // Mount the live sample when the browser is idle (or at the first touch or key press).
   useEffect(() => {
@@ -63,14 +66,23 @@ export default function PhoneHero({ sample, sampleUrl }: { sample: ReactNode; sa
     };
   }, []);
 
-  // The tour: slide the sample up through four stops, scaled to the phone's width. Pauses while hovered.
+  // The tour: scroll the sample through four stops (the iframe is 390px wide, scaled to the phone's width). Pauses
+  // while hovered. It starts once the sample document has loaded and its fonts are in.
   useEffect(() => {
     const box = inner.current;
-    if (!live || !box || prefersReducedMotion()) return;
+    const fr = frame.current;
+    if (!live || !loaded || !box || !fr || prefersReducedMotion()) return;
+    const win = fr.contentWindow;
+    const doc = fr.contentDocument;
+    if (!win || !doc) return;
     const screen = box.parentElement as HTMLElement;
     let cancelled = false;
     let tl: { kill: () => void; pause: () => void; play: () => void } | null = null;
-    const fit = () => box.style.setProperty("--s", String(screen.clientWidth / 390));
+    const fit = () => {
+      const s = screen.clientWidth / 390;
+      box.style.setProperty("--s", String(s));
+      fr.style.height = `${screen.clientHeight / s}px`;
+    };
     fit();
     const ro = new ResizeObserver(fit);
     ro.observe(screen);
@@ -80,21 +92,22 @@ export default function PhoneHero({ sample, sampleUrl }: { sample: ReactNode; sa
     ph?.addEventListener("pointerenter", hold);
     ph?.addEventListener("pointerleave", resume);
     (async () => {
-      const { gsap } = await import("gsap");
+      const [{ gsap }] = await Promise.all([import("gsap"), doc.fonts?.ready]);
       if (cancelled) return;
+      doc.documentElement.style.cssText += ";scrollbar-width:none;scroll-behavior:auto";
       const at = (sel: string) => {
-        const n = box.querySelector<HTMLElement>(sel);
-        return n ? Math.max(0, n.offsetTop - 24) : 0;
+        const n = doc.querySelector<HTMLElement>(sel);
+        return n ? Math.max(0, n.getBoundingClientRect().top + win.scrollY - 24) : 0;
       };
-      const maxY = Math.max(0, box.offsetHeight - screen.clientHeight / (screen.clientWidth / 390));
+      const maxY = Math.max(0, doc.documentElement.scrollHeight - fr.clientHeight);
       const ys: [Stop, number][] = [
         ["names", 0],
-        ["date", Math.min(at(".sd-date"), maxY)],
-        ["events", Math.min(at("#sd-events"), maxY)],
-        ["where", Math.min(at(".sd-info, .sd-section:last-of-type"), maxY)],
+        ["date", Math.min(at("[data-tour=date]"), maxY)],
+        ["events", Math.min(at("[data-tour=events]"), maxY)],
+        ["where", Math.min(at("[data-tour=where]"), maxY)],
       ];
       const state = { y: 0 };
-      const apply = () => box.style.setProperty("--y", `${-state.y}px`);
+      const apply = () => win.scrollTo(0, state.y);
       const loop = gsap.timeline({ repeat: -1, delay: 3.2, onUpdate: apply });
       ys.forEach(([name, y], i) => {
         loop.call(() => setStop(name));
@@ -112,7 +125,7 @@ export default function PhoneHero({ sample, sampleUrl }: { sample: ReactNode; sa
       ph?.removeEventListener("pointerenter", hold);
       ph?.removeEventListener("pointerleave", resume);
     };
-  }, [live]);
+  }, [live, loaded]);
 
   return (
     <section ref={root} className="ld-hero" aria-labelledby="hero-title">
@@ -171,11 +184,11 @@ export default function PhoneHero({ sample, sampleUrl }: { sample: ReactNode; sa
         <div className="ld-hero__stage">
           <div ref={phone} className="ld-phone">
             <DeviceFrame kind="phone">
-              <Screenshot src="/marketing/sindoor-phone" alt={t.hero.phoneAlt} width={390} height={844} priority />
+              <Screenshot src="/marketing/chameli-phone" alt={t.hero.phoneAlt} width={390} height={844} priority />
               {live && (
                 <div className="ld-phone__live" aria-hidden="true" inert>
                   <div ref={inner} className="ld-phone__inner">
-                    {sample}
+                    <iframe ref={frame} src={embedSrc} title="" tabIndex={-1} onLoad={() => setLoaded(true)} />
                   </div>
                 </div>
               )}

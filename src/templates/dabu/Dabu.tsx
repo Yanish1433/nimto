@@ -59,7 +59,7 @@ export default function Dabu({ wedding }: { wedding: Wedding }) {
           </h1>
           <div className="db-orn" aria-hidden="true" />
           {d.ok ? (
-            <div className="db-lockup">
+            <div className="db-lockup" data-tour="date">
               <span>
                 <T en={d.weekday.en} ne={d.weekday.ne} />
               </span>
@@ -93,7 +93,7 @@ export default function Dabu({ wedding }: { wedding: Wedding }) {
         </section>
       )}
 
-      <section className="db-section db-events-section" aria-labelledby="db-events">
+      <section className="db-section db-events-section" aria-labelledby="db-events" data-tour="events">
         <Heading id="db-events" w={WORDS.ceremonies} />
         <ol className="db-events">
           {events.map((e) => (
@@ -132,7 +132,7 @@ export default function Dabu({ wedding }: { wedding: Wedding }) {
         </div>
       </section>
 
-      <section className="db-section db-venue" aria-labelledby="db-venue">
+      <section className="db-section db-venue" aria-labelledby="db-venue" data-tour="where">
         <div className="db-wrap">
           <svg className="db-pin" viewBox="0 0 32 40" aria-hidden="true" focusable="false">
             <path d="M16 1C8 1 2 7 2 15c0 10 14 24 14 24s14-14 14-24C30 7 24 1 16 1Z" fill="#d4a43a" />

@@ -17,9 +17,9 @@ const caps = Cinzel({ subsets: ["latin"], weight: ["500", "600"], variable: "--c
 const serif = Cormorant_Garamond({ subsets: ["latin"], weight: ["400", "500", "600"], style: ["normal", "italic"], variable: "--ch-serif", display: "swap", preload: false });
 const deva = Tiro_Devanagari_Hindi({ subsets: ["devanagari", "latin"], weight: "400", variable: "--ch-deva", display: "swap", preload: false });
 
-function Sheet({ id, title, children, className = "" }: { id: string; title: { en: string; ne: string }; children: ReactNode; className?: string }) {
+function Sheet({ id, title, children, className = "", tour }: { id: string; title: { en: string; ne: string }; children: ReactNode; className?: string; tour?: string }) {
   return (
-    <section className={`ch-sheet ch-section ${className}`} aria-labelledby={id}>
+    <section className={`ch-sheet ch-section ${className}`} aria-labelledby={id} data-tour={tour}>
       <div className="ch-frame" aria-hidden="true" />
       <h2 id={id} className="ch-title">
         <T {...title} />
@@ -78,7 +78,7 @@ export default function Chameli({ wedding }: { wedding: Wedding }) {
           </p>
 
           {d.ok ? (
-            <div className={`ch-date${d.time ? "" : " ch-date--two"}`}>
+            <div className={`ch-date${d.time ? "" : " ch-date--two"}`} data-tour="date">
               <div className="ch-d-side">
                 <span>
                   <T {...d.weekday} />
@@ -156,7 +156,7 @@ export default function Chameli({ wedding }: { wedding: Wedding }) {
 
       {/* Ceremonies */}
       {events.length > 0 && (
-        <Sheet id="ch-events" title={WORDS.ceremonies}>
+        <Sheet id="ch-events" title={WORDS.ceremonies} tour="events">
           <ol className="ch-events" style={{ "--ch-cols": Math.min(events.length, 3) } as CSSProperties}>
             {events.map((e) => (
               <li key={e.id} className="ch-event">
@@ -194,7 +194,7 @@ export default function Chameli({ wedding }: { wedding: Wedding }) {
       )}
 
       {/* Venue and map */}
-      <Sheet id="ch-where" title={WORDS.venue} className="ch-where">
+      <Sheet id="ch-where" title={WORDS.venue} className="ch-where" tour="where">
         <div className="ch-where-grid">
           <MapTile />
           <div className="ch-where-text">

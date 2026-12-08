@@ -1,18 +1,18 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { sampleWedding } from "@/lib/sample-wedding";
+import { sampleFor } from "@/lib/sample-wedding";
 import { useLang } from "./LangProvider";
 
 // The pinned section: a family group chat on the left, the sample site on the phone on the right. Each question is
-// answered by scrolling the phone to the real answer, which is read from sampleWedding (nothing is hand-typed twice).
+// answered by scrolling the phone to the real answer, which is read from the Chameli sample (nothing is hand-typed twice).
 // On phones, with reduced motion, and before the script loads, it is a plain stack: question, reply, answer.
 
 const WHO_COLOURS = ["#f2a20c", "#ff8fb4", "#6fd4a0", "#ffb36b"];
 
 function Answer({ i, interactive }: { i: number; interactive: boolean }) {
   const { t } = useLang();
-  const { date, venue, city, mapUrl, events } = sampleWedding;
+  const { date, venue, city, mapUrl, events } = sampleFor("chameli");
   const label = t.chat.items[i].answer;
   return (
     <div className="ck__ans" data-kind={i}>
@@ -65,7 +65,7 @@ function Answer({ i, interactive }: { i: number; interactive: boolean }) {
 export default function Chat() {
   const { t } = useLang();
   const root = useRef<HTMLElement>(null);
-  const { couple, date } = sampleWedding;
+  const { couple, date } = sampleFor("chameli");
   const group = t.chat.group === "family" ? `${couple.first.en} & ${couple.second.en} family` : `${couple.first.ne} र ${couple.second.ne} ${t.chat.group}`;
   const members = t.chat.items.map((x) => x.who).join(", ");
 

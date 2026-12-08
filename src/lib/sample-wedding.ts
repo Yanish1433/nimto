@@ -195,3 +195,8 @@ const rohanPrerana: Wedding = {
 // The landing page shows the free sample; getWeddingBySlug looks through both.
 export const sampleWedding = ramSita;
 export const sampleWeddings: Wedding[] = [ramSita, sujanAnjali, bikashSarita, rohanPrerana];
+
+// The built-in sample for one template, so the landing never depends on list order.
+export function sampleFor(template: Wedding["template"]): Wedding {
+  return sampleWeddings.find((w) => w.template === template) ?? sampleWedding;
+}

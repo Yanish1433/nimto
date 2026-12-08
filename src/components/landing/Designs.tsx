@@ -8,14 +8,15 @@ import { useLang } from "./LangProvider";
 type Item = { name: string; note: string; src: string; url: string };
 
 // Full-bleed sindoor. The real designs sit in a wide row that drifts sideways as the section scrolls past; on
-// narrow screens and without motion it is a plain snap row. Only designs that exist are shown.
-export default function Designs({ urls }: { urls: [string, string] }) {
+// narrow screens and without motion it is a plain snap row. Shows the three free designs, in the order of pickerTemplates.
+export default function Designs({ urls }: { urls: [string, string, string] }) {
   const { t } = useLang();
   const root = useRef<HTMLElement>(null);
   const track = useRef<HTMLDivElement>(null);
   const items: Item[] = [
-    { ...t.designs.items[0], src: "/marketing/sindoor", url: urls[0] },
-    { ...t.designs.items[1], src: "/marketing/dabu", url: urls[1] },
+    { ...t.designs.items[0], src: "/marketing/chameli", url: urls[0] },
+    { ...t.designs.items[1], src: "/marketing/gulab", url: urls[1] },
+    { ...t.designs.items[2], src: "/marketing/dabu", url: urls[2] },
   ];
 
   useEffect(() => {

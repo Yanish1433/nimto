@@ -56,7 +56,7 @@ export default function Gulab({ wedding }: { wedding: Wedding }) {
             <SwashArt className="gl-swash" />
 
             {d.ok ? (
-              <div className="gl-band" role="group" aria-label={wedding.date.ad}>
+              <div className="gl-band" data-tour="date" role="group" aria-label={wedding.date.ad}>
                 <p className="gl-band-day">
                   <T {...d.weekday} />
                 </p>
@@ -108,7 +108,7 @@ export default function Gulab({ wedding }: { wedding: Wedding }) {
       )}
 
       {events.length > 0 && (
-        <section className="gl-section" aria-labelledby="gl-events">
+        <section className="gl-section" aria-labelledby="gl-events" data-tour="events">
           <Heading id="gl-events" {...WORDS.ceremonies} />
           <ol className="gl-events">
             {events.map((e) => (
@@ -150,7 +150,7 @@ export default function Gulab({ wedding }: { wedding: Wedding }) {
         </section>
       )}
 
-      <section className="gl-section" aria-labelledby="gl-venue">
+      <section className="gl-section" aria-labelledby="gl-venue" data-tour="where">
         <Heading id="gl-venue" {...WORDS.venue} />
         <div className="gl-panel gl-where">
           <PinArt className="gl-pin" />
