@@ -46,7 +46,7 @@
   transform: translateY(-50%);
   background: var(--nm-surface);
   color: var(--nm-ink);
-  font-weight: 600;
+  font-weight: 700;
   border-radius: var(--nm-r-sm);
   outline: 2px solid var(--nm-accent);
 }
@@ -58,7 +58,7 @@
 .mk-logo__name {
   font-family: var(--nm-font-display);
   font-size: 24px;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1;
   color: var(--nm-ink);
 }
@@ -80,7 +80,7 @@
   align-items: center;
   min-height: 44px;
   font-size: 16px;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--nm-ink);
   text-decoration: none;
   white-space: nowrap;
@@ -124,7 +124,7 @@
   min-height: 56px;
   font-family: var(--nm-font-display);
   font-size: 24px;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--nm-ink);
   text-decoration: none;
   border-bottom: 1px solid var(--nm-line);
@@ -179,7 +179,7 @@
   font-family: var(--nm-font-display);
   font-size: var(--nm-text-h1);
   line-height: 1.02;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: -0.02em;
   text-wrap: balance;
 }
@@ -193,7 +193,7 @@
 .mk-hero__ne {
   display: block;
   margin-top: var(--nm-s-1);
-  font-weight: 600;
+  font-weight: 700;
   color: var(--nm-ink);
 }
 .mk-hero__actions {
@@ -261,7 +261,7 @@
 /* The envelope section: a dark band, the words left, the envelope right. */
 .mk-dark {
   --nm-ink: var(--nm-on-dark);
-  --nm-line: rgb(246 240 228 / 0.18);
+  --nm-line: rgb(255 255 255 / 0.18);
   background: var(--nm-dark);
   color: var(--nm-on-dark);
 }
@@ -319,7 +319,7 @@
 .mk-cer__name {
   font-family: var(--nm-font-display);
   font-size: 20px;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.3;
 }
 .mk-cer__meta {
@@ -387,7 +387,7 @@
   background: transparent;
   color: var(--nm-ink);
   font: inherit;
-  font-weight: 600;
+  font-weight: 700;
   white-space: nowrap;
   cursor: pointer;
   transition: background-color var(--nm-dur-base) var(--nm-ease-out), color var(--nm-dur-base) var(--nm-ease-out);
@@ -460,7 +460,7 @@
   font-family: var(--nm-font-display);
   font-size: 22px;
   line-height: 1.25;
-  font-weight: 600;
+  font-weight: 700;
 }
 .mk-field {
   display: grid;
@@ -476,12 +476,12 @@
 }
 .mk-field__label {
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--nm-ink-muted);
 }
 .mk-field__value {
   font-size: 18px;
-  font-weight: 600;
+  font-weight: 700;
 }
 .mk-chip {
   display: inline-flex;
@@ -491,7 +491,7 @@
   border-radius: var(--nm-r-pill);
   background: color-mix(in oklab, var(--nm-accent) 10%, white);
   color: var(--nm-ink);
-  font-weight: 600;
+  font-weight: 700;
 }
 .mk-chip--add {
   background: transparent;
@@ -540,7 +540,7 @@
 }
 .mk-rsvp__label {
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
   margin-bottom: var(--nm-s-3);
 }
 .mk-rsvp__list,
@@ -561,7 +561,7 @@
 .mk-rsvp__name {
   font-family: var(--nm-font-display);
   font-size: 20px;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.25;
 }
 .mk-rsvp__time {
@@ -581,7 +581,7 @@
   background: transparent;
   color: var(--nm-ink);
   font: inherit;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
   transition: background-color var(--nm-dur-base) var(--nm-ease-out), transform var(--nm-dur-fast) var(--nm-ease-out);
 }
@@ -603,14 +603,14 @@
   align-items: center;
   gap: var(--nm-s-4);
   padding: var(--nm-s-3) 0;
-  border-top: 1px solid rgb(246 240 228 / 0.18);
+  border-top: 1px solid rgb(255 255 255 / 0.18);
 }
 .mk-rsvp__num {
   min-width: 2ch;
   font-family: var(--nm-font-display);
   font-size: var(--nm-text-h3);
   line-height: 1;
-  font-weight: 600;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 .mk-rsvp__num[data-bump] {
@@ -647,19 +647,19 @@
 }
 .mk-bilingual__lang {
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
 }
 .mk-bilingual__names {
   margin-top: var(--nm-s-3);
   font-family: var(--nm-font-display);
   font-size: var(--nm-text-h2);
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.25;
   color: var(--nm-accent);
 }
 .mk-bilingual__date {
   margin-top: var(--nm-s-1);
-  font-weight: 600;
+  font-weight: 700;
 }
 .mk-bilingual__story {
   margin-top: var(--nm-s-5);
@@ -712,7 +712,7 @@
 .mk-design__name {
   font-family: var(--nm-font-display);
   font-size: 24px;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 /* Plans. */
@@ -747,7 +747,7 @@
 .mk-plan__name {
   font-family: var(--nm-font-display);
   font-size: var(--nm-text-h3);
-  font-weight: 600;
+  font-weight: 700;
 }
 .mk-plan__list {
   display: grid;
@@ -770,7 +770,7 @@
 .mk-faq__q {
   font-family: var(--nm-font-display);
   font-size: 19px;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.3;
 }
 .mk-faq__a {
@@ -782,7 +782,7 @@
 .mk-footer {
   min-height: 100svh;
   --nm-ink: var(--nm-on-dark);
-  --nm-line: rgb(246 240 228 / 0.18);
+  --nm-line: rgb(255 255 255 / 0.18);
   position: relative;
   padding: 0 0 var(--nm-s-7);
   background: var(--nm-dark);
@@ -809,7 +809,7 @@
   max-width: 14em;
   font-family: var(--nm-font-display);
   font-size: var(--nm-text-h1);
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.05;
   letter-spacing: -0.02em;
 }
@@ -860,7 +860,7 @@
   font-family: var(--nm-font-display);
   font-size: var(--nm-text-h1);
   line-height: 1.04;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: -0.02em;
   max-width: 16em;
 }
@@ -923,7 +923,7 @@
   font-family: var(--nm-font-display);
   font-size: var(--nm-text-h2);
   line-height: 1.1;
-  font-weight: 600;
+  font-weight: 700;
 }
 .mk-tpl__sig {
   margin-top: var(--nm-s-4);
@@ -938,7 +938,7 @@
 }
 .mk-tpl__facts dt {
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
 }
 .mk-tpl__facts dd {
   margin: var(--nm-s-1) 0 0;
@@ -950,7 +950,7 @@
   font-family: var(--nm-font-display);
   font-size: var(--nm-text-h2);
   line-height: 1.1;
-  font-weight: 600;
+  font-weight: 700;
 }
 .mk-prose p {
   margin-top: var(--nm-s-4);
@@ -991,7 +991,7 @@
 .mk-contact__name {
   font-family: var(--nm-font-display);
   font-size: 22px;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 /* A "Coming soon" badge inside a step title or a plan line. */
@@ -1011,4 +1011,38 @@
 }
 .mk-band ~ .mk-band {
   contain-intrinsic-size: auto 640px; /* bands are shorter than a screen */
+}
+
+/*
+  Marketing palette and type. White is the only light surface: the cream tokens the dashboard and wedding pages use
+  (src/app/globals.css) are replaced here, on the marketing root only. Accents (marigold, green, rani pink) are for
+  shapes and marks, never for text on white.
+*/
+.mk-root {
+  --mk-sindoor: #b3122e;
+  --mk-marigold: #f2a20c;
+  --mk-green: #0f6b3f;
+  --mk-rani: #d6336c;
+  --mk-plum: #1c0f1f;
+  --mk-plum-2: #2b1830;
+  --mk-white: #ffffff;
+  --nm-ground: #ffffff;
+  --nm-surface: #ffffff;
+  --nm-ink: #1c0f1f;
+  --nm-ink-muted: #4f3f52;
+  --nm-line: rgb(28 15 31 / 0.14);
+  --nm-accent: var(--mk-sindoor);
+  --nm-decor: var(--mk-marigold);
+  --nm-success: var(--mk-green);
+  --nm-dark: #1c0f1f;
+  --nm-on-dark: #ffffff;
+  /* Rozha One for display (one weight, never faked bold), Mukta for text, Instrument Serif italic as an accent. */
+  --nm-font-display: var(--mk-rozha-latin), var(--mk-rozha-deva), Georgia, serif;
+  --nm-font-body: var(--mk-mukta-latin), var(--mk-mukta-deva), system-ui, sans-serif;
+  --mk-font-accent: var(--mk-instrument), Georgia, serif;
+  font-synthesis: none;
+}
+body:has(.mk-root) {
+  background: #ffffff;
+  color: #1c0f1f;
 }

@@ -1,63 +1,73 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import Reveal from "@/components/motion/Reveal";
 import { useLang } from "./LangProvider";
 
-// Three steps. A line between them draws as the section scrolls past (stays drawn without motion).
+// Three steps on a rail. The rail draws as the section scrolls past and each number lights when the line reaches it.
+// Without motion (or before the script loads) the rail is drawn and every number is lit.
 export default function HowItWorks() {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const root = useRef<HTMLElement>(null);
   const line = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
-    let kill = () => {};
+    const el = root.current;
+    if (!el) return;
     let cancelled = false;
+    let revert = () => {};
     (async () => {
       const [{ gsap }, { ScrollTrigger }] = await Promise.all([import("gsap"), import("gsap/ScrollTrigger")]);
       if (cancelled) return;
       gsap.registerPlugin(ScrollTrigger);
       const mm = gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {
-        gsap.fromTo(
-          line.current,
-          { scaleY: 0, scaleX: 0 },
-          { scaleY: 1, scaleX: 1, ease: "none", scrollTrigger: { trigger: root.current, start: "top 70%", end: "bottom 60%", scrub: 0.5 } },
-        );
+        el.classList.add("is-drawing");
+        const steps = gsap.utils.toArray<HTMLElement>(".hw__step", el);
+        gsap.set(line.current, { scale: 0 });
+        gsap.to(line.current, {
+          scale: 1,
+          ease: "none",
+          scrollTrigger: {
+            trigger: el.querySelector(".hw__list"),
+            start: "top 65%",
+            end: "bottom 70%",
+            scrub: 0.5,
+            onUpdate: (self) => steps.forEach((s, i) => s.toggleAttribute("data-on", self.progress >= (i === 0 ? 0.01 : i / steps.length))),
+          },
+        });
+        return () => el.classList.remove("is-drawing");
       });
-      kill = () => mm.revert();
+      revert = () => mm.revert();
     })();
     return () => {
       cancelled = true;
-      kill();
+      revert();
     };
   }, []);
 
   return (
-    <section ref={root} className="ld-section ld-steps" aria-labelledby="steps-title">
+    <section ref={root} className="hw" aria-labelledby="steps-title">
       <div className="nm-wrap">
-        <p className="ld-eyebrow">{t.steps.eyebrow}</p>
-        <h2 id="steps-title" className="ld-h2">
+        <p className="mk-label">{t.steps.eyebrow}</p>
+        <h2 id="steps-title" className="mk-h2">
           {t.steps.title}
         </h2>
-        <ol className="ld-steps__list">
-          <span className="ld-steps__rail" aria-hidden="true">
-            <span ref={line} className="ld-steps__line" />
+        <ol className="hw__list">
+          <span className="hw__rail" aria-hidden="true">
+            <span ref={line} className="hw__line" />
           </span>
           {t.steps.items.map((s, i) => (
-            <Reveal as="li" key={s.h} delay={i * 90} className="ld-step">
-              <span className="ld-step__n" aria-hidden="true">
-                {i + 1}
+            <li key={s.h} className="hw__step" data-on="">
+              <span className="hw__n" aria-hidden="true">
+                {lang === "ne" ? "१२३"[i] : i + 1}
               </span>
-              <div className="ld-step__body">
-                <h3>{s.h}</h3>
-                <p>{s.p}</p>
-                <div className="ld-field" aria-hidden="true">
-                  <span className="ld-field__label">{s.field}</span>
-                  <span className="ld-field__value">{s.value}</span>
-                </div>
-              </div>
-            </Reveal>
+              <h3>{s.h}</h3>
+              <p>{s.p}</p>
+              <span className="hw__field" aria-hidden="true">
+                <small>{s.field}</small>
+                <b>{s.value}</b>
+              </span>
+            </li>
           ))}
         </ol>
       </div>
