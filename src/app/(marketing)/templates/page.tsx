@@ -23,7 +23,7 @@ export default function TemplatesPage() {
           </h1>
           <p className="mk-page-head__lead nm-enter">
             Every design holds the same parts: your names, both dates, each ceremony and your story. Sindoor is the
-            design a new site starts with; photos and RSVP are coming soon.
+            design a new site starts with; photos are coming soon.
           </p>
         </div>
       </section>

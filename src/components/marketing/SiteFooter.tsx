@@ -1,50 +1,35 @@
+"use client";
+
 import Link from "next/link";
+import { useLang } from "@/components/landing/LangProvider";
 import Logo from "./Logo";
 
-// The close and the footer, one section: the main action large, then the links.
+// Night plum, links and the legal line. The big call to action sits above it on the landing page.
 export default function SiteFooter() {
+  const { t } = useLang();
   return (
-    <footer className="mk-footer" aria-labelledby="close-title">
-      <div className="mk-footer__garland" aria-hidden="true">
-        <picture>
-          <source srcSet="/marketing/marigold-garland.avif" type="image/avif" />
-          <img src="/marketing/marigold-garland.webp" alt="" width={1200} height={200} loading="lazy" decoding="async" />
-        </picture>
-      </div>
-      <div className="nm-wrap mk-footer__inner">
-        <div className="mk-footer__close">
-          <h2 id="close-title" className="mk-footer__title">
-            Start your wedding website tonight
-          </h2>
-          <p className="mk-footer__lead">
-            Add your names, the date and each ceremony in the editor. Publishing your link opens soon.
-          </p>
-          <Link href="/login" className="nm-btn nm-btn--primary mk-footer__cta">
-            Make your nimto
+    <footer className="mk-footer ld-footer" aria-label="Nimto">
+      <div className="nm-wrap ld-footer__inner">
+        <Link href="/" className="ld-footer__logo nm-focus" aria-label="Nimto home">
+          <Logo />
+        </Link>
+        <nav aria-label="Footer" className="ld-footer__links">
+          <Link href="/templates" className="nm-link">
+            {t.nav.templates}
           </Link>
-        </div>
-        <div className="mk-footer__dir">
-          <Link href="/" className="mk-footer__logo nm-focus" aria-label="Nimto home">
-            <Logo />
+          <Link href="/about" className="nm-link">
+            {t.nav.about}
           </Link>
-          <nav aria-label="Footer" className="mk-footer__links">
-            <Link href="/templates" className="nm-link">
-              Templates
-            </Link>
-            <Link href="/about" className="nm-link">
-              About
-            </Link>
-            <Link href="/contact" className="nm-link">
-              Contact
-            </Link>
-            <Link href="/login" className="nm-link">
-              Sign in
-            </Link>
-          </nav>
-          <p className="mk-footer__legal">
-            © {new Date().getFullYear()} Nimto. Wedding invitation websites for Nepal.
-          </p>
-        </div>
+          <Link href="/contact" className="nm-link">
+            {t.nav.contact}
+          </Link>
+          <Link href="/login" className="nm-link">
+            {t.nav.signIn}
+          </Link>
+        </nav>
+        <p className="ld-footer__legal">
+          © {new Date().getFullYear()} {t.footer.legal}
+        </p>
       </div>
     </footer>
   );
