@@ -1,6 +1,6 @@
-// Delete one photo (row first, which RLS limits to members; then its R2 object) or move it in the gallery.
+// Delete one photo (row first, which RLS limits to members; then its stored file) or move it in the gallery.
 import { PHOTO_COLUMNS, STORAGE_MISSING } from "@/lib/photos";
-import { photoBucket } from "@/lib/r2";
+import { photoStorage } from "@/lib/photo-storage";
 import { supabaseEnv } from "@/lib/supabase/env";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -19,12 +19,12 @@ export async function DELETE(_req: Request, ctx: RouteContext<"/api/photos/[id]"
   if (!UUID.test(id)) return fail("This photo isn't in your wedding any more.", 404);
   const supabase = await signedIn();
   if (!supabase) return fail("You've been signed out. Sign in again.", 401);
-  const bucket = await photoBucket();
-  if (!bucket) return fail(STORAGE_MISSING, 503);
+  const storage = await photoStorage(supabase);
+  if (!storage) return fail(STORAGE_MISSING, 503);
   const { data, error } = await supabase.from("photos").delete().eq("id", id).select("r2_key");
   if (error) return fail("Couldn't delete that photo. Try again.", 500);
   if (!data?.length) return fail("This photo isn't in your wedding any more.", 404);
-  await bucket.delete(data[0].r2_key).catch(() => {}); // an orphaned file is harmless; the row is gone
+  await storage.remove(data[0].r2_key).catch(() => {}); // an orphaned file is harmless; the row is gone
   return Response.json({ ok: true });
 }
 

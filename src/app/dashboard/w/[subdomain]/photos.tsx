@@ -2,7 +2,7 @@
 
 import { useId, useRef, useState } from "react";
 import { compressPhoto } from "@/lib/compress-photo";
-import { canAddGallery, galleryCap, photoUrl, type EditorPhoto, type PhotoKind } from "@/lib/photos";
+import { canAddGallery, galleryCap, PAID_GALLERY_CAP, photoUrl, type EditorPhoto, type PhotoKind } from "@/lib/photos";
 import { smallButton } from "./autosave";
 
 // Upload with progress: the file is compressed in the browser ("Shrinking"), then sent with XMLHttpRequest
@@ -144,38 +144,45 @@ export function PhotosEditor({ weddingId, initial, isPaid }: { weddingId: string
         </div>
       </div>
 
-      <div>
-        <h3 className="font-semibold">
-          Gallery <span className="text-caption font-normal">({gallery.length} of {cap})</span>
-        </h3>
-        {gallery.length === 0 && <p className="mt-2 text-caption">No gallery photos yet.</p>}
-        <ul className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-3">
-          {gallery.map((p, i) => (
-            <li key={p.id} className="space-y-2">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={photoUrl(p.r2_key)} alt={`Gallery photo ${i + 1}`} loading="lazy" width={p.width} height={p.height} className="aspect-square w-full rounded-md border-2 border-masi/30 object-cover" />
-              <div className="flex flex-wrap gap-1">
-                <button type="button" className={smallButton} disabled={busy || i === 0} onClick={() => move(p, "up")} aria-label={`Move photo ${i + 1} earlier`}>
-                  ←
-                </button>
-                <button type="button" className={smallButton} disabled={busy || i === gallery.length - 1} onClick={() => move(p, "down")} aria-label={`Move photo ${i + 1} later`}>
-                  →
-                </button>
-                <button type="button" className={`${smallButton} text-sindoor`} disabled={busy} onClick={() => remove(p)} aria-label={`Delete photo ${i + 1}`}>
-                  Delete
-                </button>
-              </div>
-            </li>
-          ))}
-        </ul>
-        <div className="mt-3">
-          {canAddGallery(gallery.length, isPaid) ? (
-            picker(galleryId, "gallery", "Add photos", true)
-          ) : (
-            <p className="text-caption">The gallery is full ({cap} photos).</p>
-          )}
+      {!isPaid && gallery.length === 0 ? (
+        <div>
+          <h3 className="font-semibold">Gallery</h3>
+          <p className="mt-2 text-caption">Gallery (up to {PAID_GALLERY_CAP} photos) comes with Premium.</p>
         </div>
-      </div>
+      ) : (
+      <div>
+          <h3 className="font-semibold">
+            Gallery <span className="text-caption font-normal">({gallery.length} / {cap})</span>
+          </h3>
+          {gallery.length === 0 && <p className="mt-2 text-caption">No gallery photos yet.</p>}
+          <ul className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-3">
+            {gallery.map((p, i) => (
+              <li key={p.id} className="space-y-2">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={photoUrl(p.r2_key)} alt={`Gallery photo ${i + 1}`} loading="lazy" width={p.width} height={p.height} className="aspect-square w-full rounded-md border-2 border-masi/30 object-cover" />
+                <div className="flex flex-wrap gap-1">
+                  <button type="button" className={smallButton} disabled={busy || i === 0} onClick={() => move(p, "up")} aria-label={`Move photo ${i + 1} earlier`}>
+                    ←
+                  </button>
+                  <button type="button" className={smallButton} disabled={busy || i === gallery.length - 1} onClick={() => move(p, "down")} aria-label={`Move photo ${i + 1} later`}>
+                    →
+                  </button>
+                  <button type="button" className={`${smallButton} text-sindoor`} disabled={busy} onClick={() => remove(p)} aria-label={`Delete photo ${i + 1}`}>
+                    Delete
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-3">
+            {canAddGallery(gallery.length, isPaid) ? (
+              picker(galleryId, "gallery", "Add photos", true)
+            ) : (
+              <p className="text-caption">The gallery is full ({cap} photos).</p>
+            )}
+          </div>
+        </div>
+      )}
 
       {jobs.length > 0 && (
         <ul aria-live="polite" className="space-y-1 text-caption">

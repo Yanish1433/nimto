@@ -1,13 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import type { CSSProperties } from "react";
 import type { WeddingPhoto } from "@/lib/wedding";
+import { areaName, galleryVars, MAX_GALLERY } from "./gallery-layout";
 
-// The photo gallery shared by the templates: a bento grid, and a simple lightbox on tap.
-// Desktop: two columns 1.4fr 1fr; each group of three is one wide photo spanning two rows beside two
-// stacked tiles. Mobile: a wide photo, then two squares, repeating. The template styles it through the
-// --tp-g-* variables in shared.css. Uses a native <dialog>, so Esc, focus and the backdrop work as expected.
-export default function Gallery({ photos, label }: { photos: WeddingPhoto[]; label: string }) {
+// The photo gallery shared by the templates, and a simple lightbox on tap. Any count from 1 to 10 gets its own
+// layout (gallery-layout.ts): a full rectangle on mobile (2 columns) and desktop (12 columns), never an empty
+// cell or a lone tile. The template styles it through the --tp-g-* variables in shared.css. Uses a native <dialog>,
+// so Esc, focus and the backdrop work as expected.
+export default function Gallery({ photos: all, label }: { photos: WeddingPhoto[]; label: string }) {
   const [open, setOpen] = useState<number | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
 
@@ -18,16 +20,17 @@ export default function Gallery({ photos, label }: { photos: WeddingPhoto[]; lab
     if (open === null && d.open) d.close();
   }, [open]);
 
-  if (photos.length === 0) return null;
+  if (all.length === 0) return null;
+  const photos = all.slice(0, MAX_GALLERY);
   const n = photos.length;
   const step = (by: number) => setOpen((i) => (i === null ? i : (i + by + n) % n));
   const current = open === null ? null : photos[open];
 
   return (
     <>
-      <ul className="tp-grid">
+      <ul className="tp-grid" style={galleryVars(n) as CSSProperties}>
         {photos.map((p, i) => (
-          <li key={`${p.url}-${i}`} className="tp-cell">
+          <li key={`${p.url}-${i}`} className="tp-cell" style={{ gridArea: areaName(i) }}>
             <button type="button" className="tp-tile" onClick={() => setOpen(i)} aria-label={`${label} ${i + 1} of ${n}, open larger`}>
               {/* eslint-disable-next-line @next/next/no-img-element -- already compressed on upload */}
               <img src={p.url} alt="" width={p.width} height={p.height} loading="lazy" decoding="async" />

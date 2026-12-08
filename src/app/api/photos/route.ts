@@ -1,13 +1,15 @@
 // Photo upload. The browser has already compressed the picture (src/app/dashboard/w/[subdomain]/photos.tsx).
-// Order: signed in -> member and cap check (through the user's session, so RLS decides) -> R2 put -> insert.
-// If the insert fails the R2 object is deleted again. The database enforces the cap too (0004_photos.sql).
+// Order: signed in -> member and cap check (through the user's session, so RLS decides) -> storage put -> insert.
+// If the insert fails the stored file is removed again. The database enforces the cap too (0006_photo_bucket.sql).
+// Storage is Supabase Storage (default) or R2, chosen in src/lib/photo-storage.ts; both use the same keys.
 import { randomUUID } from "node:crypto";
 import { canAddGallery, inRange, MAX_BYTES, photoKey, PHOTO_COLUMNS, sniffImage, STORAGE_MISSING, type EditorPhoto } from "@/lib/photos";
-import { photoBucket } from "@/lib/r2";
+import { photoStorage } from "@/lib/photo-storage";
 import { supabaseEnv } from "@/lib/supabase/env";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const isPaid = (w: { is_paid: unknown }) => w.is_paid === true;
 const fail = (error: string, status: number) => Response.json({ ok: false, error }, { status });
 
 export async function POST(request: Request) {
@@ -16,8 +18,8 @@ export async function POST(request: Request) {
   const { data: auth } = await supabase.auth.getUser();
   if (!auth.user) return fail("You've been signed out. Sign in again.", 401);
 
-  const bucket = await photoBucket();
-  if (!bucket) return fail(STORAGE_MISSING, 503);
+  const storage = await photoStorage(supabase);
+  if (!storage) return fail(STORAGE_MISSING, 503);
 
   let form: FormData;
   try {
@@ -48,10 +50,14 @@ export async function POST(request: Request) {
   const rows = existing ?? [];
   const gallery = rows.filter((r) => r.kind === "gallery");
   if (kind === "gallery" && !canAddGallery(gallery.length, wedding.is_paid === true))
-    return fail(`The gallery is full (${gallery.length} photos).`, 409);
+    return fail(isPaid(wedding) ? `The gallery is full (${gallery.length} photos).` : "A gallery comes with Premium.", 409);
 
   const key = photoKey(weddingId, randomUUID(), sniffed.ext);
-  await bucket.put(key, bytes, { httpMetadata: { contentType: sniffed.type } });
+  try {
+    await storage.put(key, bytes, sniffed.type);
+  } catch {
+    return fail("Couldn't upload that photo. Try again.", 500);
+  }
 
   // A new cover replaces the old one: the unique index allows only one, so the old row goes first.
   let replaced: string | null = null;
@@ -60,7 +66,7 @@ export async function POST(request: Request) {
     if (old) {
       const { error } = await supabase.from("photos").delete().eq("id", old.id);
       if (error) {
-        await bucket.delete(key);
+        await storage.remove(key).catch(() => {});
         return fail("Couldn't replace the cover photo. Try again.", 500);
       }
       replaced = old.r2_key;
@@ -73,10 +79,10 @@ export async function POST(request: Request) {
     .select(PHOTO_COLUMNS)
     .single<EditorPhoto>();
   if (error || !data) {
-    await bucket.delete(key);
+    await storage.remove(key).catch(() => {}); // an orphan is possible only if this fails too
     const full = error?.message.includes("photo limit reached");
     return fail(full ? "The gallery is full." : "Couldn't save that photo. Try again.", full ? 409 : 500);
   }
-  if (replaced) await bucket.delete(replaced).catch(() => {});
+  if (replaced) await storage.remove(replaced).catch(() => {});
   return Response.json({ ok: true, photo: data });
 }

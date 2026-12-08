@@ -33,4 +33,4 @@ Created for handoff to the next implementation agent (e.g. `N8` / `src/templates
 - Full responsive website (no phone bezel on live `*.nimto.com` pages):
   - **Desktop:** Centered hero card/photo, 3-column ceremony grid, `1.4fr 1fr` 2-row bento gallery grid (`wide` photo spanning 2 rows flush with 2 stacked right-hand tiles).
   - **Mobile:** Single-column stack, wide cover tile + 2 square gallery tiles.
-- Sections in scroll order: Hero (Names, Date AD+BS, Venue + Map) → Couple Photo → Ceremonies → Photo Gallery (15 free / 50 paid cap) → Our Story (EN + NE) → Venue & Contact → Kindly RSVP → `Made with Nimto` footer (free tier only).
+- Sections in scroll order: Hero (Names, Date AD+BS, Venue + Map) → Couple Photo → Ceremonies → Photo Gallery (free: cover only; paid: cover + up to 10 gallery photos) → Our Story (EN + NE) → Venue & Contact → Kindly RSVP → `Made with Nimto` footer (free tier only).

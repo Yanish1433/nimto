@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canAddGallery, fitSize, galleryCap, inRange, isPhotoKey, photoKey, pickQuality, sniffImage, TARGET_BYTES } from "./photos";
+import { canAddGallery, fitSize, galleryCap, inRange, isPhotoKey, photoKey, photoMode, pickQuality, publicPhotoUrl, sniffImage, TARGET_BYTES } from "./photos";
 
 const W = "0000a11c-0000-4000-8000-000000000001";
 const P = "0000b0b0-0000-4000-8000-000000000002";
@@ -29,15 +29,30 @@ describe("pickQuality", () => {
 });
 
 describe("gallery cap", () => {
-  it("is 15 free and 50 paid", () => {
-    expect(galleryCap(false)).toBe(15);
-    expect(galleryCap(true)).toBe(50);
+  it("is none when free and 10 when paid", () => {
+    expect(galleryCap(false)).toBe(0);
+    expect(galleryCap(true)).toBe(10);
   });
-  it("allows the 15th and refuses the 16th (51st when paid)", () => {
-    expect(canAddGallery(14, false)).toBe(true);
-    expect(canAddGallery(15, false)).toBe(false);
-    expect(canAddGallery(49, true)).toBe(true);
-    expect(canAddGallery(50, true)).toBe(false);
+  it("refuses any gallery photo when free; allows the 10th and refuses the 11th when paid", () => {
+    expect(canAddGallery(0, false)).toBe(false);
+    expect(canAddGallery(9, true)).toBe(true);
+    expect(canAddGallery(10, true)).toBe(false);
+  });
+});
+
+describe("photo addresses", () => {
+  const key = `w/${W}/${P}.webp`;
+  it("points at Supabase Storage in supabase mode", () => {
+    expect(publicPhotoUrl(key, "supabase", "https://abc.supabase.co/")).toBe(`https://abc.supabase.co/storage/v1/object/public/wedding-photos/${key}`);
+  });
+  it("uses the app's own /p/ route in r2 mode or without a project", () => {
+    expect(publicPhotoUrl(key, "r2", "https://abc.supabase.co")).toBe(`/p/${key}`);
+    expect(publicPhotoUrl(key, "supabase", undefined)).toBe(`/p/${key}`);
+  });
+  it("defaults to supabase and only an exact r2 selects r2", () => {
+    expect(photoMode(undefined)).toBe("supabase");
+    expect(photoMode("nonsense")).toBe("supabase");
+    expect(photoMode("r2")).toBe("r2");
   });
 });
 
