@@ -1,0 +1,188 @@
+/* Painted section backgrounds. Decorative layers sit at z-index -1 inside an isolated section, under all content.
+   Only transform and opacity ever change. Textures are tiny inline SVG at <= 8% opacity. Palette only:
+   sindoor, marigold, potey green, rani pink, night plum, white. */
+.has-bgx {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+}
+.bgx {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: clip;
+}
+.bgx > span {
+  position: absolute;
+  display: block;
+  will-change: transform, opacity;
+}
+.bgx__mesh {
+  inset: -12% 0;
+}
+.bgx__mesh--b {
+  opacity: 0;
+}
+/* dhaka weave: a diamond lattice */
+.bgx__weave {
+  inset: -8% 0;
+  opacity: 0.07;
+  background-size: 28px 28px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cpath d='M14 2 26 14 14 26 2 14Z M14 8 20 14 14 20 8 14Z' fill='none' stroke='%23000' stroke-width='1.4'/%3E%3C/svg%3E");
+}
+/* mandala line ring */
+.bgx__ring {
+  top: 50%;
+  right: -18vw;
+  width: clamp(380px, 52vw, 760px);
+  aspect-ratio: 1;
+  margin-top: calc(clamp(380px, 52vw, 760px) / -2);
+  opacity: 0.08;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-100 -100 200 200' fill='none' stroke='%23000' stroke-width='.8'%3E%3Ccircle r='96'/%3E%3Ccircle r='84'/%3E%3Ccircle r='56'/%3E%3Ccircle r='30'/%3E%3Cg%3E%3Cpath id='p' d='M0-84Q14-70 0-56Q-14-70 0-84'/%3E%3Cpath d='M0-96Q10-90 0-84Q-10-90 0-96' transform='rotate(15)'/%3E%3C/g%3E%3Cg transform='rotate(30)'%3E%3Cpath d='M0-84Q14-70 0-56Q-14-70 0-84'/%3E%3C/g%3E%3Cg transform='rotate(60)'%3E%3Cpath d='M0-84Q14-70 0-56Q-14-70 0-84'/%3E%3C/g%3E%3Cg transform='rotate(90)'%3E%3Cpath d='M0-84Q14-70 0-56Q-14-70 0-84'/%3E%3C/g%3E%3Cg transform='rotate(120)'%3E%3Cpath d='M0-84Q14-70 0-56Q-14-70 0-84'/%3E%3C/g%3E%3Cg transform='rotate(150)'%3E%3Cpath d='M0-84Q14-70 0-56Q-14-70 0-84'/%3E%3C/g%3E%3Cg transform='rotate(180)'%3E%3Cpath d='M0-84Q14-70 0-56Q-14-70 0-84'/%3E%3C/g%3E%3Cg transform='rotate(210)'%3E%3Cpath d='M0-84Q14-70 0-56Q-14-70 0-84'/%3E%3C/g%3E%3Cg transform='rotate(240)'%3E%3Cpath d='M0-84Q14-70 0-56Q-14-70 0-84'/%3E%3C/g%3E%3Cg transform='rotate(270)'%3E%3Cpath d='M0-84Q14-70 0-56Q-14-70 0-84'/%3E%3C/g%3E%3Cg transform='rotate(300)'%3E%3Cpath d='M0-84Q14-70 0-56Q-14-70 0-84'/%3E%3C/g%3E%3Cg transform='rotate(330)'%3E%3Cpath d='M0-84Q14-70 0-56Q-14-70 0-84'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
+}
+/* string lights: a sagging wire with bulbs, tiled across the top */
+.bgx__lights {
+  inset: 0 0 auto;
+  height: 46px;
+  opacity: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='46'%3E%3Cpath d='M0 4Q40 22 80 4T160 4' fill='none' stroke='%23fff' stroke-opacity='.5' stroke-width='1.2'/%3E%3Ccircle cx='40' cy='15' r='5' fill='%23f2a20c'/%3E%3Ccircle cx='80' cy='5' r='5' fill='%23d6336c'/%3E%3Ccircle cx='120' cy='15' r='5' fill='%23fff'/%3E%3C/svg%3E") 0 0 / 160px 46px repeat-x;
+}
+/* a woven selvedge down the left edge: sindoor, marigold, green */
+.bgx__edge {
+  inset: 0 auto 0 0;
+  width: 10px;
+  background: linear-gradient(90deg, var(--ld-sindoor) 0 4px, var(--ld-marigold) 4px 7px, var(--ld-green) 7px 10px);
+}
+
+/* ---- Offer: white page, plum-line textures, selvedge ---- */
+.bgx--offer .bgx__mesh--a {
+  background: radial-gradient(60% 50% at 100% 0, rgb(15 107 63 / 0.12), transparent 70%);
+}
+.bgx--offer .bgx__mesh--b {
+  background: radial-gradient(55% 45% at 0 100%, rgb(179 18 46 / 0.1), transparent 70%);
+}
+.bgx--offer .bgx__weave {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cpath d='M14 2 26 14 14 26 2 14Z M14 8 20 14 14 20 8 14Z' fill='none' stroke='%231c0f1f' stroke-width='1.4'/%3E%3C/svg%3E");
+  opacity: 0.05;
+}
+.bgx--offer .bgx__ring {
+  filter: none;
+}
+
+/* ---- Chat: night plum, sindoor glow, marigold lights ---- */
+.bgx--chat .bgx__mesh--a {
+  background: radial-gradient(50% 45% at 85% 30%, rgb(179 18 46 / 0.5), transparent 70%);
+}
+.bgx--chat .bgx__mesh--b {
+  background: radial-gradient(45% 40% at 10% 85%, rgb(214 51 108 / 0.32), transparent 70%);
+}
+.bgx--chat .bgx__weave,
+.bgx--chat .bgx__ring {
+  filter: invert(1);
+}
+.bgx--chat .bgx__lights {
+  opacity: 1;
+}
+.bgx--chat .bgx__edge {
+  display: none;
+}
+
+/* ---- How it works: potey green ---- */
+.hw.has-bgx {
+  background: var(--ld-green);
+}
+.bgx--steps .bgx__mesh--a {
+  background: radial-gradient(55% 50% at 90% 10%, rgb(242 162 12 / 0.4), transparent 70%);
+}
+.bgx--steps .bgx__mesh--b {
+  background: radial-gradient(55% 50% at 5% 90%, rgb(28 15 31 / 0.55), transparent 70%);
+}
+.bgx--steps .bgx__weave,
+.bgx--steps .bgx__ring {
+  filter: invert(1);
+}
+.bgx--steps .bgx__edge {
+  inset: 0 0 auto 0;
+  width: auto;
+  height: 8px;
+  background: linear-gradient(90deg, var(--ld-marigold) 0 33%, var(--ld-sindoor) 33% 66%, var(--ld-rani) 66%);
+}
+.hw.has-bgx .mk-label {
+  color: var(--ld-marigold);
+}
+.hw.has-bgx .mk-h2,
+.hw.has-bgx .hw__step h3,
+.hw.has-bgx .hw__step p {
+  color: var(--ld-white);
+}
+.hw.has-bgx .hw__rail {
+  background: rgb(255 255 255 / 0.3);
+}
+.hw.has-bgx .hw__step[data-on] .hw__n {
+  border-color: var(--ld-marigold);
+  background: var(--ld-plum);
+}
+.hw.has-bgx.is-drawing .hw__step:not([data-on]) .hw__n {
+  border-color: rgb(255 255 255 / 0.4);
+  color: rgb(255 255 255 / 0.7);
+}
+
+/* ---- Designs: sindoor with rani and marigold light ---- */
+.bgx--designs .bgx__mesh--a {
+  background: radial-gradient(55% 50% at 15% 20%, rgb(214 51 108 / 0.55), transparent 70%);
+}
+.bgx--designs .bgx__mesh--b {
+  background: radial-gradient(55% 50% at 90% 80%, rgb(242 162 12 / 0.4), transparent 70%);
+}
+.bgx--designs .bgx__weave,
+.bgx--designs .bgx__ring {
+  filter: invert(1);
+}
+.bgx--designs .bgx__lights {
+  opacity: 1;
+}
+.bgx--designs .bgx__edge {
+  display: none;
+}
+
+/* ---- Plans: marigold, plum texture ---- */
+.pl.has-bgx {
+  background: var(--ld-marigold);
+}
+.bgx--plans .bgx__mesh--a {
+  background: radial-gradient(55% 55% at 10% 10%, rgb(214 51 108 / 0.3), transparent 70%);
+}
+.bgx--plans .bgx__mesh--b {
+  background: radial-gradient(55% 50% at 95% 95%, rgb(179 18 46 / 0.35), transparent 70%);
+}
+.bgx--plans .bgx__weave {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cpath d='M14 2 26 14 14 26 2 14Z M14 8 20 14 14 20 8 14Z' fill='none' stroke='%231c0f1f' stroke-width='1.4'/%3E%3C/svg%3E");
+  opacity: 0.08;
+}
+.bgx--plans .bgx__edge {
+  inset: auto 0 0 0;
+  width: auto;
+  height: 8px;
+  background: linear-gradient(90deg, var(--ld-plum) 0 33%, var(--ld-sindoor) 33% 66%, var(--ld-green) 66%);
+}
+.pl.has-bgx .mk-label {
+  color: var(--ld-plum);
+}
+.pl.has-bgx .mk-h2 {
+  color: var(--ld-plum);
+}
+
+@media (max-width: 640px) {
+  .bgx__ring {
+    right: -40vw;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bgx > span {
+    will-change: auto;
+  }
+  .bgx__mesh--b {
+    opacity: 1;
+  }
+}

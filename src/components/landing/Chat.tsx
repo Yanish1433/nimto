@@ -1,5 +1,6 @@
 "use client";
 
+import Backdrop from "./Backdrop";
 import { useEffect, useRef } from "react";
 import { sampleFor } from "@/lib/sample-wedding";
 import { useLang } from "./LangProvider";
@@ -124,7 +125,8 @@ export default function Chat() {
   }, []);
 
   return (
-    <section ref={root} className="ck" aria-labelledby="chat-title">
+    <section ref={root} className="ck has-bgx" aria-labelledby="chat-title">
+      <Backdrop tone="chat" />
       <div className="ck__stage">
         <div className="nm-wrap ck__grid">
           <div className="ck__left">

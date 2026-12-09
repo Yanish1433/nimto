@@ -14,6 +14,7 @@ import "@/components/motion/motion.css";
 import "@/components/marketing/marketing.css";
 import "@/components/landing/landing.css";
 import "@/components/landing/below.css";
+import "@/components/landing/backdrop.css";
 
 // Share tags for every marketing page; each page sets its own title and description. The share image is
 // ./opengraph-image.tsx in this folder.

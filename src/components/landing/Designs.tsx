@@ -1,5 +1,6 @@
 "use client";
 
+import Backdrop from "./Backdrop";
 import { useEffect, useRef } from "react";
 import DeviceFrame from "@/components/ui/DeviceFrame";
 import Screenshot from "@/components/ui/Screenshot";
@@ -43,7 +44,8 @@ export default function Designs({ urls }: { urls: [string, string, string] }) {
   }, []);
 
   return (
-    <section ref={root} className="ds" aria-labelledby="designs-title">
+    <section ref={root} className="ds has-bgx" aria-labelledby="designs-title">
+      <Backdrop tone="designs" />
       <div className="mk-dhaka" aria-hidden="true" />
       <div className="nm-wrap">
         <p className="mk-label mk-label--on-dark">{t.designs.eyebrow}</p>

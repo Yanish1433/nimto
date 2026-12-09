@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Backdrop from "./Backdrop";
 import type { LandingCopy } from "@/lib/landing-copy";
 
 /** Says what Nimto is, in one screen: the sentence, four facts, the free start. No motion: this is the part people read. */
@@ -7,10 +8,11 @@ export default function Offer({ t, sampleUrl }: { t: LandingCopy["offer"]; sampl
   const before = at >= 0 ? t.sub.slice(0, at) : t.sub;
   const after = at >= 0 ? t.sub.slice(at + t.accent.length) : "";
   return (
-    <section className="of" aria-labelledby="offer-title">
+    <section className="of has-bgx" aria-labelledby="offer-title">
+      <Backdrop tone="offer" />
       <div className="nm-wrap">
         <p className="mk-label">{t.eyebrow}</p>
-        <div className="of__head">
+        <div className="of__head" data-rv="0">
           <h2 id="offer-title" className="mk-h2">
             {t.title}
           </h2>
@@ -33,7 +35,7 @@ export default function Offer({ t, sampleUrl }: { t: LandingCopy["offer"]; sampl
         </div>
         <ul className="of__facts">
           {t.facts.map((f, i) => (
-            <li key={f.k} className="of__fact">
+            <li key={f.k} className="of__fact" data-rv={i}>
               <span className="of__n" aria-hidden="true">
                 {String(i + 1).padStart(2, "0")}
               </span>

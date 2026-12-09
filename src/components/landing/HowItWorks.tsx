@@ -1,5 +1,6 @@
 "use client";
 
+import Backdrop from "./Backdrop";
 import { useEffect, useRef } from "react";
 import { useLang } from "./LangProvider";
 
@@ -46,7 +47,8 @@ export default function HowItWorks() {
   }, []);
 
   return (
-    <section ref={root} className="hw" aria-labelledby="steps-title">
+    <section ref={root} className="hw has-bgx" aria-labelledby="steps-title">
+      <Backdrop tone="steps" />
       <div className="nm-wrap">
         <p className="mk-label">{t.steps.eyebrow}</p>
         <h2 id="steps-title" className="mk-h2">
@@ -57,7 +59,7 @@ export default function HowItWorks() {
             <span ref={line} className="hw__line" />
           </span>
           {t.steps.items.map((s, i) => (
-            <li key={s.h} className="hw__step" data-on="">
+            <li key={s.h} className="hw__step" data-on="" data-rv={i}>
               <span className="hw__n" aria-hidden="true">
                 {lang === "ne" ? "१२३"[i] : i + 1}
               </span>

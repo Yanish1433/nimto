@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { preload } from "react-dom";
+import BackdropMotion from "@/components/landing/BackdropMotion";
 import Chat from "@/components/landing/Chat";
 import Designs from "@/components/landing/Designs";
 import FinalCta from "@/components/landing/FinalCta";
@@ -43,6 +44,7 @@ export default async function Home() {
   const sampleUrl = weddingUrl(chameli.slug);
   return (
     <>
+      <BackdropMotion />
       <PhoneHero embedSrc="/sample-embed" sampleUrl={sampleUrl} />
       <PaperToPhone />
       <Offer t={t.offer} sampleUrl={sampleUrl} />
