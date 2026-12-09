@@ -6,15 +6,15 @@ import { weddingHost, weddingUrl } from "@/lib/site";
 import { sampleSlugFor, showcases } from "@/lib/template-showcase";
 import { pickerTemplates } from "@/templates";
 
-// The free designs a new site can pick, in the editor's order. Premium designs join once they have marketing screenshots.
+// Every design a new site can pick, in the editor's order; premium ones carry a Premium badge.
 const free = pickerTemplates
   .map((p) => showcases.find((s) => s.templateId === p.id))
-  .filter((s): s is NonNullable<typeof s> => !!s && !s.premium);
+  .filter((s): s is NonNullable<typeof s> => !!s);
 
 export const metadata: Metadata = {
   title: "Wedding website designs: Nimto",
   description:
-    "Dabu, Chameli and Gulab Arch: Nimto's three free wedding website designs, with their colours, fonts and a live sample of each.",
+    "Chameli, Gulab Arch, Dabu and the premium Mangal: Nimto's wedding website designs, with their colours, fonts and a live sample of each.",
   alternates: { canonical: "/templates" },
   openGraph: { title: "Wedding website designs: Nimto", url: "/templates" },
 };

@@ -39,8 +39,7 @@ describe("showcases", () => {
 
 describe("showcase images", () => {
   // The pages render <picture> with an AVIF source and a WebP fallback; both must ship in public/.
-  // The premium designs get their marketing screenshots later, and /templates lists only the free ones until then.
-  const free = showcases.filter((s) => !s.premium);
+  const free = showcases;
   const ships = (src: string) => ["avif", "webp"].every((ext) => existsSync(join(process.cwd(), "public", `${src}.${ext}`)));
 
   it("ships each showcase's phone shot as AVIF and WebP", () => {

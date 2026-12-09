@@ -50,7 +50,7 @@ export default async function Home() {
       <Offer t={t.offer} sampleUrl={sampleUrl} />
       <Chat />
       <HowItWorks />
-      <Designs urls={[sampleUrl, weddingUrl(sampleFor("gulab").slug), weddingUrl(sampleFor("dabu").slug)]} />
+      <Designs urls={[sampleUrl, weddingUrl(sampleFor("gulab").slug), weddingUrl(sampleFor("dabu").slug), weddingUrl(sampleFor("mangal").slug)]} />
       <Plans t={t.plans} />
       <FinalCta t={t.cta} />
     </>

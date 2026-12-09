@@ -8,10 +8,10 @@ import { useLang } from "./LangProvider";
 
 type Item = { name: string; note: string; src: string; url: string };
 
-// Full-bleed sindoor. The three free designs sit in a centred carousel: one design in the middle, its neighbours
+// Full-bleed sindoor. The three free designs and premium Mangal sit in a centred carousel: one design in the middle, its neighbours
 // dimmed on either side. ← → buttons, the arrow keys (while the section is on screen) and a swipe all move it, and
 // it wraps around. A side design can be clicked to bring it to the middle. Order follows pickerTemplates.
-export default function Designs({ urls }: { urls: [string, string, string] }) {
+export default function Designs({ urls }: { urls: [string, string, string, string] }) {
   const { t, lang } = useLang();
   const root = useRef<HTMLElement>(null);
   const [idx, setIdx] = useState(0);
@@ -19,6 +19,7 @@ export default function Designs({ urls }: { urls: [string, string, string] }) {
     { ...t.designs.items[0], src: "/marketing/chameli", url: urls[0] },
     { ...t.designs.items[1], src: "/marketing/gulab", url: urls[1] },
     { ...t.designs.items[2], src: "/marketing/dabu", url: urls[2] },
+    { ...t.designs.items[3], src: "/marketing/mangal", url: urls[3] },
   ];
   const n = items.length;
   const go = useCallback((d: number) => setIdx((i) => (i + d + n) % n), [n]);

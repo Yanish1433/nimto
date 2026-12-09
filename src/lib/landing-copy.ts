@@ -124,6 +124,7 @@ const en: LandingCopy = {
       { name: "Chameli", note: "White and green with gold. Jasmine sprigs and a framed arch." },
       { name: "Gulab Arch", note: "Deep rose and gold, with a swash-lined arch and ribbon corners." },
       { name: "Dabu", note: "Terracotta, with carved Newari windows around each ceremony." },
+      { name: "Mangal · Premium", note: "Maroon and gold: Lord Ganesh, peacocks and temple bells, with doors that open on tap." },
     ],
   },
   plans: {
@@ -237,6 +238,7 @@ const ne: LandingCopy = {
       { name: "चमेली", note: "सेतो, हरियो र सुनौलो। चमेलीका हाँगा र चौकटमा कमान।" },
       { name: "गुलाब आर्च", note: "गाढा गुलाबी र सुनौलो, कमान र रिबनका कुना।" },
       { name: "डबू", note: "माटो रङ, हरेक रीतको वरिपरि नेवारी कुँदिएका झ्याल।" },
+      { name: "मङ्गल · प्रिमियम", note: "मरुन र सुनौलो: गणेश, मयूर र मन्दिरका घण्टी, थिच्दा खुल्ने ढोकासहित।" },
     ],
   },
   plans: {

@@ -102,7 +102,6 @@ export const showcases: Showcase[] = [
       { name: "Light gold", hex: "#F3D891" },
       { name: "Marigold", hex: "#F29A1C" },
     ],
-    // The marketing screenshots for the premium designs come later; /templates lists only the free ones until then.
     shot: "/marketing/mangal-phone",
     shotAlt: "The Mangal design on a phone: a maroon card with a gold Ganesh, peacocks and the names in gold script",
   },
