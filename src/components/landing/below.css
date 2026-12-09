@@ -918,6 +918,12 @@
 .fin.is-sticky {
   height: 270vh;
 }
+/* Phones: the same sticky build, over a shorter scroll so it never feels stuck. */
+@media (max-width: 767px) {
+  .fin.is-sticky {
+    height: 210vh;
+  }
+}
 .fin__probe {
   position: absolute;
   inset: 0 0 auto;
