@@ -1,6 +1,6 @@
 import { formatBsNepali, parseBsIso } from "./bs-date";
 import { photoUrl } from "./photos";
-import type { TemplateId, Wedding } from "./wedding";
+import type { Contact, TemplateId, Wedding } from "./wedding";
 
 // The shape getWeddingBySlug selects from Supabase (see supabase/migrations/0001_weddings.sql).
 export type EventRow = {
@@ -38,16 +38,25 @@ export type WeddingRow = {
   events: EventRow[] | null;
   sections: SectionRow[] | null;
   photos?: PhotoRow[] | null;
+  // 0008_premium_mangal.sql. Optional so rows loaded before the migration still map.
+  groom_parents_en?: string | null;
+  groom_parents_ne?: string | null;
+  bride_parents_en?: string | null;
+  bride_parents_ne?: string | null;
+  families_en?: string | null;
+  families_ne?: string | null;
+  contacts?: unknown;
 };
 
 export const WEDDING_COLUMNS =
   "subdomain, template, couple_first_en, couple_first_ne, couple_second_en, couple_second_ne, " +
   "date_ad, date_bs, city, venue, map_url, " +
+  "groom_parents_en, groom_parents_ne, bride_parents_en, bride_parents_ne, families_en, families_ne, contacts, " +
   "events(id, name, starts_at, venue, dress_code, sort), sections(id, type, title, body_en, body_ne, sort), photos(id, kind, r2_key, width, height, sort)";
 
 // The templates the app can render (src/templates/index.ts), Sindoor included though the picker hides it.
 // The database also allows lokta and janti, which have no template yet: such a wedding shows as Sindoor.
-export const TEMPLATE_IDS: readonly TemplateId[] = ["sindoor", "dabu", "chameli", "gulab"];
+export const TEMPLATE_IDS: readonly TemplateId[] = ["sindoor", "dabu", "chameli", "gulab", "mangal"];
 
 // Event times are shown in Nepal time, wherever the server runs.
 const EVENT_TIME = new Intl.DateTimeFormat("en-US", {
@@ -116,6 +125,16 @@ export function photosFromRows(rows: PhotoRow[]): NonNullable<Wedding["photos"]>
   };
 }
 
+// contacts is jsonb: keep only well-formed {name, phone} pairs, so a bad value never breaks the page.
+export function contactsFromJson(value: unknown): Contact[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((c): Contact[] => {
+    if (!c || typeof c !== "object") return [];
+    const { name, phone } = c as Record<string, unknown>;
+    return typeof name === "string" && typeof phone === "string" && phone.trim() ? [{ name: name.trim(), phone: phone.trim() }] : [];
+  });
+}
+
 export function weddingFromRow(row: WeddingRow): Wedding {
   const template = (TEMPLATE_IDS as readonly string[]).includes(row.template) ? (row.template as TemplateId) : "sindoor";
   const sections = row.sections ?? [];
@@ -144,5 +163,9 @@ export function weddingFromRow(row: WeddingRow): Wedding {
     story: { en: story?.body_en ?? "", ne: story?.body_ne ?? "" },
     info: { title: info?.title ?? "", body: info?.body_en ?? "" },
     photos: photosFromRows(row.photos ?? []),
+    groomParents: { en: row.groom_parents_en ?? "", ne: row.groom_parents_ne ?? "" },
+    brideParents: { en: row.bride_parents_en ?? "", ne: row.bride_parents_ne ?? "" },
+    families: { en: row.families_en ?? "", ne: row.families_ne ?? "" },
+    contacts: contactsFromJson(row.contacts),
   };
 }

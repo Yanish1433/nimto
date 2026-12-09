@@ -18,6 +18,13 @@ export const WEDDING_FIELDS = {
   venue: text(120),
   map_url: { kind: "url", max: 2000, nullable: true },
   contact: text(40),
+  // Mangal's card text (0008_premium_mangal.sql). Other templates ignore them.
+  groom_parents_en: text(160),
+  groom_parents_ne: text(160),
+  bride_parents_en: text(160),
+  bride_parents_ne: text(160),
+  families_en: text(120),
+  families_ne: text(120),
   language_default: { kind: "language", nullable: false },
 } satisfies Record<string, Rule>;
 
@@ -74,4 +81,30 @@ export function checkField(fields: Record<string, Rule>, column: string, raw: un
     }
   }
   return { ok: true, column, value };
+}
+
+// ---- Contacts: the list on a Mangal card. The same limits as weddings_contacts_check in 0008_premium_mangal.sql.
+export const CONTACTS_MAX = 6;
+export const CONTACT_NAME_MAX = 60;
+export const CONTACT_PHONE = /^\+?[0-9 ]{7,16}$/;
+
+export type ContactsCheck = { ok: true; value: { name: string; phone: string }[] } | { ok: false; error: string };
+
+export function checkContacts(raw: unknown): ContactsCheck {
+  if (!Array.isArray(raw)) return { ok: false, error: "That value can't be saved." };
+  if (raw.length > CONTACTS_MAX) return { ok: false, error: `Add at most ${CONTACTS_MAX} contacts.` };
+  const value: { name: string; phone: string }[] = [];
+  for (const item of raw) {
+    if (!item || typeof item !== "object") return { ok: false, error: "That value can't be saved." };
+    const { name, phone } = item as Record<string, unknown>;
+    if (typeof name !== "string" || typeof phone !== "string") return { ok: false, error: "That value can't be saved." };
+    const n = name.trim();
+    const p = phone.trim();
+    // A row with nothing in it is just an empty slot in the editor: drop it.
+    if (!n && !p) continue;
+    if (length(n) > CONTACT_NAME_MAX) return { ok: false, error: `Use ${CONTACT_NAME_MAX} characters or fewer for a name (now ${length(n)}).` };
+    if (!CONTACT_PHONE.test(p)) return { ok: false, error: "Write the number with digits, spaces and an optional + at the start, like +977 98XXXXXXXX." };
+    value.push({ name: n, phone: p });
+  }
+  return { ok: true, value };
 }

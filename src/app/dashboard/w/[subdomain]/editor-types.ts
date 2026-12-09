@@ -37,6 +37,13 @@ export type EditorWedding = {
   map_url: string | null;
   contact: string | null;
   language_default: string;
+  groom_parents_en: string | null;
+  groom_parents_ne: string | null;
+  bride_parents_en: string | null;
+  bride_parents_ne: string | null;
+  families_en: string | null;
+  families_ne: string | null;
+  contacts: { name: string; phone: string }[] | null;
   events: EditorEvent[];
   sections: EditorSection[];
   photos: EditorPhoto[];
@@ -47,6 +54,7 @@ export const SECTION_COLUMNS = "id, type, title, body_en, body_ne, sort";
 export const EDITOR_COLUMNS =
   "id, subdomain, status, template, is_paid, couple_first_en, couple_first_ne, couple_second_en, couple_second_ne, " +
   "date_ad, date_bs, city, venue, map_url, contact, language_default, " +
+  "groom_parents_en, groom_parents_ne, bride_parents_en, bride_parents_ne, families_en, families_ne, contacts, " +
   `events(${EVENT_COLUMNS}), sections(${SECTION_COLUMNS}), photos(${PHOTO_COLUMNS})`;
 
 // A design the picker offers: plain data from src/templates/index.ts, so the editor's bundle never
