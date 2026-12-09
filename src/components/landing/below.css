@@ -908,7 +908,7 @@
 /* ---------- Finale: logo, temple, call to action ---------- */
 .fin {
   position: relative;
-  background: var(--mk-plum);
+  background: #0d1c28;
   color: var(--mk-white);
 }
 .fin.is-sticky {
@@ -936,13 +936,47 @@
   height: 100svh;
   padding-bottom: 24px;
 }
+/* Godhuli: the Himalayan dusk sky. Slate night overhead, maroon dusk, a copper and marigold horizon glowing
+   behind the temple, dark ridges, and Newari brick at the foot. */
 .fin__sky {
   position: absolute;
   inset: 0;
+  overflow: hidden;
   background:
-    radial-gradient(520px 420px at 50% 40%, rgb(242 162 12 / 0.3), transparent 72%),
-    radial-gradient(900px 520px at 50% 100%, rgb(179 18 46 / 0.4), transparent 70%),
-    var(--mk-plum);
+    radial-gradient(560px 440px at 50% 58%, rgb(242 162 12 / 0.42), transparent 70%),
+    radial-gradient(1100px 380px at 50% 78%, rgb(206 92 32 / 0.55), transparent 72%),
+    radial-gradient(1px 1px at 14% 12%, #fff 98%, transparent) ,
+    radial-gradient(1px 1px at 31% 22%, rgb(255 255 255 / 0.8) 98%, transparent),
+    radial-gradient(1.5px 1.5px at 68% 9%, #fff 98%, transparent),
+    radial-gradient(1px 1px at 84% 26%, rgb(255 255 255 / 0.7) 98%, transparent),
+    radial-gradient(1px 1px at 52% 16%, rgb(255 255 255 / 0.6) 98%, transparent),
+    linear-gradient(180deg, #0d1c28 0%, #2a1526 34%, #6a1426 62%, #a8341f 80%, #3b1712 92%, #2a100c 100%);
+}
+.fin__sky::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 42%;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 300' preserveAspectRatio='none'%3E%3Cpath d='M0 150 120 92 210 130 330 40 420 104 520 70 610 118 700 30 790 96 900 60 1010 120 1100 78 1200 110V300H0Z' fill='%23361626' fill-opacity='.85'/%3E%3Cpath d='M0 200 140 150 260 186 380 132 500 178 640 140 760 190 880 146 1010 184 1200 150V300H0Z' fill='%23240e17'/%3E%3C/svg%3E") bottom / 100% 100% no-repeat;
+}
+.fin__sky::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 54%;
+  width: min(92vw, 760px);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  opacity: 0.1;
+  background: url("/marketing/mandala-white.svg") center / contain no-repeat;
+  animation: fin-mandala 240s linear infinite;
+}
+@keyframes fin-mandala {
+  to { rotate: 360deg; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fin__sky::after { animation: none; }
 }
 .fin__lights {
   position: absolute;
@@ -1121,4 +1155,9 @@
   .mk-textlink::after {
     transition: none;
   }
+}
+
+/* Keep the finale's words crisp over the copper horizon. */
+.fin__stage :is(h2, h3, p) {
+  text-shadow: 0 2px 16px rgb(20 10 14 / 0.6);
 }
