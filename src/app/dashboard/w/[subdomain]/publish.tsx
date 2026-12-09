@@ -2,51 +2,63 @@
 
 import Link from "next/link";
 import { useId, useState } from "react";
-import { liveMissingMessage, missingMessage, offlineMessage, PREMIUM_LOCKED } from "@/lib/publish";
+import {
+  liveMissingMessage,
+  missingMessage,
+  offlineMessage,
+  PREMIUM_LOCKED,
+} from "@/lib/publish";
 import { weddingHost, weddingUrl } from "@/lib/site";
 import { setWeddingStatus, setWeddingTemplate } from "./actions";
 import { linkButton, smallButton } from "./autosave";
 import type { TemplateOption } from "./editor-types";
 
 const primaryButton =
-  "rounded-md bg-sindoor px-4 py-2.5 font-semibold text-patra hover:underline underline-offset-4 " +
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-masi disabled:opacity-60 disabled:hover:no-underline";
+  "app-btn min-h-11 px-5 py-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f2a20c] disabled:opacity-60";
 
-type Note = { kind: "idle" } | { kind: "busy" } | { kind: "ok"; text: string } | { kind: "error"; text: string };
+type Note =
+  | { kind: "idle" }
+  | { kind: "busy" }
+  | { kind: "ok"; text: string }
+  | { kind: "error"; text: string };
 
 function NoteLine({ id, note }: { id: string; note: Note }) {
   return (
     <p id={id} aria-live="polite" className="mt-1 min-h-6 text-caption">
       {note.kind === "busy" && <span>Saving…</span>}
-      {note.kind === "ok" && <span className="font-semibold text-pati">{note.text}</span>}
-      {note.kind === "error" && <span className="font-semibold text-sindoor">{note.text}</span>}
+      {note.kind === "ok" && (
+        <span className="font-semibold text-pati">{note.text}</span>
+      )}
+      {note.kind === "error" && (
+        <span className="font-semibold text-sindoor">{note.text}</span>
+      )}
     </p>
   );
 }
 
-// Publish or unpublish, the preview link, and the live link once published.
-// `missing` is worked out by the page from what has been saved; the database checks the same again.
-// `offline`: a save cleared something a live page needs, and the database took the page back to draft.
-export function PublishPanel({
-  weddingId,
-  subdomain,
-  status,
-  missing,
-  offline,
-  onStatus,
-}: {
+type PublishArgs = {
   weddingId: string;
   subdomain: string;
   status: string;
   missing: string[];
   offline: boolean;
   onStatus: (status: string) => void;
-}) {
-  const id = useId();
+};
+
+// The publish state, kept once by the editor so the panel at the top and the button at the bottom
+// always agree (one note, one pending flag, no double submit).
+// `missing` is worked out by the page from what has been saved; the database checks the same again.
+// `offline`: a save cleared something a live page needs, and the database took the page back to draft.
+export function usePublish({
+  weddingId,
+  status,
+  missing,
+  offline,
+  onStatus,
+}: PublishArgs) {
   // A result note belongs to the status it was written for; once the status changes some other way
   // (a save took the page offline) it no longer applies.
   const [note, setNote] = useState<Note & { for?: string }>({ kind: "idle" });
-  const [copied, setCopied] = useState<Note>({ kind: "idle" });
   const [pressed, setPressed] = useState(false);
   const published = status === "published";
   const blocked = !published && missing.length > 0;
@@ -70,18 +82,98 @@ export function PublishPanel({
     const result = await setWeddingStatus(weddingId, next);
     if (result.ok) {
       onStatus(next);
-      setNote({ kind: "ok", for: next, text: next === "published" ? "Published. Your page is live." : "Unpublished. Guests can't open it now." });
+      setNote({
+        kind: "ok",
+        for: next,
+        text:
+          next === "published"
+            ? "Published. Your page is live."
+            : "Unpublished. Guests can't open it now.",
+      });
     } else {
       setNote({ kind: "error", text: result.error });
     }
   }
+  return {
+    published,
+    showMissing,
+    shown,
+    busy: note.kind === "busy",
+    change,
+    missing,
+  };
+}
+export type PublishState = ReturnType<typeof usePublish>;
+
+function PublishButton({
+  p,
+  describedBy,
+}: {
+  p: PublishState;
+  describedBy: string;
+}) {
+  return p.published ? (
+    <button
+      type="button"
+      onClick={() => p.change("draft")}
+      disabled={p.busy}
+      className={smallButton}
+      aria-describedby={describedBy}
+    >
+      Unpublish
+    </button>
+  ) : (
+    <button
+      type="button"
+      onClick={() => p.change("published")}
+      disabled={p.busy}
+      className={primaryButton}
+      aria-describedby={describedBy}
+    >
+      {p.busy ? "Publishing…" : "Publish"}
+    </button>
+  );
+}
+
+// The same action again at the foot of the form, so nobody scrolls back up to publish.
+export function PublishBottom({ p }: { p: PublishState }) {
+  const id = useId();
+  return (
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+      <PublishButton p={p} describedBy={`${id}-note`} />
+      <div className="min-w-0 flex-1">
+        {p.showMissing && (
+          <p className="text-caption font-semibold text-sindoor">
+            {missingMessage(p.missing)}
+          </p>
+        )}
+        <NoteLine id={`${id}-note`} note={p.shown} />
+      </div>
+    </div>
+  );
+}
+
+// Publish or unpublish, the preview link, and the live link once published.
+export function PublishPanel({
+  subdomain,
+  p,
+}: {
+  subdomain: string;
+  p: PublishState;
+}) {
+  const id = useId();
+  const { published, showMissing, shown, missing } = p;
+  const [copied, setCopied] = useState<Note>({ kind: "idle" });
 
   async function copy() {
     try {
       await navigator.clipboard.writeText(weddingUrl(subdomain));
       setCopied({ kind: "ok", text: "Link copied" });
     } catch {
-      setCopied({ kind: "error", text: "Couldn't copy. Select the link and copy it." });
+      setCopied({
+        kind: "error",
+        text: "Couldn't copy. Select the link and copy it.",
+      });
     }
   }
 
@@ -90,11 +182,17 @@ export function PublishPanel({
       <p>
         {published ? (
           <>
-            <span className="rounded-full bg-pati px-3 py-0.5 text-caption font-semibold text-patra">Published</span> Guests can open your page.
+            <span className="rounded-full bg-pati px-3 py-0.5 text-caption font-semibold text-patra">
+              Published
+            </span>{" "}
+            Guests can open your page.
           </>
         ) : (
           <>
-            <span className="rounded-full bg-lokta px-3 py-0.5 text-caption font-semibold text-masi">Draft</span> Only you can see it.
+            <span className="rounded-full bg-lokta px-3 py-0.5 text-caption font-semibold text-masi">
+              Draft
+            </span>{" "}
+            Only you can see it.
           </>
         )}
       </p>
@@ -105,10 +203,21 @@ export function PublishPanel({
             Your live link
           </p>
           <div className="mt-1 flex flex-wrap items-center gap-3">
-            <a href={weddingUrl(subdomain)} target="_blank" rel="noopener" aria-describedby={`${id}-live`} className={`${linkButton} break-all`}>
+            <a
+              href={weddingUrl(subdomain)}
+              target="_blank"
+              rel="noopener"
+              aria-describedby={`${id}-live`}
+              className={`${linkButton} break-all`}
+            >
               {weddingHost(subdomain)}
             </a>
-            <button type="button" onClick={copy} className={smallButton} aria-describedby={`${id}-copied`}>
+            <button
+              type="button"
+              onClick={copy}
+              className={smallButton}
+              aria-describedby={`${id}-copied`}
+            >
               Copy
             </button>
           </div>
@@ -117,33 +226,32 @@ export function PublishPanel({
       )}
 
       <div className="flex flex-wrap items-center gap-3">
-        {published ? (
-          <button type="button" onClick={() => change("draft")} disabled={note.kind === "busy"} className={smallButton} aria-describedby={`${id}-note`}>
-            Unpublish
-          </button>
-        ) : (
-          <button
-            type="button"
-            onClick={() => change("published")}
-            disabled={note.kind === "busy"}
-            className={primaryButton}
-            aria-describedby={showMissing ? `${id}-missing ${id}-note` : `${id}-note`}
-          >
-            Publish
-          </button>
-        )}
-        <Link href={`/dashboard/w/${subdomain}/preview`} className={linkButton}>
+        <PublishButton
+          p={p}
+          describedBy={showMissing ? `${id}-missing ${id}-note` : `${id}-note`}
+        />
+        <Link
+          href={`/dashboard/w/${subdomain}/preview`}
+          className={`${linkButton} inline-flex min-h-11 items-center`}
+        >
           Preview
         </Link>
       </div>
       {/* Shown before any call to the server. After a press of Publish it is the live note instead. */}
       {showMissing && (
-        <p id={`${id}-missing`} className="text-caption font-semibold text-sindoor">
+        <p
+          id={`${id}-missing`}
+          className="text-caption font-semibold text-sindoor"
+        >
           {missingMessage(missing)}
         </p>
       )}
       {/* The database takes such a page offline on the same save, so this is only ever a moment. */}
-      {published && missing.length > 0 && <p className="text-caption font-semibold text-sindoor">{liveMissingMessage(missing)}</p>}
+      {published && missing.length > 0 && (
+        <p className="text-caption font-semibold text-sindoor">
+          {liveMissingMessage(missing)}
+        </p>
+      )}
       <NoteLine id={`${id}-note`} note={shown} />
     </div>
   );
@@ -192,7 +300,8 @@ export function DesignPicker({
       <legend className="sr-only">Choose a design</legend>
       {legacy && chosen === legacy.id && (
         <p className="mb-3 text-caption">
-          Current design: <strong>{legacy.name}</strong>. It is no longer offered; pick one below to switch.
+          Current design: <strong>{legacy.name}</strong>. It is no longer
+          offered; pick one below to switch.
         </p>
       )}
       <div className="grid gap-3 sm:grid-cols-2">
@@ -221,12 +330,21 @@ export function DesignPicker({
                 <span className="block font-semibold">{t.name}</span>
                 <span className="mt-1 flex gap-1" aria-hidden="true">
                   {t.swatch.map((c) => (
-                    <span key={c} className="size-5 rounded-full border border-masi/40" style={{ background: c }} />
+                    <span
+                      key={c}
+                      className="size-5 rounded-full border border-masi/40"
+                      style={{ background: c }}
+                    />
                   ))}
                 </span>
-                <span id={`${id}-${t.id}-about`} className="mt-1 block text-caption">
+                <span
+                  id={`${id}-${t.id}-about`}
+                  className="mt-1 block text-caption"
+                >
                   {locked ? (
-                    <span className="font-semibold">Locked. {PREMIUM_LOCKED}.</span>
+                    <span className="font-semibold">
+                      Locked. {PREMIUM_LOCKED}.
+                    </span>
                   ) : t.premium ? (
                     "Premium, unlocked"
                   ) : (

@@ -16,9 +16,11 @@ export function ClaimForm({ rootDomain }: { rootDomain: string }) {
   // Live feedback while typing; the server's answer once submitted.
   let hint: { text: string; tone: "ok" | "bad" | "plain" };
   if (state.status === "error") hint = { text: state.message, tone: "bad" };
-  else if (state.status === "claimed" && slug === state.subdomain) hint = { text: `${state.subdomain}.${rootDomain} is yours.`, tone: "ok" };
+  else if (state.status === "claimed" && slug === state.subdomain)
+    hint = { text: `${state.subdomain}.${rootDomain} is yours.`, tone: "ok" };
   else if (!slug) hint = { text: SLUG_RULE, tone: "plain" };
-  else if (valid) hint = { text: `${slug}.${rootDomain} looks good.`, tone: "ok" };
+  else if (valid)
+    hint = { text: `${slug}.${rootDomain} looks good.`, tone: "ok" };
   else hint = { text: SLUG_RULE, tone: "bad" };
 
   return (
@@ -26,7 +28,7 @@ export function ClaimForm({ rootDomain }: { rootDomain: string }) {
       <label htmlFor="subdomain" className="block font-semibold">
         Your address
       </label>
-      <div className="flex items-stretch overflow-hidden rounded-md border-2 border-masi/60 bg-patra focus-within:border-masi focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-sindoor">
+      <div className="flex items-stretch overflow-hidden rounded-xl border-2 border-masi/30 bg-patra focus-within:border-masi focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-sindoor">
         <input
           id="subdomain"
           name="subdomain"
@@ -43,7 +45,9 @@ export function ClaimForm({ rootDomain }: { rootDomain: string }) {
           className="min-w-0 flex-1 bg-transparent px-3 py-3 text-body outline-none"
           placeholder="ram-sita"
         />
-        <span className="flex items-center border-l border-masi/30 bg-lokta px-3 text-caption">.{rootDomain}</span>
+        <span className="flex items-center border-l border-masi/30 bg-lokta px-3 text-caption">
+          .{rootDomain}
+        </span>
       </div>
       <p
         id="subdomain-hint"
@@ -55,7 +59,7 @@ export function ClaimForm({ rootDomain }: { rootDomain: string }) {
       <button
         type="submit"
         disabled={pending || !valid}
-        className="w-full rounded-md bg-sindoor px-6 py-3 font-semibold text-patra hover:underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-masi disabled:opacity-70 disabled:hover:no-underline"
+        className="app-btn min-h-12 w-full px-6 py-3 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#f2a20c] disabled:opacity-70"
       >
         {pending ? "Claiming…" : "Claim this address"}
       </button>
