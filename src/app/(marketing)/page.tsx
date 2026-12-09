@@ -40,8 +40,7 @@ export default async function Home() {
   });
   const lang = parseLang((await cookies()).get(LANG_COOKIE)?.value);
   const t = landingCopy[lang];
-  const chameli = sampleFor("chameli");
-  const sampleUrl = weddingUrl(chameli.slug);
+  const sampleUrl = weddingUrl(sampleFor("mangal").slug);
   return (
     <>
       <BackdropMotion />
@@ -50,7 +49,7 @@ export default async function Home() {
       <Offer t={t.offer} sampleUrl={sampleUrl} />
       <Chat />
       <HowItWorks />
-      <Designs urls={[sampleUrl, weddingUrl(sampleFor("gulab").slug), weddingUrl(sampleFor("dabu").slug), weddingUrl(sampleFor("mangal").slug)]} />
+      <Designs urls={[weddingUrl(sampleFor("chameli").slug), weddingUrl(sampleFor("gulab").slug), weddingUrl(sampleFor("dabu").slug), sampleUrl]} />
       <Plans t={t.plans} />
       <FinalCta t={t.cta} />
     </>

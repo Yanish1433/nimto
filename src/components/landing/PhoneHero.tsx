@@ -218,7 +218,7 @@ export default function PhoneHero({ embedSrc, sampleUrl }: { embedSrc: string; s
         <div className="ld-hero__stage">
           <div ref={phone} className="ld-phone">
             <DeviceFrame kind="phone">
-              <Screenshot src="/marketing/chameli-phone" alt={t.hero.phoneAlt} width={390} height={844} priority />
+              <Screenshot src="/marketing/mangal-phone" alt={t.hero.phoneAlt} width={390} height={844} priority />
               {live && (
                 <div className="ld-phone__live" aria-hidden="true" inert style={{ opacity: loaded ? 1 : 0 }}>
                   <div ref={inner} className="ld-phone__inner">
