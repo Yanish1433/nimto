@@ -842,7 +842,7 @@ html.lenis body {
   height: clamp(110px, 14vw, 220px);
   margin-top: 8px;
   background: linear-gradient(90deg, #b3122e, #d6336c 35%, #f2a20c 70%, #0f6b3f);
-  opacity: 0.32;
+  opacity: 0.85;
   -webkit-mask: url("/marketing/skyline.svg") center bottom / auto 100% repeat-x;
   mask: url("/marketing/skyline.svg") center bottom / auto 100% repeat-x;
 }
