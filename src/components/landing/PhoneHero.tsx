@@ -16,14 +16,16 @@ type Stop = "names" | "date" | "events" | "where";
  * names, date, ceremonies, the venue.
  */
 export default function PhoneHero({ embedSrc, sampleUrl }: { embedSrc: string; sampleUrl: string }) {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const root = useRef<HTMLElement>(null);
   const phone = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
   const [live, setLive] = useState(false);
   const [stop, setStop] = useState<Stop>("names");
-  const [loaded, setLoaded] = useState(false);
+  // The language the sample document last finished loading in; the still photo shows until it matches.
+  const [loadedLang, setLoadedLang] = useState<string>();
+  const loaded = loadedLang === lang;
 
   // Mount the live sample when the browser is idle (or at the first touch or key press).
   useEffect(() => {
@@ -186,9 +188,9 @@ export default function PhoneHero({ embedSrc, sampleUrl }: { embedSrc: string; s
             <DeviceFrame kind="phone">
               <Screenshot src="/marketing/chameli-phone" alt={t.hero.phoneAlt} width={390} height={844} priority />
               {live && (
-                <div className="ld-phone__live" aria-hidden="true" inert>
+                <div className="ld-phone__live" aria-hidden="true" inert style={{ opacity: loaded ? 1 : 0 }}>
                   <div ref={inner} className="ld-phone__inner">
-                    <iframe ref={frame} src={embedSrc} title="" tabIndex={-1} onLoad={() => setLoaded(true)} />
+                    <iframe ref={frame} src={`${embedSrc}?lang=${lang}`} title="" tabIndex={-1} onLoad={() => setLoadedLang(lang)} />
                   </div>
                 </div>
               )}

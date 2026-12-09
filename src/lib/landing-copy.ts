@@ -96,7 +96,7 @@ const en: LandingCopy = {
     sub: "Every question a relative sends already has its answer on your page.",
     group: "family",
     reply: "Link ma cha ↓",
-    link: "ram-sita.nimto.app",
+    link: "bikash-sarita.nimto.app",
     outro: "Four questions, one link, nothing to type twice.",
     items: [
       { who: "Kaka", q: "Kahile ho?", gloss: "When is it?", answer: "Date" },
@@ -110,9 +110,9 @@ const en: LandingCopy = {
     eyebrow: "How it works",
     title: "Three steps, one evening.",
     items: [
-      { h: "Sign up", p: "Claim your address. It takes a minute and costs nothing.", field: "Your address", value: "ram-sita" },
+      { h: "Sign up", p: "Claim your address. It takes a minute and costs nothing.", field: "Your address", value: "bikash-sarita" },
       { h: "Fill in", p: "Names, date and each ceremony, in English and Nepali.", field: "Ceremony", value: "Janti, 11:00 AM" },
-      { h: "Share", p: "Send the link on WhatsApp. Every guest sees the same page.", field: "Your link", value: "ram-sita.nimto.app" },
+      { h: "Share", p: "Send the link on WhatsApp. Every guest sees the same page.", field: "Your link", value: "bikash-sarita.nimto.app" },
     ],
   },
   designs: {
@@ -203,7 +203,7 @@ const ne: LandingCopy = {
     sub: "नातेदारले पठाउने हरेक प्रश्नको जवाफ तपाईंको पेजमा पहिल्यै छ।",
     group: "परिवार",
     reply: "लिंकमा छ ↓",
-    link: "ram-sita.nimto.app",
+    link: "bikash-sarita.nimto.app",
     outro: "चार प्रश्न, एउटै लिंक, दोहोर्‍याएर लेख्नै पर्दैन।",
     items: [
       { who: "काका", q: "कहिले हो?", gloss: "Kahile ho?", answer: "मिति" },
@@ -217,9 +217,9 @@ const ne: LandingCopy = {
     eyebrow: "कसरी काम गर्छ",
     title: "तीन चरण, एक साँझमै।",
     items: [
-      { h: "साइन अप", p: "आफ्नो ठेगाना लिनुहोस्। एक मिनेट लाग्छ, पैसा लाग्दैन।", field: "तपाईंको ठेगाना", value: "ram-sita" },
+      { h: "साइन अप", p: "आफ्नो ठेगाना लिनुहोस्। एक मिनेट लाग्छ, पैसा लाग्दैन।", field: "तपाईंको ठेगाना", value: "bikash-sarita" },
       { h: "भर्नुहोस्", p: "नाम, मिति र हरेक रीत, नेपाली र अंग्रेजीमा।", field: "रीत", value: "जन्ती, बिहान ११:००" },
-      { h: "पठाउनुहोस्", p: "ह्वाट्सएपमा लिंक पठाउनुहोस्। सबै पाहुनाले एउटै पेज देख्छन्।", field: "तपाईंको लिंक", value: "ram-sita.nimto.app" },
+      { h: "पठाउनुहोस्", p: "ह्वाट्सएपमा लिंक पठाउनुहोस्। सबै पाहुनाले एउटै पेज देख्छन्।", field: "तपाईंको लिंक", value: "bikash-sarita.nimto.app" },
     ],
   },
   designs: {

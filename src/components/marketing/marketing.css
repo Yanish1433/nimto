@@ -101,7 +101,7 @@
 .mk-nav__link[aria-current="page"]::after {
   transform: scaleX(1);
 }
-.mk-nav__cta {
+.mk-nav .mk-nav__cta {
   display: none;
 }
 .mk-nav__toggle {
@@ -133,7 +133,7 @@
   margin-top: var(--nm-s-6);
 }
 @media (min-width: 640px) {
-  .mk-nav__cta {
+  .mk-nav .mk-nav__cta {
     display: inline-flex;
   }
   .mk-menu__cta {
@@ -144,8 +144,9 @@
   .mk-nav__links {
     display: flex;
   }
-  .mk-nav__toggle,
-  .mk-menu {
+  /* Doubled class: .nm-btn sets display later in the cascade and would otherwise keep the Menu button on desktop. */
+  .mk-nav .mk-nav__toggle,
+  .mk-nav .mk-menu {
     display: none;
   }
 }

@@ -4,11 +4,15 @@ import DeviceFrame from "@/components/ui/DeviceFrame";
 import Screenshot from "@/components/ui/Screenshot";
 import { weddingHost, weddingUrl } from "@/lib/site";
 import { sampleSlugFor, showcases } from "@/lib/template-showcase";
+import { pickerTemplates } from "@/templates";
+
+// The free designs a new site can pick, in the editor's order.
+const free = pickerTemplates.map((p) => showcases.find((s) => s.templateId === p.id)).filter((s): s is NonNullable<typeof s> => !!s);
 
 export const metadata: Metadata = {
   title: "Wedding website designs: Nimto",
   description:
-    "Sindoor, Dabu, Lokta and Janti: Nimto's wedding website designs, with their colours, fonts and a live sample of each one that is ready.",
+    "Dabu, Chameli and Gulab Arch: Nimto's three free wedding website designs, with their colours, fonts and a live sample of each.",
   alternates: { canonical: "/templates" },
   openGraph: { title: "Wedding website designs: Nimto", url: "/templates" },
 };
@@ -22,13 +26,13 @@ export default function TemplatesPage() {
             Wedding website designs
           </h1>
           <p className="mk-page-head__lead nm-enter">
-            Every design holds the same parts: your names, both dates, each ceremony and your story. Sindoor is the
-            design a new site starts with; photos are coming soon.
+            Every design holds the same parts: your names, both dates, each ceremony and your story. All three are
+            free; Chameli is the one a new site starts with.
           </p>
         </div>
       </section>
 
-      {showcases.map((s, i) => {
+      {free.map((s, i) => {
         const slug = sampleSlugFor(s.templateId);
         return (
           <section
@@ -62,7 +66,6 @@ export default function TemplatesPage() {
                   <span className={`nm-badge${s.premium ? " nm-badge--solid" : ""}`}>
                     {s.premium ? "Premium" : "Free"}
                   </span>
-                  {!s.templateId && <span className="nm-badge">Coming soon</span>}
                 </div>
                 <p className="mk-tpl__sig">{s.signature}</p>
                 <dl className="mk-tpl__facts">
