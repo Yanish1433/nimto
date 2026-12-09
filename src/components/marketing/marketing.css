@@ -1047,3 +1047,17 @@ body:has(.mk-root) {
   background: #ffffff;
   color: #1c0f1f;
 }
+
+/* 320px: a long "See it live at …" button wraps instead of widening the page. */
+.mk-tpl > * {
+  min-width: 0;
+}
+.mk-tpl__text .nm-btn {
+  max-width: 100%;
+  height: auto;
+  min-height: 44px;
+  padding-block: 10px;
+  white-space: normal;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
