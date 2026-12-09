@@ -501,7 +501,8 @@
 .ck.is-pinned .ck__outro {
   margin-top: 20px;
 }
-.ck.is-pinned .ck__dots {
+.ck.is-pinned .ck__dots,
+.ck.is-scrub .ck__dots {
   position: absolute;
   inset: 0;
   display: flex;
@@ -509,17 +510,20 @@
   justify-content: center;
   gap: 5px;
 }
-.ck.is-pinned .ck__dots i {
+.ck.is-pinned .ck__dots i,
+.ck.is-scrub .ck__dots i {
   width: 8px;
   height: 8px;
   border-radius: 50%;
   background: rgb(255 255 255 / 0.7);
   animation: ck-dot 1s ease-in-out infinite;
 }
-.ck.is-pinned .ck__dots i:nth-child(2) {
+.ck.is-pinned .ck__dots i:nth-child(2),
+.ck.is-scrub .ck__dots i:nth-child(2) {
   animation-delay: 0.15s;
 }
-.ck.is-pinned .ck__dots i:nth-child(3) {
+.ck.is-pinned .ck__dots i:nth-child(3),
+.ck.is-scrub .ck__dots i:nth-child(3) {
   animation-delay: 0.3s;
 }
 @keyframes ck-dot {
@@ -755,22 +759,40 @@
 :lang(ne) .ds__sub {
   line-height: 1.75;
 }
+/* The carousel: the active design sits in the middle of the screen, its neighbours dimmed either side. */
 .ds__view {
+  --w: min(80vw, 680px);
+  --g: clamp(20px, 4vw, 64px);
+  container-type: inline-size;
   margin-top: clamp(40px, 5vw, 72px);
-  padding-left: max(var(--nm-gut), calc((100vw - var(--nm-wrap)) / 2));
+  touch-action: pan-y;
+  user-select: none;
 }
 .ds__track {
   display: flex;
-  gap: clamp(32px, 5vw, 88px);
+  align-items: flex-start;
+  gap: var(--g);
   width: max-content;
-  padding-right: var(--nm-gut);
-  will-change: transform;
+  transform: translateX(calc(50cqw - var(--w) / 2 - var(--i, 0) * (var(--w) + var(--g))));
+  transition: transform 0.7s cubic-bezier(0.22, 0.8, 0.24, 1);
 }
 .ds__design {
   flex: none;
   display: grid;
   gap: 24px;
-  width: min(86vw, 640px);
+  width: var(--w);
+  opacity: 0.38;
+  transform: scale(0.86);
+  transition: opacity 0.5s ease, transform 0.7s cubic-bezier(0.22, 0.8, 0.24, 1);
+  cursor: pointer;
+}
+.ds__design[data-active] {
+  opacity: 1;
+  transform: none;
+  cursor: auto;
+}
+.ds__design:not([data-active]) .ds__meta {
+  visibility: hidden;
 }
 .ds__shots {
   display: flex;
@@ -778,6 +800,11 @@
   gap: 4%;
   border-radius: 12px;
   text-decoration: none;
+  -webkit-user-drag: none;
+}
+.ds__shots img {
+  -webkit-user-drag: none;
+  pointer-events: none;
 }
 .ds__shots:focus-visible {
   outline: 3px solid var(--mk-marigold);
@@ -791,10 +818,24 @@
   margin-inline: 0;
   background: linear-gradient(#e4e1e8, #aaa4b0);
 }
+/* A slim, modern phone: thin bezel, a hairline metal edge. */
 .ds__phone {
   flex: 0 0 26%;
   width: 26%;
-  box-shadow: 0 24px 50px rgb(28 15 31 / 0.5);
+  padding: 1.6%;
+  border-radius: 15% / 7%;
+  background: #0e0e10;
+  box-shadow:
+    inset 0 0 0 1px #5b5560,
+    0 24px 50px rgb(28 15 31 / 0.5);
+}
+.ds__phone .nm-phone__screen {
+  border-radius: 13% / 6%;
+}
+.ds__meta {
+  text-align: center;
+  justify-items: center;
+  display: grid;
 }
 .ds__meta h3 {
   margin: 0 0 6px;
@@ -813,17 +854,69 @@
 :lang(ne) .ds__meta p {
   line-height: 1.75;
 }
-@media (max-width: 899px) {
-  .ds__view {
-    padding-inline: var(--nm-gut);
-  }
-  .ds__track {
-    flex-direction: column;
-    width: auto;
-    padding-right: 0;
-  }
+.ds__nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  margin-top: clamp(24px, 3vw, 40px);
+}
+.ds__arrow {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border: 1.5px solid rgb(255 255 255 / 0.7);
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.06);
+  color: var(--mk-white);
+  font-size: 22px;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+.ds__arrow:hover {
+  border-color: var(--mk-marigold);
+  background: var(--mk-marigold);
+  color: var(--mk-plum);
+}
+.ds__arrow:active {
+  transform: scale(0.94);
+}
+.ds__arrow:focus-visible,
+.ds__dot:focus-visible {
+  outline: 3px solid var(--mk-marigold);
+  outline-offset: 3px;
+}
+.ds__dots {
+  display: flex;
+  gap: 4px;
+}
+.ds__dot {
+  width: 28px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.ds__dot::before {
+  content: "";
+  display: block;
+  width: 10px;
+  height: 10px;
+  margin: auto;
+  border-radius: 99px;
+  background: rgb(255 255 255 / 0.4);
+  transition: width 0.3s ease, background 0.3s ease;
+}
+.ds__dot[aria-current]::before {
+  width: 24px;
+  background: var(--mk-marigold);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ds__track,
   .ds__design {
-    width: 100%;
+    transition: none;
   }
 }
 
@@ -913,6 +1006,12 @@
 }
 .fin.is-sticky {
   height: 270vh;
+}
+/* Phones: the same sticky build, over a shorter scroll so it never feels stuck. */
+@media (max-width: 767px) {
+  .fin.is-sticky {
+    height: 210vh;
+  }
 }
 .fin__probe {
   position: absolute;
@@ -1160,4 +1259,80 @@
 /* Keep the finale's words crisp over the copper horizon. */
 .fin__stage :is(h2, h3, p) {
   text-shadow: 0 2px 16px rgb(20 10 14 / 0.6);
+}
+
+/* ---------- Chat skin: a night-mode messenger look ---------- */
+/* Black window with a soft violet and pink glow, grey incoming bubbles, gradient outgoing bubbles, round avatars.
+   A generic messenger style: no third-party logo or name. */
+.ck__chat {
+  --cm-grad: linear-gradient(135deg, #1a7dff 0%, #8f3cff 55%, #ff4f8b 100%);
+  border: 1px solid rgb(255 255 255 / 0.1);
+  border-radius: 26px;
+  background:
+    radial-gradient(420px 300px at 100% 0%, rgb(143 60 255 / 0.22), transparent 70%),
+    radial-gradient(380px 280px at 0% 100%, rgb(255 79 139 / 0.16), transparent 70%),
+    #0b0b0f;
+  box-shadow: 0 30px 80px rgb(0 0 0 / 0.45);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, var(--nm-font-body), sans-serif;
+}
+.ck__bar {
+  border-bottom: 1px solid rgb(255 255 255 / 0.08);
+  background: rgb(18 18 24 / 0.92);
+}
+.ck__avatar {
+  position: relative;
+  background: var(--cm-grad);
+  color: #fff;
+}
+.ck__avatar::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 11px;
+  height: 11px;
+  border: 2px solid #121218;
+  border-radius: 50%;
+  background: #31d158;
+}
+.ck__bar-text {
+  flex: 1;
+}
+.ck__bar-icons {
+  display: flex;
+  gap: 18px;
+  flex: none;
+  color: #a46bff;
+}
+.ck__who {
+  color: rgb(255 255 255 / 0.55) !important;
+  font-weight: 500;
+  font-size: 12px;
+}
+.ck__q-wrap {
+  border-radius: 20px 20px 20px 6px;
+  background: #2b2b33;
+}
+.ck__gloss {
+  color: rgb(255 255 255 / 0.62);
+}
+.ck__r {
+  border-radius: 20px 20px 6px 20px;
+  background: var(--cm-grad);
+  box-shadow: 0 8px 22px rgb(143 60 255 / 0.28);
+}
+.ck__r-link {
+  border-left: 0;
+  border-radius: 14px;
+  background: rgb(255 255 255 / 0.16);
+}
+.ck__r-link small {
+  color: rgb(255 255 255 / 0.85);
+}
+.ck__inline {
+  border-radius: 20px;
+}
+.ck.is-pinned .ck__dots i,
+.ck.is-scrub .ck__dots i {
+  background: rgb(255 255 255 / 0.6);
 }

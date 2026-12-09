@@ -35,7 +35,7 @@ export type LandingCopy = {
   designs: { eyebrow: string; title: string; sub: string; open: string; items: { name: string; note: string }[] };
   plans: { title: string; free: { h: string; tag: string; items: string[] }; premium: { h: string; tag: string; items: string[] }; cta: string };
   cta: { title: string; sub: string; button: string; note: string; alt: string };
-  footer: { blurb: string; legal: string };
+  footer: { blurb: string; legal: string; made: string; place: string; product: string; company: string; start: string; contactUs: string };
   whatsapp: string;
 };
 
@@ -142,6 +142,12 @@ const en: LandingCopy = {
   footer: {
     blurb: "Wedding invitation websites for Nepal.",
     legal: "Nimto. Wedding invitation websites for Nepal.",
+    made: "Made with love in Nepal",
+    place: "Kathmandu, Nepal",
+    product: "Product",
+    company: "Company",
+    start: "Start free",
+    contactUs: "Talk to us",
   },
   whatsapp: "Questions? Chat on WhatsApp",
 };
@@ -249,6 +255,12 @@ const ne: LandingCopy = {
   footer: {
     blurb: "नेपालका लागि बिहेको निम्तो वेबसाइट।",
     legal: "निम्तो। नेपालका लागि बिहेको निम्तो वेबसाइट।",
+    made: "नेपालमा मायाले बनाइएको",
+    place: "काठमाडौं, नेपाल",
+    product: "सेवा",
+    company: "हाम्रो बारे",
+    start: "निःशुल्क सुरु गर्नुहोस्",
+    contactUs: "हामीसँग कुरा गर्नुहोस्",
   },
   whatsapp: "प्रश्न छ? ह्वाट्सएपमा कुरा गरौं",
 };

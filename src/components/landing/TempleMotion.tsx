@@ -5,7 +5,7 @@ import { useEffect } from "react";
 // Builds the temple as the page scrolls, as one scrubbed timeline: the plinth rises, each roof tier pops in with an
 // overshoot, the gajur glints, the bells swing, the garlands drop and the prayer flags run out; then the wordmark and
 // the call to action settle in. Transforms and opacity only. Wide screens scrub across a sticky screen; narrow ones
-// scrub as the stage scrolls into view. Never loaded under reduced motion, so the temple stays whole there.
+// scrub as the stage scrolls into view (only very short landscape screens now; phones in portrait get the sticky build).
 export default function TempleMotion() {
   useEffect(() => {
     const section = document.querySelector<HTMLElement>("[data-fin]");
@@ -19,7 +19,7 @@ export default function TempleMotion() {
       if (cancelled) return;
       gsap.registerPlugin(ScrollTrigger);
       const mm = gsap.matchMedia();
-      mm.add({ wide: "(min-width: 768px) and (min-height: 560px)", reduce: "(prefers-reduced-motion: reduce)" }, (ctx) => {
+      mm.add({ wide: "(min-height: 520px)", reduce: "(prefers-reduced-motion: reduce)" }, (ctx) => {
         if (ctx.conditions?.reduce) return;
         const wide = !!ctx.conditions?.wide;
         section.classList.toggle("is-sticky", wide);
