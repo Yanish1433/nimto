@@ -7,7 +7,7 @@ import { useLang } from "./LangProvider";
 
 // The pinned section: a family group chat on the left, the sample site on the phone on the right. Each question is
 // answered by scrolling the phone to the real answer, which is read from the Chameli sample (nothing is hand-typed twice).
-// On phones, with reduced motion, and before the script loads, it is a plain stack: question, reply, answer.
+// With reduced motion, and before the script loads, it is a plain stack: question, reply, answer.
 
 const WHO_COLOURS = ["#f2a20c", "#ff8fb4", "#6fd4a0", "#ffb36b"];
 
@@ -113,6 +113,33 @@ export default function Chat() {
         tl.to(outro, { autoAlpha: 1, y: 0, duration: 0.4 }, 0.5 + exs.length * 1.15);
         tl.to({}, { duration: 0.5 });
         return () => el.classList.remove("is-pinned");
+      });
+      // Phones and short screens: no pin. Each exchange plays as a scrubbed mini timeline while it scrolls in.
+      mm.add({ flow: "(max-width: 899px), (max-height: 599px)", ok: "(prefers-reduced-motion: no-preference)" }, (c) => {
+        if (!c.conditions?.flow || !c.conditions.ok) return;
+        el.classList.add("is-scrub");
+        gsap.utils.toArray<HTMLElement>(".ck__ex", el).forEach((ex) => {
+          const pick = (s: string) => ex.querySelector(s)!;
+          const tl = gsap.timeline({
+            defaults: { ease: "power2.out" },
+            scrollTrigger: { trigger: ex, start: "top 85%", end: "top 40%", scrub: 0.5, invalidateOnRefresh: true },
+          });
+          gsap.set(pick(".ck__q"), { autoAlpha: 0, x: -28 });
+          gsap.set(pick(".ck__q-text"), { autoAlpha: 0 });
+          gsap.set(pick(".ck__r"), { autoAlpha: 0, x: 28 });
+          gsap.set(pick(".ck__inline"), { autoAlpha: 0, y: 24, scale: 0.94, transformOrigin: "100% 0%" });
+          tl.to(pick(".ck__q"), { autoAlpha: 1, x: 0, duration: 0.25 })
+            .to(pick(".ck__dots"), { autoAlpha: 0, duration: 0.1 }, 0.3)
+            .to(pick(".ck__q-text"), { autoAlpha: 1, duration: 0.15 }, 0.32)
+            .to(pick(".ck__r"), { autoAlpha: 1, x: 0, duration: 0.25 }, 0.5)
+            .to(pick(".ck__inline"), { autoAlpha: 1, y: 0, scale: 1, duration: 0.3, ease: "back.out(1.4)" }, 0.72);
+        });
+        gsap.fromTo(
+          ".ck__outro",
+          { autoAlpha: 0, y: 14 },
+          { autoAlpha: 1, y: 0, ease: "power2.out", scrollTrigger: { trigger: ".ck__outro", start: "top 92%", end: "top 70%", scrub: 0.5 } },
+        );
+        return () => el.classList.remove("is-scrub");
       });
       revert = () => mm.revert();
       // The pin geometry depends on fonts and images: measure again when they are in.

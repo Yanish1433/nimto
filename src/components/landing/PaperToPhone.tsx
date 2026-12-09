@@ -10,8 +10,8 @@ const IMG = { w: 1344, h: 756 };
 const CARD = { l: 0.4836, t: 0.373, w: 0.1548, h: 0.386 };
 
 /**
- * Paper to phone. A pinned scroll of about 120vh on wide screens: the photo of paper cards darkens, the centre card
- * lifts out of it and turns into the phone screen. Touch screens and reduced motion get the plain version: the
+ * Paper to phone. A pinned scroll (120% of a screen on wide screens, 90% on phones): the photo of paper cards darkens, the centre card
+ * lifts out of it and turns into the phone screen. Reduced motion gets the plain version: the
  * photo, then the phone, stacked and still.
  */
 export default function PaperToPhone() {
@@ -34,7 +34,9 @@ export default function PaperToPhone() {
       if (cancelled) return;
       gsap.registerPlugin(ScrollTrigger);
       const mm = gsap.matchMedia();
-      mm.add("(min-width: 900px) and (hover: hover) and (prefers-reduced-motion: no-preference)", () => {
+      mm.add({ narrow: "(max-width: 899px)", ok: "(prefers-reduced-motion: no-preference)" }, (c) => {
+        if (!c.conditions?.ok) return;
+        const narrow = !!c.conditions.narrow;
         const st = stage.current!;
         root.classList.add("is-pinned");
         const geo = () => {
@@ -45,7 +47,7 @@ export default function PaperToPhone() {
           const bh = IMG.h * k;
           const bl = (sw - bw) / 2;
           const bt = (sh - bh) / 2;
-          const ph = Math.min(sh * 0.78, 720);
+          const ph = narrow ? Math.min(sh * 0.72, 620) : Math.min(sh * 0.78, 720);
           const pw = (ph * 390) / 844;
           return {
             bw, bh, bl, bt,
@@ -62,7 +64,7 @@ export default function PaperToPhone() {
         });
         const tl = gsap.timeline({
           defaults: { ease: "power2.inOut" },
-          scrollTrigger: { trigger: st, start: "top top", end: "+=120%", pin: true, scrub: 0.6, invalidateOnRefresh: true },
+          scrollTrigger: { trigger: st, start: "top top", end: narrow ? "+=90%" : "+=120%", pin: true, anticipatePin: 1, scrub: 0.6, invalidateOnRefresh: true },
         });
         tl.to(shade.current, { opacity: 0.82, duration: 0.3 }, 0)
           .to(card.current, { scale: 1.05, boxShadow: "0 30px 60px rgba(0,0,0,.45)", duration: 0.25 }, 0)
@@ -86,6 +88,7 @@ export default function PaperToPhone() {
         return () => root.classList.remove("is-pinned");
       });
       ctx = mm;
+      document.fonts?.ready.then(() => !cancelled && ScrollTrigger.refresh());
     })();
     return () => {
       cancelled = true;

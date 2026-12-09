@@ -68,6 +68,38 @@ export default function PhoneHero({ embedSrc, sampleUrl }: { embedSrc: string; s
     };
   }, []);
 
+  // Touch screens have no pointer to follow: the phone tilts flat and grows to full size as the hero scrolls out, and
+  // the headline drifts up a little. Scrubbed, transform only.
+  useEffect(() => {
+    const el = root.current;
+    if (!el || prefersReducedMotion() || !window.matchMedia("(hover: none), (pointer: coarse)").matches) return;
+    let cancelled = false;
+    let revert = () => {};
+    (async () => {
+      const [{ gsap }, { ScrollTrigger }] = await Promise.all([import("gsap"), import("gsap/ScrollTrigger")]);
+      if (cancelled) return;
+      gsap.registerPlugin(ScrollTrigger);
+      const ctx = gsap.context(() => {
+        el.classList.add("is-scroll-tilt");
+        const trigger = { trigger: el, start: "top top", end: "bottom top", scrub: 0.5, invalidateOnRefresh: true };
+        gsap.fromTo(
+          el,
+          { "--rx": "8deg", "--ry": "-10deg", "--sc": 0.96 },
+          { "--rx": "0deg", "--ry": "0deg", "--sc": 1, ease: "none", scrollTrigger: trigger },
+        );
+        gsap.to(".ld-hero__copy", { yPercent: -8, ease: "none", scrollTrigger: trigger });
+      }, el);
+      revert = () => {
+        ctx.revert();
+        el.classList.remove("is-scroll-tilt");
+      };
+    })();
+    return () => {
+      cancelled = true;
+      revert();
+    };
+  }, []);
+
   // The tour: scroll the sample through four stops (the iframe is 390px wide, scaled to the phone's width). Pauses
   // while hovered. It starts once the sample document has loaded and its fonts are in.
   useEffect(() => {

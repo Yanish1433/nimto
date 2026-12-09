@@ -1,6 +1,7 @@
 /* Landing page v2. Everything is scoped by an ld- name. Palette: sindoor, marigold, potey green, rani pink, night plum, white. */
 
 .mk-root {
+  overflow-x: clip;
   --ld-sindoor: #b3122e;
   --ld-marigold: #f2a20c;
   --ld-green: #0f6b3f;
@@ -324,7 +325,7 @@ html.lenis body {
   transform: translateX(14%);
 }
 .ld-phone > .nm-phone {
-  transform: rotateY(var(--ry)) rotateX(var(--rx));
+  transform: rotateY(var(--ry)) rotateX(var(--rx)) scale(var(--sc, 1));
   transform-style: preserve-3d;
   transition: transform 0.35s var(--ld-ease);
   box-shadow: inset 0 0 0 1.5px #4a3a33, 0 40px 80px rgb(28 15 31 / 0.45), 0 12px 24px rgb(28 15 31 / 0.3);
@@ -337,7 +338,16 @@ html.lenis body {
   }
   to {
     opacity: 1;
-    transform: rotateY(var(--ry)) rotateX(var(--rx));
+    transform: rotateY(var(--ry)) rotateX(var(--rx)) scale(var(--sc, 1));
+  }
+}
+/* Touch: the scroll drives the tilt (PhoneHero), so no easing lag, and a touch on the sample never reaches its iframe. */
+.ld-hero.is-scroll-tilt .ld-phone > .nm-phone {
+  transition: none;
+}
+@media (hover: none), (pointer: coarse) {
+  .ld-phone__live iframe {
+    pointer-events: none;
   }
 }
 .ld-phone .nm-phone__screen {

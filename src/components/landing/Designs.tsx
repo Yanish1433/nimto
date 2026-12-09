@@ -35,6 +35,32 @@ export default function Designs({ urls }: { urls: [string, string, string] }) {
         const dist = () => Math.max(0, tr.scrollWidth - tr.parentElement!.clientWidth);
         gsap.fromTo(tr, { x: 0 }, { x: () => -dist(), ease: "none", scrollTrigger: { trigger: el, start: "top 80%", end: "bottom 35%", scrub: 0.6, invalidateOnRefresh: true } });
       });
+      // Narrow screens: the designs stack. Each card rises and turns flat as it enters, its phone drifts gently.
+      // No scroll-jacking: nothing here moves the page, and nothing leaves the row's box sideways (the section clips).
+      mm.add("(max-width: 899px) and (prefers-reduced-motion: no-preference)", () => {
+        const cards = gsap.utils.toArray<HTMLElement>(".ds__design", el);
+        cards.forEach((card, i) => {
+          gsap.from(card, {
+            autoAlpha: 0,
+            y: 56,
+            rotateY: 18,
+            transformPerspective: 900,
+            transformOrigin: "0% 50%",
+            duration: 0.9,
+            ease: "power3.out",
+            delay: (i % 2) * 0.08,
+            scrollTrigger: { trigger: card, start: "top 88%", once: true },
+          });
+          const phone = card.querySelector(".ds__phone");
+          if (phone) {
+            gsap.fromTo(
+              phone,
+              { yPercent: 7 },
+              { yPercent: -7, ease: "none", scrollTrigger: { trigger: card, start: "top bottom", end: "bottom top", scrub: 0.5 } },
+            );
+          }
+        });
+      });
       revert = () => mm.revert();
     })();
     return () => {
