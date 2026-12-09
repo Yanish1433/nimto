@@ -14,7 +14,8 @@ export type TemplateEntry = {
   hidden?: boolean;
   // A few of the template's own colours, for the editor's design picker.
   swatch: readonly string[];
-  component: ComponentType<{ wedding: Wedding }>;
+  // preview: the editor and the picker show the card without opening animations or motion (only Mangal uses it).
+  component: ComponentType<{ wedding: Wedding; preview?: boolean }>;
 };
 
 export const templates: Record<TemplateId, TemplateEntry> = {

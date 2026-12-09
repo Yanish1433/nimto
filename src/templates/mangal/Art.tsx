@@ -57,6 +57,7 @@ export function ArchLines() {
   return (
     <svg className="mg-arch" viewBox="0 0 100 70" preserveAspectRatio="none" aria-hidden="true">
       <path
+        pathLength={1}
         d="M2 70 V30 Q2 22 10 20 Q22 18 30 10 Q38 3 46 4 Q50 0 54 4 Q62 3 70 10 Q78 18 90 20 Q98 22 98 30 V70"
         fill="none"
         stroke="#e2b257"
@@ -64,6 +65,7 @@ export function ArchLines() {
         style={{ strokeWidth: "1.5px" }}
       />
       <path
+        pathLength={1}
         d="M4 70 V31 Q4 24 11 22 Q23 20 31 12 Q39 5 46 6.5 Q50 3 54 6.5 Q61 5 69 12 Q77 20 89 22 Q96 24 96 31 V70"
         fill="none"
         stroke="#e2b257"

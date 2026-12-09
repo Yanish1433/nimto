@@ -1,4 +1,5 @@
 import { Cormorant_Garamond, Parisienne, Tiro_Devanagari_Hindi } from "next/font/google";
+import type { CSSProperties } from "react";
 import type { Wedding } from "@/lib/wedding";
 import Gallery from "../shared/Gallery";
 import LangToggle from "../shared/lang";
@@ -6,6 +7,9 @@ import T from "../shared/T";
 import { dateParts, WORDS } from "../shared/date";
 import "../shared/shared.css";
 import { ArchLines, Pic } from "./Art";
+import MangalMotion from "./MangalMotion";
+import { INIT_SCRIPT } from "./motion-env";
+import Opening from "./Opening";
 import { clockBoth, clockOf, ordinal, telHref, whatsappHref } from "./text";
 import "./mangal.css";
 
@@ -19,7 +23,8 @@ const tiro = Tiro_Devanagari_Hindi({ subsets: ["devanagari", "latin"], weight: "
 
 const has = (b?: { en: string; ne: string }) => !!b && (!!b.en.trim() || !!b.ne.trim());
 
-export default function Mangal({ wedding }: { wedding: Wedding }) {
+// preview: the editor and the design picker show the card static: no doors, no scroll lock, no motion.
+export default function Mangal({ wedding, preview = false }: { wedding: Wedding; preview?: boolean }) {
   const { couple, city, venue, mapUrl, events, story, info, photos, groomParents, brideParents, families } = wedding;
   const contacts = wedding.contacts ?? [];
   const d = dateParts(wedding);
@@ -36,7 +41,11 @@ export default function Mangal({ wedding }: { wedding: Wedding }) {
   }).slice(0, 3);
 
   return (
-    <div data-tpl="mangal" data-lang="en" className={`mg-page ${parisienne.variable} ${cormorant.variable} ${tiro.variable}`}>
+    <div data-tpl="mangal" data-lang="en" className={`mg-page ${parisienne.variable} ${cormorant.variable} ${tiro.variable}`} suppressHydrationWarning>
+      {/* Before paint, JS only: marks the page as motion-armed (data-mgm) and closed (data-mg). No JS, no hidden states. */}
+      {!preview && <script dangerouslySetInnerHTML={{ __html: INIT_SCRIPT }} />}
+      {!preview && <Opening first={couple.first} second={couple.second} />}
+      {!preview && <MangalMotion />}
       <LangToggle />
       <div className="mgw">
         <main className="mg">
@@ -50,6 +59,11 @@ export default function Mangal({ wedding }: { wedding: Wedding }) {
           {/* The card front. Its art loads at once. */}
           <div className="mg-top">
             <ArchLines />
+            <span className="mg-glow" aria-hidden="true">
+              <i />
+            </span>
+            <i className="mg-flame mg-f-l" aria-hidden="true" />
+            <i className="mg-flame mg-f-r" aria-hidden="true" />
             <Pic name="bell" cqw={6.2} eager className="mg-bell mg-b-l" />
             <Pic name="bell" cqw={6.2} eager className="mg-bell mg-b-r" />
             <Pic name="peacock" cqw={12.5} eager className="mg-peacock mg-p-l" />
@@ -68,13 +82,13 @@ export default function Mangal({ wedding }: { wedding: Wedding }) {
           <p className="mg-shubh mg-gold" lang="ne">
             शुभ विवाह
           </p>
-          <p className="mg-line">
+          <p className="mg-line mg-in">
             <T en="With the divine blessings of Lord Shiva & Goddess Parvati" ne="भगवान शिव र देवी पार्वतीको दिव्य आशीर्वादले" />
           </p>
-          <div className="mg-rule" aria-hidden="true">
+          <div className="mg-rule mg-in" aria-hidden="true">
             <i>❖</i>
           </div>
-          <p className="mg-line">
+          <p className="mg-line mg-in">
             <T en="You are cordially invited to celebrate the holy matrimony of" ne="पवित्र विवाह उत्सवमा सहभागी हुन हार्दिक निमन्त्रणा छ" />
           </p>
 
@@ -112,7 +126,7 @@ export default function Mangal({ wedding }: { wedding: Wedding }) {
           )}
 
           {d.ok ? (
-            <p className="mg-date mg-gold" data-tour="date">
+            <p className="mg-date mg-gold mg-st" data-tour="date">
               <T
                 en={`On ${d.weekday.en}, ${ordinal(Number(d.day.en))} ${d.month.en}, ${d.year.en}`}
                 ne={`${d.weekday.ne}, ${d.month.ne} ${d.day.ne}, ${d.year.ne}`}
@@ -120,27 +134,27 @@ export default function Mangal({ wedding }: { wedding: Wedding }) {
             </p>
           ) : (
             d.raw && (
-              <p className="mg-date mg-gold" data-tour="date">
+              <p className="mg-date mg-gold mg-st" data-tour="date">
                 {d.raw}
               </p>
             )
           )}
           {(d.bs.en || d.bs.ne) && (
-            <p className="mg-line mg-bs">
+            <p className="mg-line mg-bs mg-st">
               <T {...d.bs} />
             </p>
           )}
           {times.length > 0 && (
             <div className="mg-times">
               {times.map((t) => (
-                <p key={t.id} className="mg-line">
+                <p key={t.id} className="mg-line mg-st">
                   {t.name}: <T en={`${t.at.en} onwards`} ne={`${t.at.ne} देखि`} />
                 </p>
               ))}
             </div>
           )}
           {place && (
-            <p className="mg-line mg-venue-line">
+            <p className="mg-line mg-venue-line mg-st">
               <T en={`At: ${place}`} ne={`स्थान: ${place}`} />
             </p>
           )}
@@ -154,15 +168,18 @@ export default function Mangal({ wedding }: { wedding: Wedding }) {
               <Heading id="mg-events" {...WORDS.ceremonies} />
               <ol className="mg-events">
                 {events.map((e) => (
-                  <li key={e.id} className="mg-event">
-                    <h3 className="mg-gold">{e.name}</h3>
-                    {e.time && <p className="mg-event-time">{e.time}</p>}
-                    {e.venue && <p>{e.venue}</p>}
-                    {e.dressCode && (
-                      <p className="mg-event-dress">
-                        <T {...WORDS.dress} />: {e.dressCode}
-                      </p>
-                    )}
+                  <li key={e.id} className="mg-evi">
+                    <i className="mg-thr" aria-hidden="true" />
+                    <div className="mg-event">
+                      <h3 className="mg-gold">{e.name}</h3>
+                      {e.time && <p className="mg-event-time">{e.time}</p>}
+                      {e.venue && <p>{e.venue}</p>}
+                      {e.dressCode && (
+                        <p className="mg-event-dress">
+                          <T {...WORDS.dress} />: {e.dressCode}
+                        </p>
+                      )}
+                    </div>
                   </li>
                 ))}
               </ol>
@@ -172,8 +189,10 @@ export default function Mangal({ wedding }: { wedding: Wedding }) {
           {cover && (
             <section className="mg-section" aria-label={alt}>
               <div className="mg-cover">
-                {/* eslint-disable-next-line @next/next/no-img-element -- already compressed on upload; sized by width/height so nothing shifts */}
-                <img src={cover.url} width={cover.width} height={cover.height} alt={alt} loading="lazy" decoding="async" />
+                <div className="mg-ph">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- already compressed on upload; sized by width/height so nothing shifts */}
+                  <img src={cover.url} width={cover.width} height={cover.height} alt={alt} loading="lazy" decoding="async" />
+                </div>
               </div>
             </section>
           )}
@@ -190,7 +209,7 @@ export default function Mangal({ wedding }: { wedding: Wedding }) {
           {(story.en || story.ne) && (
             <section className="mg-section" aria-labelledby="mg-story">
               <Heading id="mg-story" {...WORDS.story} />
-              <p className="mg-prose">
+              <p className="mg-prose mg-rv">
                 <T en={story.en} ne={story.ne} />
               </p>
             </section>
@@ -199,15 +218,15 @@ export default function Mangal({ wedding }: { wedding: Wedding }) {
           {(place || hasMap || info.title || info.body) && (
             <section className="mg-section" aria-labelledby="mg-venue" data-tour="where">
               <Heading id="mg-venue" {...WORDS.venue} />
-              {venue && <p className="mg-venue-name">{venue}</p>}
-              {city && <p className="mg-line">{city}</p>}
+              {venue && <p className="mg-venue-name mg-rv">{venue}</p>}
+              {city && <p className="mg-line mg-rv">{city}</p>}
               {hasMap && (
-                <a className="mg-button" href={mapUrl}>
+                <a className="mg-button mg-rv" href={mapUrl}>
                   <T {...WORDS.maps} />
                 </a>
               )}
               {(info.title || info.body) && (
-                <div className="mg-info">
+                <div className="mg-info mg-rv">
                   {info.title && <h3 className="mg-gold">{info.title}</h3>}
                   {info.body && <p>{info.body}</p>}
                 </div>
@@ -217,16 +236,16 @@ export default function Mangal({ wedding }: { wedding: Wedding }) {
 
           {(has(families) || contacts.length > 0) && (
             <section className="mg-section mg-regards" aria-label="Regards">
-              <p className="mg-line">
+              <p className="mg-line mg-rv">
                 <T en="With Warm Regards & Best Compliments:" ne="हार्दिक शुभकामनासहित:" />
               </p>
               {has(families) && families && (
-                <p className="mg-line mg-families">
+                <p className="mg-line mg-families mg-rv">
                   <T en={families.en} ne={families.ne} />
                 </p>
               )}
               {contacts.length > 0 && (
-                <ul className="mg-contacts" aria-label="Contacts">
+                <ul className="mg-contacts mg-rv" aria-label="Contacts">
                   {contacts.map((c, i) => {
                     const tel = telHref(c.phone);
                     const wa = whatsappHref(c.phone);
@@ -254,6 +273,13 @@ export default function Mangal({ wedding }: { wedding: Wedding }) {
           )}
 
           <div className="mg-end" aria-hidden="true">
+            <i className="mg-halo mg-h-l" />
+            <i className="mg-halo mg-h-r" />
+            <div className="mg-petals">
+              {Array.from({ length: 10 }, (_, i) => (
+                <i key={i} className="mg-petal" style={{ "--i": i } as CSSProperties} />
+              ))}
+            </div>
             <Pic name="diyo" cqw={9} className="mg-diyo mg-d-l" />
             <Pic name="diyo" cqw={9} className="mg-diyo mg-d-r" />
           </div>
@@ -266,7 +292,7 @@ export default function Mangal({ wedding }: { wedding: Wedding }) {
 
 function Heading({ id, en, ne }: { id: string; en: string; ne: string }) {
   return (
-    <div className="mg-heading">
+    <div className="mg-heading mg-rv">
       <h2 id={id} className="mg-gold">
         <T en={en} ne={ne} />
       </h2>
