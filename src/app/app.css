@@ -21,13 +21,28 @@
   color: #1c0f1f;
 }
 
-/* Night-plum ground with marigold string-light glow and a faint sindoor bloom. */
+/* Deep potey-green ground, marigold and sindoor blooms, and the landing page's mandala faint behind the form. */
 .app-bg {
   background:
-    radial-gradient(60rem 28rem at 12% -6%, rgb(242 162 12 / 0.28), transparent 62%),
-    radial-gradient(44rem 30rem at 100% 8%, rgb(179 18 46 / 0.4), transparent 60%),
-    radial-gradient(40rem 26rem at 50% 108%, rgb(214 51 108 / 0.22), transparent 60%),
-    #1c0f1f;
+    radial-gradient(60rem 28rem at 12% -6%, rgb(242 162 12 / 0.3), transparent 62%),
+    radial-gradient(44rem 30rem at 100% 10%, rgb(179 18 46 / 0.38), transparent 60%),
+    radial-gradient(40rem 26rem at 50% 108%, rgb(214 51 108 / 0.2), transparent 60%),
+    linear-gradient(180deg, #0c4a30, #072a1c);
+}
+.app-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.09;
+  background:
+    url("/marketing/mandala-white.svg") right -14rem top 4rem / 44rem 44rem no-repeat,
+    url("/marketing/mandala-white.svg") left -12rem bottom 2rem / 36rem 36rem no-repeat;
+}
+.app-bg > * {
+  position: relative;
+  z-index: 1;
 }
 .app-bg::before {
   content: "";
