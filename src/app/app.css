@@ -1,0 +1,182 @@
+/*
+  The signed-in app look (sign-in, dashboard, editor). Scoped to .app-root, so the wedding pages, templates,
+  the editor's preview frame and the marketing site keep their own tokens. Wedding palette: sindoor, marigold,
+  potey green, rani pink, night plum, white. No cream.
+*/
+.app-root {
+  --color-lokta: #eef0f2; /* chips and quiet fills: a cool grey-white */
+  --color-masi: #1c0f1f; /* night plum ink */
+  --color-sindoor: #b3122e;
+  --color-pati: #0f6b3f; /* potey green */
+  --color-sayapatri: #f2a20c; /* marigold */
+  --color-rani: #d6336c;
+  --nm-ground: #ffffff;
+  --nm-ink: #1c0f1f;
+  --nm-ink-muted: #4a3a4d;
+  --nm-success: #0f6b3f;
+  --nm-decor: #f2a20c;
+  --font-display: var(--mk-rozha-latin), var(--mk-rozha-deva), Georgia, serif;
+  --font-body: var(--mk-mukta-latin), var(--mk-mukta-deva), system-ui, sans-serif;
+  font-family: var(--font-body);
+  color: #1c0f1f;
+}
+
+/* Night-plum ground with marigold string-light glow and a faint sindoor bloom. */
+.app-bg {
+  background:
+    radial-gradient(60rem 28rem at 12% -6%, rgb(242 162 12 / 0.28), transparent 62%),
+    radial-gradient(44rem 30rem at 100% 8%, rgb(179 18 46 / 0.4), transparent 60%),
+    radial-gradient(40rem 26rem at 50% 108%, rgb(214 51 108 / 0.22), transparent 60%),
+    #1c0f1f;
+}
+.app-bg::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 14px;
+  pointer-events: none;
+  background: radial-gradient(circle at 12px 7px, #f2a20c 0 3px, transparent 4px) 0 0 / 36px 14px repeat-x;
+  filter: drop-shadow(0 0 6px rgb(242 162 12 / 0.9));
+  opacity: 0.9;
+}
+
+.app-card {
+  background: #fff;
+  border-radius: 20px;
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.4) inset, 0 18px 40px -22px rgb(0 0 0 / 0.65);
+}
+
+/* Inputs and buttons in the app: softer, bigger, with a marigold focus halo. */
+.app-root input:not([type="radio"]):not([type="checkbox"]),
+.app-root select,
+.app-root textarea {
+  border-radius: 12px;
+  border-color: rgb(28 15 31 / 0.28);
+  transition: border-color 160ms, box-shadow 160ms;
+}
+.app-root input:not([type="radio"]):not([type="checkbox"]):focus-visible,
+.app-root select:focus-visible,
+.app-root textarea:focus-visible {
+  border-color: #b3122e;
+  outline: none;
+  box-shadow: 0 0 0 4px rgb(242 162 12 / 0.45);
+}
+.app-root button:not(:disabled),
+.app-root a[href] {
+  transition: transform 160ms, background-color 160ms, box-shadow 160ms;
+}
+.app-btn {
+  background: linear-gradient(180deg, #c3163a, #a30f28);
+  color: #fff;
+  border-radius: 12px;
+  font-weight: 700;
+  box-shadow: 0 6px 16px -8px rgb(179 18 46 / 0.9);
+}
+.app-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  text-decoration: none;
+}
+.app-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+/* Login: floating labels, mode switch, strength bar. */
+.fl {
+  position: relative;
+}
+.fl input {
+  width: 100%;
+  padding: 1.5rem 0.9rem 0.5rem;
+  background: #fff;
+  border: 2px solid rgb(28 15 31 / 0.28);
+  min-height: 3.5rem;
+}
+.fl label {
+  position: absolute;
+  left: 0.95rem;
+  top: 1rem;
+  font-weight: 500;
+  color: #4a3a4d;
+  pointer-events: none;
+  transform-origin: left top;
+  transition: transform 160ms, color 160ms;
+}
+.fl input:focus ~ label,
+.fl input:not(:placeholder-shown) ~ label {
+  transform: translateY(-0.6rem) scale(0.78);
+  color: #8f0f25;
+}
+.fl input[aria-invalid="true"] {
+  border-color: #b3122e;
+}
+.mode-switch {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: #eef0f2;
+  border-radius: 14px;
+  padding: 4px;
+}
+.mode-switch::before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc(50% - 4px);
+  border-radius: 10px;
+  background: #1c0f1f;
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.mode-switch[data-mode="signup"]::before {
+  transform: translateX(100%);
+}
+.mode-switch button {
+  position: relative;
+  z-index: 1;
+  min-height: 44px;
+  font-weight: 700;
+  color: #1c0f1f;
+  transition: color 200ms;
+}
+.mode-switch button[aria-pressed="true"] {
+  color: #fff;
+}
+.strength i {
+  display: block;
+  height: 6px;
+  border-radius: 3px;
+  background: rgb(28 15 31 / 0.14);
+  transition: background-color 200ms;
+}
+.spin {
+  width: 1.1em;
+  height: 1.1em;
+  border-radius: 50%;
+  border: 2px solid rgb(255 255 255 / 0.4);
+  border-top-color: #fff;
+  animation: app-spin 700ms linear infinite;
+}
+@keyframes app-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes app-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+.app-rise {
+  animation: app-rise 600ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-rise,
+  .spin {
+    animation: none;
+  }
+  .app-root * {
+    transition: none !important;
+  }
+}
