@@ -890,7 +890,8 @@ span.mg-contact-phone {
 .mg-petal {
   position: absolute;
   top: 0;
-  left: calc(var(--i) * 9.5cqw + 3cqw);
+  /* fall along the side margins only, never over the text */
+  left: calc(var(--i) * 1.1cqw + 2.5cqw);
   width: 2.2cqw;
   height: 2.8cqw;
   border-radius: 80% 0 80% 0;
@@ -900,6 +901,10 @@ span.mg-contact-phone {
 .mg-page[data-mgm] .mg-end.mg-lit.mg-live .mg-petal {
   animation: mg-fall 7s linear infinite;
   animation-delay: calc(var(--i) * -0.8s);
+}
+.mg-petal:nth-child(even) {
+  left: auto;
+  right: calc(var(--i) * 1.1cqw + 2.5cqw);
 }
 .mg-petal:nth-child(3n) {
   width: 1.8cqw;
@@ -1163,6 +1168,14 @@ span.mg-contact-phone {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   text-shadow: 0 2px 6px rgb(0 0 0 / 0.55);
+  /* own maroon plaque so the ribbon tails never run through the words */
+  position: relative;
+  z-index: 1;
+  padding: 10px 26px 12px;
+  border: 1px solid rgb(243 210 122 / 0.7);
+  border-radius: 999px;
+  background: radial-gradient(ellipse at center, rgb(110 12 28 / 0.96), rgb(70 6 16 / 0.94));
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.45), inset 0 0 0 3px rgb(70 6 16 / 0.9), inset 0 0 0 4px rgb(243 210 122 / 0.35);
   animation: mgo-pulse 2.2s ease-in-out infinite;
 }
 .mgo-hint-ne {
@@ -1174,7 +1187,7 @@ span.mg-contact-phone {
 @keyframes mgo-pulse {
   0%,
   100% {
-    opacity: 0.6;
+    opacity: 0.85;
     transform: scale(0.98);
   }
   50% {
