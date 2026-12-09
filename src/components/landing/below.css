@@ -1171,3 +1171,79 @@
 .fin__stage :is(h2, h3, p) {
   text-shadow: 0 2px 16px rgb(20 10 14 / 0.6);
 }
+
+/* ---------- Chat skin: a night-mode messenger look ---------- */
+/* Black window with a soft violet and pink glow, grey incoming bubbles, gradient outgoing bubbles, round avatars.
+   A generic messenger style: no third-party logo or name. */
+.ck__chat {
+  --cm-grad: linear-gradient(135deg, #1a7dff 0%, #8f3cff 55%, #ff4f8b 100%);
+  border: 1px solid rgb(255 255 255 / 0.1);
+  border-radius: 26px;
+  background:
+    radial-gradient(420px 300px at 100% 0%, rgb(143 60 255 / 0.22), transparent 70%),
+    radial-gradient(380px 280px at 0% 100%, rgb(255 79 139 / 0.16), transparent 70%),
+    #0b0b0f;
+  box-shadow: 0 30px 80px rgb(0 0 0 / 0.45);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, var(--nm-font-body), sans-serif;
+}
+.ck__bar {
+  border-bottom: 1px solid rgb(255 255 255 / 0.08);
+  background: rgb(18 18 24 / 0.92);
+}
+.ck__avatar {
+  position: relative;
+  background: var(--cm-grad);
+  color: #fff;
+}
+.ck__avatar::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 11px;
+  height: 11px;
+  border: 2px solid #121218;
+  border-radius: 50%;
+  background: #31d158;
+}
+.ck__bar-text {
+  flex: 1;
+}
+.ck__bar-icons {
+  display: flex;
+  gap: 18px;
+  flex: none;
+  color: #a46bff;
+}
+.ck__who {
+  color: rgb(255 255 255 / 0.55) !important;
+  font-weight: 500;
+  font-size: 12px;
+}
+.ck__q-wrap {
+  border-radius: 20px 20px 20px 6px;
+  background: #2b2b33;
+}
+.ck__gloss {
+  color: rgb(255 255 255 / 0.62);
+}
+.ck__r {
+  border-radius: 20px 20px 6px 20px;
+  background: var(--cm-grad);
+  box-shadow: 0 8px 22px rgb(143 60 255 / 0.28);
+}
+.ck__r-link {
+  border-left: 0;
+  border-radius: 14px;
+  background: rgb(255 255 255 / 0.16);
+}
+.ck__r-link small {
+  color: rgb(255 255 255 / 0.85);
+}
+.ck__inline {
+  border-radius: 20px;
+}
+.ck.is-pinned .ck__dots i,
+.ck.is-scrub .ck__dots i {
+  background: rgb(255 255 255 / 0.6);
+}

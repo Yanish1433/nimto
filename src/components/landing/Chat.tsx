@@ -102,11 +102,11 @@ export default function Chat() {
           const text = ex.querySelector(".ck__q-text")!;
           const rb = ex.querySelector(".ck__r")!;
           const shift = () => -Math.max(0, ex.offsetTop + ex.offsetHeight - win.clientHeight);
-          tl.to(qb, { autoAlpha: 1, y: 0, duration: 0.25 }, at)
+          tl.fromTo(qb, { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.25 }, at)
             .to(".ck__list", { y: shift, duration: 0.3, ease: "power2.inOut" }, at)
-            .to(dots, { autoAlpha: 0, duration: 0.12 }, at + 0.3)
-            .to(text, { autoAlpha: 1, duration: 0.15 }, at + 0.32)
-            .to(rb, { autoAlpha: 1, y: 0, duration: 0.25 }, at + 0.62)
+            .fromTo(dots, { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.12 }, at + 0.3)
+            .fromTo(text, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.15 }, at + 0.32)
+            .fromTo(rb, { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.25 }, at + 0.62)
             .to(".ck__list", { y: shift, duration: 0.3, ease: "power2.inOut" }, at + 0.62)
             .to(track, { yPercent: -20 * (i + 1), duration: 0.5, ease: "power3.inOut" }, at + 0.7);
         });
@@ -122,17 +122,18 @@ export default function Chat() {
           const pick = (s: string) => ex.querySelector(s)!;
           const tl = gsap.timeline({
             defaults: { ease: "power2.out" },
-            scrollTrigger: { trigger: ex, start: "top 85%", end: "top 40%", scrub: 0.5, invalidateOnRefresh: true },
+            scrollTrigger: { trigger: ex, start: "top 85%", end: "top 40%", scrub: 0.5 },
           });
           gsap.set(pick(".ck__q"), { autoAlpha: 0, x: -28 });
           gsap.set(pick(".ck__q-text"), { autoAlpha: 0 });
           gsap.set(pick(".ck__r"), { autoAlpha: 0, x: 28 });
           gsap.set(pick(".ck__inline"), { autoAlpha: 0, y: 24, scale: 0.94, transformOrigin: "100% 0%" });
-          tl.to(pick(".ck__q"), { autoAlpha: 1, x: 0, duration: 0.25 })
-            .to(pick(".ck__dots"), { autoAlpha: 0, duration: 0.1 }, 0.3)
-            .to(pick(".ck__q-text"), { autoAlpha: 1, duration: 0.15 }, 0.32)
-            .to(pick(".ck__r"), { autoAlpha: 1, x: 0, duration: 0.25 }, 0.5)
-            .to(pick(".ck__inline"), { autoAlpha: 1, y: 0, scale: 1, duration: 0.3, ease: "back.out(1.4)" }, 0.72);
+          // fromTo everywhere: the start state is fixed, so the dots and the text can never both be showing.
+          tl.fromTo(pick(".ck__q"), { autoAlpha: 0, x: -28 }, { autoAlpha: 1, x: 0, duration: 0.25 }, 0)
+            .fromTo(pick(".ck__dots"), { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.1 }, 0.3)
+            .fromTo(pick(".ck__q-text"), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.15 }, 0.4)
+            .fromTo(pick(".ck__r"), { autoAlpha: 0, x: 28 }, { autoAlpha: 1, x: 0, duration: 0.25 }, 0.5)
+            .fromTo(pick(".ck__inline"), { autoAlpha: 0, y: 24, scale: 0.94 }, { autoAlpha: 1, y: 0, scale: 1, duration: 0.3, ease: "back.out(1.4)" }, 0.72);
         });
         gsap.fromTo(
           ".ck__outro",
@@ -171,6 +172,14 @@ export default function Chat() {
                 <span className="ck__bar-text">
                   <b>{group}</b>
                   <small>{members}</small>
+                </span>
+                <span className="ck__bar-icons" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="22" height="22">
+                    <path d="M6.6 10.8a15.5 15.5 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z" fill="currentColor" />
+                  </svg>
+                  <svg viewBox="0 0 24 24" width="24" height="24">
+                    <path d="M15 8.5V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-1.5l5.3 3.2a.5.5 0 0 0 .7-.43V5.73a.5.5 0 0 0-.7-.43z" fill="currentColor" />
+                  </svg>
                 </span>
               </div>
               <div className="ck__win">
