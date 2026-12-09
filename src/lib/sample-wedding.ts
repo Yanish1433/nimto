@@ -192,9 +192,49 @@ const rohanPrerana: Wedding = {
   photos: samplePhotos,
 };
 
+// Mangal (premium). The names, families and numbers are invented; the phone numbers are placeholders on purpose.
+const aryanRiya: Wedding = {
+  slug: "aryan-riya",
+  template: "mangal",
+  couple: {
+    first: { en: "Aryan", ne: "आर्यन" },
+    second: { en: "Riya", ne: "रिया" },
+  },
+  date: { ad: "18 February 2027", bs: "६ फागुन २०८३" },
+  city: "Kathmandu",
+  venue: "Yak & Yeti Hotel, Durbar Marg",
+  mapUrl: "https://maps.google.com/?q=Yak+and+Yeti+Hotel,Kathmandu,Nepal",
+  events: [
+    {
+      id: "vivaha",
+      name: "Subha Vivaha",
+      time: "Thu 18 February, 11:30 AM",
+      venue: "Yak & Yeti Hotel, Durbar Marg",
+      dressCode: "Traditional: sari, daura suruwal or lehenga",
+    },
+    {
+      id: "reception",
+      name: "Reception & Feast",
+      time: "Thu 18 February, 6:00 PM",
+      venue: "Yak & Yeti Hotel, Durbar Marg",
+      dressCode: "Formal evening wear",
+    },
+  ],
+  story: { en: "", ne: "" },
+  info: { title: "", body: "" },
+  photos: samplePhotos,
+  groomParents: { en: "Mr. Suresh & Mrs. Mina Karki", ne: "श्री सुरेश र श्रीमती मीना कार्की" },
+  brideParents: { en: "Mr. Gopal & Mrs. Laxmi Thapa", ne: "श्री गोपाल र श्रीमती लक्ष्मी थापा" },
+  families: { en: "Karki & Thapa Families", ne: "कार्की र थापा परिवार" },
+  contacts: [
+    { name: "Suresh Karki", phone: "+977 98XXXXXXXX" },
+    { name: "Gopal Thapa", phone: "+977 98XXXXXXXX" },
+  ],
+};
+
 // The landing page shows the free sample; getWeddingBySlug looks through both.
 export const sampleWedding = ramSita;
-export const sampleWeddings: Wedding[] = [ramSita, sujanAnjali, bikashSarita, rohanPrerana];
+export const sampleWeddings: Wedding[] = [ramSita, sujanAnjali, bikashSarita, rohanPrerana, aryanRiya];
 
 // The built-in sample for one template, so the landing never depends on list order.
 export function sampleFor(template: Wedding["template"]): Wedding {

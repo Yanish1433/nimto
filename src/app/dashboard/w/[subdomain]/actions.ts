@@ -10,6 +10,7 @@
 //     (0003_publish.sql), which check membership, payment and completeness in the database.
 import { adToBs, BsDateError, formatBsIso } from "../../../../lib/bs-date";
 import {
+  checkContacts,
   checkField,
   EVENT_FIELDS,
   SECTION_FIELDS,
@@ -53,7 +54,7 @@ function fromDbError(error: { code?: string } | null): SaveResult {
 
 // A wedding save also reads back the status: a trigger in 0003_publish.sql takes a published wedding
 // back to draft when its English names or date are cleared, and the editor has to say so.
-async function updateRow(table: "weddings" | Child, id: unknown, patch: Record<string, string | null>): Promise<WeddingSaveResult> {
+async function updateRow(table: "weddings" | Child, id: unknown, patch: Record<string, string | null | { name: string; phone: string }[]>): Promise<WeddingSaveResult> {
   if (typeof id !== "string" || !UUID.test(id)) return NOT_YOURS;
   const supabase = await signedInClient();
   if (!supabase) return SIGNED_OUT;
@@ -76,6 +77,13 @@ async function saveField(table: "weddings" | Child, fields: Parameters<typeof ch
 
 export async function saveWeddingField(weddingId: string, column: string, value: string): Promise<WeddingSaveResult> {
   return saveField("weddings", WEDDING_FIELDS, weddingId, column, value);
+}
+
+// The contact list is one jsonb value, checked as a whole (count, name length, phone shape) like the database does.
+export async function saveWeddingContacts(weddingId: string, contacts: unknown): Promise<WeddingSaveResult> {
+  const check = checkContacts(contacts);
+  if (!check.ok) return { ok: false, error: check.error, retry: false };
+  return updateRow("weddings", weddingId, { contacts: check.value });
 }
 
 export async function saveEventField(eventId: string, column: string, value: string): Promise<SaveResult> {

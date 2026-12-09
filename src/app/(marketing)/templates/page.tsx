@@ -6,8 +6,10 @@ import { weddingHost, weddingUrl } from "@/lib/site";
 import { sampleSlugFor, showcases } from "@/lib/template-showcase";
 import { pickerTemplates } from "@/templates";
 
-// The free designs a new site can pick, in the editor's order.
-const free = pickerTemplates.map((p) => showcases.find((s) => s.templateId === p.id)).filter((s): s is NonNullable<typeof s> => !!s);
+// The free designs a new site can pick, in the editor's order. Premium designs join once they have marketing screenshots.
+const free = pickerTemplates
+  .map((p) => showcases.find((s) => s.templateId === p.id))
+  .filter((s): s is NonNullable<typeof s> => !!s && !s.premium);
 
 export const metadata: Metadata = {
   title: "Wedding website designs: Nimto",

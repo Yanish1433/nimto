@@ -6,7 +6,7 @@ import { sampleSlugFor, showcases } from "./template-showcase";
 // next/font only works inside Next's build; the registry imports the template components.
 vi.mock("next/font/google", () => {
   const font = () => ({ variable: "font-var", className: "font-class" });
-  return { Laila: font, Yatra_One: font, Hind: font, Rozha_One: font, Martel: font, Alex_Brush: font, Great_Vibes: font, Cinzel: font, Cormorant_Garamond: font, Tiro_Devanagari_Hindi: font, Pinyon_Script: font, Italiana: font, Mukta: font, Amita: font };
+  return { Laila: font, Yatra_One: font, Hind: font, Rozha_One: font, Martel: font, Alex_Brush: font, Great_Vibes: font, Cinzel: font, Cormorant_Garamond: font, Tiro_Devanagari_Hindi: font, Pinyon_Script: font, Italiana: font, Mukta: font, Amita: font, Parisienne: font };
 });
 
 const { templates } = await import("../templates");
@@ -27,6 +27,10 @@ describe("showcases", () => {
     }
   });
 
+  it("marks Mangal premium and keeps every other design free", () => {
+    expect(showcases.filter((s) => s.premium).map((s) => s.key)).toEqual(["mangal"]);
+  });
+
   it("has unique keys and real hex colours", () => {
     expect(new Set(showcases.map((s) => s.key)).size).toBe(showcases.length);
     for (const s of showcases) for (const w of s.swatches) expect(w.hex).toMatch(/^#[0-9A-F]{6}$/);
@@ -35,14 +39,16 @@ describe("showcases", () => {
 
 describe("showcase images", () => {
   // The pages render <picture> with an AVIF source and a WebP fallback; both must ship in public/.
+  // The premium designs get their marketing screenshots later, and /templates lists only the free ones until then.
+  const free = showcases.filter((s) => !s.premium);
   const ships = (src: string) => ["avif", "webp"].every((ext) => existsSync(join(process.cwd(), "public", `${src}.${ext}`)));
 
   it("ships each showcase's phone shot as AVIF and WebP", () => {
-    for (const s of showcases) expect(ships(s.shot), s.shot).toBe(true);
+    for (const s of free) expect(ships(s.shot), s.shot).toBe(true);
   });
 
   it("ships a laptop shot for every built template, as /templates shows one", () => {
-    for (const s of showcases.filter((x) => x.templateId)) {
+    for (const s of free.filter((x) => x.templateId)) {
       expect(ships(`/marketing/${s.key}-laptop`), s.key).toBe(true);
     }
   });

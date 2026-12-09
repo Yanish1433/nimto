@@ -43,7 +43,33 @@ describe("weddingFromRow", () => {
       story: { en: "We met in Pokhara.", ne: "हामी पोखरामा भेटियौं।" },
       info: { title: "Getting there", body: "Parking is free." },
       photos: { cover: null, gallery: [] },
+      groomParents: { en: "", ne: "" },
+      brideParents: { en: "", ne: "" },
+      families: { en: "", ne: "" },
+      contacts: [],
     });
+  });
+
+  it("maps the Mangal card text and round-trips contacts, keeping only well-formed pairs", () => {
+    const wedding = weddingFromRow({
+      ...full,
+      template: "mangal",
+      groom_parents_en: "Mr. A & Mrs. B Karki",
+      groom_parents_ne: "श्री ए र श्रीमती बी कार्की",
+      bride_parents_en: "Mr. C & Mrs. D Thapa",
+      bride_parents_ne: null,
+      families_en: "Karki & Thapa Families",
+      contacts: [{ name: "Hari", phone: "+977 9812345678" }, { name: 5, phone: "x" }, null, { name: "No phone", phone: " " }, { name: "Gita", phone: "9712345678" }],
+    });
+    expect(wedding.template).toBe("mangal");
+    expect(wedding.groomParents).toEqual({ en: "Mr. A & Mrs. B Karki", ne: "श्री ए र श्रीमती बी कार्की" });
+    expect(wedding.brideParents).toEqual({ en: "Mr. C & Mrs. D Thapa", ne: "" });
+    expect(wedding.families).toEqual({ en: "Karki & Thapa Families", ne: "" });
+    expect(wedding.contacts).toEqual([{ name: "Hari", phone: "+977 9812345678" }, { name: "Gita", phone: "9712345678" }]);
+  });
+
+  it("treats a contacts value that is not a list as no contacts", () => {
+    for (const contacts of [null, undefined, "x", {}, 3]) expect(weddingFromRow({ ...full, contacts }).contacts).toEqual([]);
   });
 
   it("maps photos: the cover, and the gallery in order; none means empty slots", () => {

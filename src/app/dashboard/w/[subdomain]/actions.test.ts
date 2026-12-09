@@ -6,6 +6,7 @@ import {
   moveEvent,
   saveEventField,
   saveSectionField,
+  saveWeddingContacts,
   saveWeddingDate,
   saveWeddingField,
   setWeddingStatus,
@@ -78,6 +79,26 @@ describe("editor Server Actions", () => {
     const calls = fakeClient();
     expect(await saveWeddingField(WID, "city", " Pokhara ")).toEqual({ ok: true });
     expect(writes(calls)).toEqual([{ table: "weddings", op: "update", payload: { city: "Pokhara" }, filters: [["id", WID]] }]);
+  });
+
+  it("save the Mangal card text as ordinary allow-listed columns", async () => {
+    const calls = fakeClient();
+    expect(await saveWeddingField(WID, "families_en", " Karki & Thapa Families ")).toEqual({ ok: true });
+    expect(writes(calls)).toEqual([{ table: "weddings", op: "update", payload: { families_en: "Karki & Thapa Families" }, filters: [["id", WID]] }]);
+    expect(await saveWeddingField(WID, "groom_parents_en", "x".repeat(161))).toMatchObject({ ok: false, retry: false });
+  });
+
+  it("save the contacts as one checked list, and refuse a bad one before writing", async () => {
+    let calls = fakeClient();
+    const contacts = [{ name: " Hari ", phone: "+977 9812345678" }];
+    expect(await saveWeddingContacts(WID, contacts)).toEqual({ ok: true });
+    expect(writes(calls)).toEqual([
+      { table: "weddings", op: "update", payload: { contacts: [{ name: "Hari", phone: "+977 9812345678" }] }, filters: [["id", WID]] },
+    ]);
+    calls = fakeClient();
+    expect(await saveWeddingContacts(WID, [{ name: "Hari", phone: "call me" }])).toMatchObject({ ok: false, retry: false });
+    expect(await saveWeddingContacts(WID, "nope")).toMatchObject({ ok: false, retry: false });
+    expect(writes(calls)).toEqual([]);
   });
 
   it("report the status a wedding save left the wedding in (a cleared name or date takes it offline)", async () => {

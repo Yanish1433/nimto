@@ -30,6 +30,7 @@ import type {
   WeddingSaveResult,
 } from "./editor-types";
 import { EventsEditor, SectionsEditor } from "./lists";
+import { MangalFields } from "./mangal-fields";
 import { PhotosEditor } from "./photos";
 import "../../../app.css";
 import {
@@ -220,7 +221,11 @@ export function EditorView({
           />
         </Card>
 
-        <Card title="Photos" id="photos" step={4}>
+        <Card title="Families and contacts" id="families" step={4}>
+          <MangalFields weddingId={wedding.id} initial={wedding} />
+        </Card>
+
+        <Card title="Photos" id="photos" step={5}>
           <PhotosEditor
             weddingId={wedding.id}
             initial={wedding.photos ?? []}
@@ -228,11 +233,11 @@ export function EditorView({
           />
         </Card>
 
-        <Card title="Events" id="events" step={5}>
+        <Card title="Events" id="events" step={6}>
           <EventsEditor weddingId={wedding.id} initial={wedding.events} />
         </Card>
 
-        <Card title="Story and info" id="sections" step={6}>
+        <Card title="Story and info" id="sections" step={7}>
           <SectionsEditor weddingId={wedding.id} initial={wedding.sections} />
         </Card>
 

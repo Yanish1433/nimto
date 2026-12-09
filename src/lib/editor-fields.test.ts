@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkField, EVENT_FIELDS, SECTION_FIELDS, WEDDING_FIELDS } from "./editor-fields";
+import { checkContacts, checkField, EVENT_FIELDS, SECTION_FIELDS, WEDDING_FIELDS } from "./editor-fields";
 
 describe("checkField", () => {
   it("never allows a column off the list", () => {
@@ -16,7 +16,10 @@ describe("checkField", () => {
 
   it("allows exactly the editor's columns", () => {
     expect(Object.keys(WEDDING_FIELDS).sort()).toEqual(
-      ["city", "contact", "couple_first_en", "couple_first_ne", "couple_second_en", "couple_second_ne", "language_default", "map_url", "venue"],
+      [
+        "bride_parents_en", "bride_parents_ne", "city", "contact", "couple_first_en", "couple_first_ne", "couple_second_en", "couple_second_ne",
+        "families_en", "families_ne", "groom_parents_en", "groom_parents_ne", "language_default", "map_url", "venue",
+      ],
     );
     expect(Object.keys(EVENT_FIELDS).sort()).toEqual(["dress_code", "map_url", "name", "starts_at", "venue"]);
     expect(Object.keys(SECTION_FIELDS).sort()).toEqual(["body_en", "body_ne", "title"]);
@@ -33,6 +36,10 @@ describe("checkField", () => {
     [WEDDING_FIELDS, "city", 120],
     [WEDDING_FIELDS, "venue", 120],
     [WEDDING_FIELDS, "contact", 40],
+    [WEDDING_FIELDS, "groom_parents_en", 160],
+    [WEDDING_FIELDS, "bride_parents_ne", 160],
+    [WEDDING_FIELDS, "families_en", 120],
+    [WEDDING_FIELDS, "families_ne", 120],
     [EVENT_FIELDS, "name", 80],
     [EVENT_FIELDS, "venue", 120],
     [EVENT_FIELDS, "dress_code", 120],
@@ -88,5 +95,26 @@ describe("checkField", () => {
     expect(checkField(EVENT_FIELDS, "starts_at", "2027-04-21T16:00")).toEqual({ ok: true, column: "starts_at", value: "2027-04-21T10:15:00.000Z" });
     expect(checkField(EVENT_FIELDS, "starts_at", "")).toEqual({ ok: true, column: "starts_at", value: null });
     expect(checkField(EVENT_FIELDS, "starts_at", "next week").ok).toBe(false);
+  });
+});
+
+describe("checkContacts", () => {
+  it("accepts a few well-formed contacts and trims them", () => {
+    expect(checkContacts([{ name: " Suresh ", phone: " +977 9812345678 " }])).toEqual({ ok: true, value: [{ name: "Suresh", phone: "+977 9812345678" }] });
+    expect(checkContacts([])).toEqual({ ok: true, value: [] });
+  });
+  it("drops an empty row, but not a half-filled one", () => {
+    expect(checkContacts([{ name: "", phone: "" }])).toEqual({ ok: true, value: [] });
+    expect(checkContacts([{ name: "Hari", phone: "" }]).ok).toBe(false);
+  });
+  it("refuses more than six, a long name, a bad number and anything that is not a list of pairs", () => {
+    const one = { name: "A", phone: "+977 9812345678" };
+    expect(checkContacts(Array(6).fill(one)).ok).toBe(true);
+    expect(checkContacts(Array(7).fill(one)).ok).toBe(false);
+    expect(checkContacts([{ name: "x".repeat(61), phone: one.phone }]).ok).toBe(false);
+    for (const phone of ["12345", "+977 98XXXXXXXX", "javascript:1", "9".repeat(17), "+977-9812345678"]) {
+      expect(checkContacts([{ name: "A", phone }]).ok, phone).toBe(false);
+    }
+    for (const bad of [null, "x", {}, [null], [{ name: 1, phone: "+977 9812345678" }], [{ name: "A" }]]) expect(checkContacts(bad).ok).toBe(false);
   });
 });

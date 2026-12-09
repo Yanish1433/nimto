@@ -89,6 +89,24 @@ export const showcases: Showcase[] = [
     shotAlt: "The Gulab Arch design on a phone: a white scalloped arch with gold filigree and rani-pink roses on deep rose",
   },
   {
+    key: "mangal",
+    name: "Mangal",
+    templateId: "mangal",
+    premium: true,
+    signature: "A maroon and gold Ganesh card: peacocks, bells and Himalaya in a lattice frame, with the names in gold script.",
+    fonts: ["Parisienne", "Cormorant Garamond", "Tiro Devanagari Hindi"],
+    swatches: [
+      { name: "Maroon", hex: "#7D0F1E" },
+      { name: "Deep maroon", hex: "#5E0A16" },
+      { name: "Gold", hex: "#E2B257" },
+      { name: "Light gold", hex: "#F3D891" },
+      { name: "Marigold", hex: "#F29A1C" },
+    ],
+    // The marketing screenshots for the premium designs come later; /templates lists only the free ones until then.
+    shot: "/marketing/mangal-phone",
+    shotAlt: "The Mangal design on a phone: a maroon card with a gold Ganesh, peacocks and the names in gold script",
+  },
+  {
     key: "lokta",
     name: "Lokta",
     premium: false,

@@ -49,6 +49,15 @@ describe("getWeddingBySlug", () => {
     expect((await getWeddingBySlug("bikash-sarita"))?.template).toBe("chameli");
     expect((await getWeddingBySlug("rohan-prerana"))?.template).toBe("gulab");
   });
+  it("returns the Mangal sample, and no other sample carries the Mangal-only fields", async () => {
+    const mangal = await getWeddingBySlug("aryan-riya");
+    expect(mangal?.template).toBe("mangal");
+    expect(mangal?.contacts?.length).toBeGreaterThan(0);
+    for (const slug of ["ram-sita", "sujan-anjali", "bikash-sarita", "rohan-prerana"]) {
+      const w = await getWeddingBySlug(slug);
+      expect([w?.groomParents, w?.brideParents, w?.families, w?.contacts], slug).toEqual([undefined, undefined, undefined, undefined]);
+    }
+  });
   it("returns null for an unknown slug", async () => {
     expect(await getWeddingBySlug("nobody-here")).toBeNull();
     expect(await getWeddingBySlug("")).toBeNull();

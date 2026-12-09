@@ -43,7 +43,7 @@ export default async function PreviewPage({ params }: PageProps<"/dashboard/w/[s
   return (
     <>
       <PreviewBar subdomain={data.subdomain} published={data.status === "published"} />
-      <Template wedding={wedding} />
+      <Template wedding={wedding} preview />
     </>
   );
 }
