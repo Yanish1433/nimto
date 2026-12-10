@@ -74,7 +74,11 @@ export default function SiteHeader() {
           aria-controls="mk-menu"
           onClick={() => setOpen((v) => !v)}
         >
-          {open ? t.nav.close : t.nav.menu}
+          {/* Icon below 390px, where the word does not fit; the word stays as the accessible name. */}
+          <svg className="mk-nav__icon" aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+            <path d={open ? "M5 5l10 10M15 5L5 15" : "M3 5h14M3 10h14M3 15h14"} />
+          </svg>
+          <span className="mk-nav__word">{open ? t.nav.close : t.nav.menu}</span>
         </button>
       </div>
       <div id="mk-menu" className="mk-menu" hidden={!open} onClick={() => setOpen(false)}>

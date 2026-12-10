@@ -107,6 +107,31 @@
 .mk-nav__toggle {
   min-width: 88px;
 }
+.mk-nav__icon {
+  display: none;
+}
+/* Narrow phones: tighter gaps and a 44px icon button, so logo, language and menu fit at 320. */
+@media (max-width: 389.98px) {
+  .mk-nav__row {
+    gap: var(--nm-s-3);
+  }
+  .mk-nav .mk-nav__toggle {
+    width: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+  }
+  .mk-nav__icon {
+    display: block;
+  }
+  .mk-nav__word {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
 .mk-menu {
   position: fixed;
   inset: var(--nm-nav) 0 0;
