@@ -1,6 +1,6 @@
 /* Lokta (premium): a Newari carved window on deep green, lettered in gold. Recreated from the printed card.
    Inside the card every size is written in reference-card pixels: var(--r) is one pixel of the 756px wide
-   original, so the whole composition scales as one piece. On wide screens the card is a 480px column.
+   original, so the whole composition scales as one piece. On wide screens the card is a 640px column.
    Colours: green #173a2b to #0f2a1f, sal wood #4a2d1c to #24160d, brass #b8893c, gold #fbe9a8 / #e5bd62,
    marigold #f29a1c. Everything is scoped under .lkp-page. */
 
@@ -30,13 +30,16 @@
 .lkp-w {
   position: relative;
   z-index: 1;
-  max-width: 480px;
+  max-width: 640px;
   margin: 0 auto;
   container-type: inline-size;
 }
 @media (min-width: 700px) {
   .lkp-w {
-    padding-block: 1.5rem 0.5rem;
+    padding-block: 2.5rem 0.5rem;
+  }
+  .lkp-w .lkp {
+    box-shadow: 0 0 0 1px rgb(184 137 60 / 0.4), 0 18px 60px rgb(3 12 8 / 0.65), 0 0 90px rgb(184 137 60 / 0.16);
   }
 }
 
@@ -486,7 +489,7 @@
 
 .lkp-more {
   padding: 0 8cqw 2rem;
-  font-size: clamp(15px, 4.2cqw, 19px);
+  font-size: clamp(15px, 4.2cqw, 27px);
   line-height: 1.5;
 }
 .lkp-swag {
@@ -498,7 +501,7 @@
 }
 .lkp-heading h2 {
   display: inline-block;
-  font-size: clamp(23px, 6.4cqw, 30px);
+  font-size: clamp(23px, 6.4cqw, 41px);
   font-weight: 700;
   line-height: 1.5;
 }
@@ -527,7 +530,7 @@
 }
 .lkp-event h3 {
   display: inline-block;
-  font-size: clamp(20px, 5.4cqw, 26px);
+  font-size: clamp(20px, 5.4cqw, 35px);
   font-weight: 700;
   line-height: 1.5;
 }
@@ -566,7 +569,7 @@
   --tp-g-row: 38cqw;
   --tp-g-shadow: 0 5px 14px rgb(0 0 0 / 0.4);
 }
-/* The shared grid goes to 12 columns at 1024px of screen; this card is a phone-width column at every size. */
+/* The shared grid goes to 12 columns at 1024px of screen; this card is one narrow column at every size. */
 @media (min-width: 1024px) {
   .lkp-gallery .tp-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -580,7 +583,7 @@
 .lkp-venue-name {
   margin-top: 3cqw !important;
   color: #fbe9a8;
-  font-size: clamp(18px, 5cqw, 24px);
+  font-size: clamp(18px, 5cqw, 32px);
   font-weight: 700;
 }
 .lkp-button {
@@ -609,7 +612,7 @@
 }
 .lkp-info h3 {
   display: inline-block;
-  font-size: clamp(18px, 5cqw, 24px);
+  font-size: clamp(18px, 5cqw, 32px);
   font-weight: 700;
 }
 .lkp-contacts {
@@ -925,7 +928,7 @@ span.lkp-contact-phone {
   box-shadow: 0 0 0 4px #3a2416, 0 8px 20px rgb(0 0 0 / 0.45);
   text-align: center;
   font-family: var(--font-vibes), "Great Vibes", cursive;
-  font-size: clamp(24px, 7.4cqw, 38px);
+  font-size: clamp(24px, min(7.4cqw, 9.7cqh), 48px);
   line-height: 1.4;
   color: #fbe9a8;
 }
@@ -1009,7 +1012,7 @@ span.lkp-contact-phone {
   text-align: center;
   font-family: var(--font-cormorant), Georgia, serif;
   font-weight: 700;
-  font-size: clamp(17px, 4.8cqw, 22px);
+  font-size: clamp(17px, min(4.8cqw, 5.6cqh), 31px);
   letter-spacing: 0.04em;
   animation: lkp-o-pulse 2.2s ease-in-out infinite;
 }
