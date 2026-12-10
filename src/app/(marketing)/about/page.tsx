@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { CeremonyTags, PostedEnvelope, PrintedCards, RouteLeg, WaxSeal } from "@/components/marketing/PostalArt";
 import { weddingHost } from "@/lib/site";
+import "@/components/marketing/about-contact.css";
 
 export const metadata: Metadata = {
   title: "About Nimto: one link for a Nepali wedding",
@@ -13,22 +15,27 @@ export const metadata: Metadata = {
 // TODO(captain): add a short paragraph in your own words on who makes Nimto and why, if you want one.
 export default function AboutPage() {
   return (
-    <>
-      <section className="mk-page-head" aria-labelledby="about-title">
-        <div className="nm-wrap">
-          <h1 id="about-title" className="mk-page-head__title nm-enter">
-            Nimto puts a Nepali wedding on one link
-          </h1>
-          <p className="mk-page-head__lead nm-enter">
-            A nimto is the invitation card a family sends for a wedding. Nimto keeps that card and adds what paper
-            cannot do: every ceremony in one place, and soon a way to know who is coming.
-          </p>
+    <div className="ac-page">
+      <section className="ac-head" aria-labelledby="about-title">
+        <div className="nm-wrap ac-grid ac-grid--head">
+          <div>
+            <h1 id="about-title" className="ac-head__title nm-enter">
+              Nimto puts a Nepali wedding on one link
+            </h1>
+            <p className="ac-head__lead nm-enter">
+              A nimto is the invitation card a family sends for a wedding. Nimto keeps that card and adds what paper
+              cannot do: every ceremony in one place, and soon a way to know who is coming.
+            </p>
+          </div>
+          <PostedEnvelope marks={["Doha", "Sydney", "Dallas"]} />
         </div>
       </section>
 
-      <section className="mk-band mk-surface" aria-labelledby="about-cards">
-        <div className="nm-wrap">
-          <div className="mk-prose">
+      <RouteLeg id="ac-leg-1" from={75} to={25} />
+
+      <section className="ac-band" aria-labelledby="about-cards">
+        <div className="nm-wrap ac-grid ac-grid--flip">
+          <div className="ac-prose">
             <h2 id="about-cards">Printed cards travel slowly</h2>
             <p>
               Cards are printed weeks ahead, carried from house to house, and posted or photographed for relatives in
@@ -39,12 +46,15 @@ export default function AboutPage() {
               place and guest list, and a single card rarely fits them all.
             </p>
           </div>
+          <PrintedCards />
         </div>
       </section>
 
-      <section className="mk-band" aria-labelledby="about-link">
-        <div className="nm-wrap">
-          <div className="mk-prose">
+      <RouteLeg id="ac-leg-2" from={25} to={75} />
+
+      <section className="ac-band" aria-labelledby="about-link">
+        <div className="nm-wrap ac-grid">
+          <div className="ac-prose">
             <h2 id="about-link">One link holds every ceremony</h2>
             <p>
               Each couple claims an address like {weddingHost("ram-sita")} and fills in each ceremony with its time,
@@ -52,22 +62,28 @@ export default function AboutPage() {
               Nepali. Publishing opens soon; then the link opens straight from WhatsApp.
             </p>
           </div>
+          <CeremonyTags names={["Haldi", "Mehendi", "Janti", "Reception"]} />
         </div>
       </section>
 
-      <section className="mk-band mk-surface" aria-labelledby="about-start">
+      <RouteLeg id="ac-leg-3" from={75} to={50} />
+
+      <section className="ac-band ac-band--last" aria-labelledby="about-start">
         <div className="nm-wrap">
-          <div className="mk-prose">
-            <h2 id="about-start">Start tonight</h2>
-            <p>It is free to start, and nobody sees your page until you publish it.</p>
-            <p>
-              <Link href="/login" className="nm-btn nm-btn--primary">
-                Make your nimto
-              </Link>
-            </p>
+          <div className="ac-start">
+            <div className="ac-prose">
+              <h2 id="about-start">Start tonight</h2>
+              <p>It is free to start, and nobody sees your page until you publish it.</p>
+              <p>
+                <Link href="/login" className="nm-btn nm-btn--primary">
+                  Make your nimto
+                </Link>
+              </p>
+            </div>
+            <WaxSeal />
           </div>
         </div>
       </section>
-    </>
+    </div>
   );
 }
