@@ -180,7 +180,7 @@ if (report) {
     .toFile(`${report}/art-contact-sheet.png`);
 
   // Each tile 2x2 at the size the CSS draws it on a 640px card.
-  const css = { "brocade-blue": 27, "border-red": 20, "ivory-paper": 40 };
+  const css = { "brocade-blue": 46, "border-red": 36, "ivory-paper": 40 };
   const comps = [];
   let x = 0;
   for (const [name, cqw] of Object.entries(css)) {
@@ -189,5 +189,5 @@ if (report) {
     for (const [i, j] of [[0, 0], [1, 0], [0, 1], [1, 1]]) comps.push({ input: one, left: x + i * px, top: j * px });
     x += px * 2 + 20;
   }
-  await sharp({ create: { width: x, height: 2 * Math.round(6.4 * 40), channels: 3, background: "#ffffff" } }).composite(comps).png().toFile(`${report}/tile-check.png`);
+  await sharp({ create: { width: x, height: 2 * Math.round(6.4 * 46), channels: 3, background: "#ffffff" } }).composite(comps).png().toFile(`${report}/tile-check.png`);
 }

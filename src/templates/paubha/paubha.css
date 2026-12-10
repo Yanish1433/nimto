@@ -110,7 +110,7 @@
   position: relative;
   margin: 0 2.5cqw;
   container-type: inline-size;
-  background: #1f3c88 url("/templates/paubha/brocade-blue.webp") 0 0 / 27% auto;
+  background: #1f3c88 url("/templates/paubha/brocade-blue.webp") 0 0 / 46% auto;
   box-shadow: 0 6px 24px rgb(74 35 24 / 0.22);
 }
 .pbh-first {
@@ -120,7 +120,7 @@
   padding: 0 4.5cqw 6cqw;
 }
 .pbh-red {
-  background: #b8322a url("/templates/paubha/border-red.webp") 0 0 / 20cqw auto;
+  background: #b8322a url("/templates/paubha/border-red.webp") 0 0 / 36cqw auto;
   border: 1px solid #d4a43a;
   box-shadow: 0 0 0 1px #6d4a12;
 }
@@ -556,7 +556,7 @@
   box-shadow: none;
 }
 .pbh:is([data-pb="closed"], [data-pb="opening"]) .pbh-first {
-  background: #1f3c88 url("/templates/paubha/brocade-blue.webp") 0 0 / 27% auto;
+  background: #1f3c88 url("/templates/paubha/brocade-blue.webp") 0 0 / 46% auto;
   clip-path: inset(0 0 calc((1 - var(--pb-roll, 0)) * 100%) 0);
 }
 .pbh:is([data-pb="closed"], [data-pb="opening"]) :is(.pbh-more, .pbh-rod-bottom, .pbh-made, .tp-lang) {
@@ -578,7 +578,7 @@
   margin: 0 2.5cqw;
   background:
     linear-gradient(rgb(10 14 40 / 0.65), rgb(255 235 180 / 0.3) 42%, rgb(10 14 40 / 0.7)),
-    #1f3c88 url("/templates/paubha/brocade-blue.webp") 0 calc(var(--pb-roll, 0) * 60cqw) / 27% auto;
+    #1f3c88 url("/templates/paubha/brocade-blue.webp") 0 calc(var(--pb-roll, 0) * 60cqw) / 46% auto;
 }
 .pbh[data-pb="opening"] .pbh-roller {
   animation: pbh-away 0.2s 2.6s ease-in both;
