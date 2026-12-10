@@ -312,9 +312,56 @@ const nabinAsmita: Wedding = {
   ],
 };
 
+// Premium Paubha. Invented people, venue and numbers.
+const rojanPema: Wedding = {
+  slug: "rojan-pema-demo",
+  template: "paubha",
+  couple: {
+    first: { en: "Rojan", ne: "रोजन" },
+    second: { en: "Pema", ne: "पेमा" },
+  },
+  date: { ad: "29 November 2027", bs: "१४ मंसिर २०८४" },
+  city: "Patan",
+  venue: "Sunakothi Garden",
+  mapUrl: "https://maps.google.com/?q=Patan+Durbar+Square,Lalitpur,Nepal",
+  events: [
+    {
+      id: "gwaye",
+      name: "Gwaye (betel nut offering)",
+      time: "Sat 27 November, 10:00 AM",
+      venue: "Pema's home, Patan",
+      dressCode: "Red",
+    },
+    {
+      id: "vivaha",
+      name: "Wedding ceremony",
+      time: "Mon 29 November, 11:00 AM",
+      venue: "Sunakothi Garden, Patan",
+      dressCode: "Traditional: haku patasi, sari or daura suruwal",
+    },
+    {
+      id: "bhoj",
+      name: "Bhoj (reception feast)",
+      time: "Tue 30 November, 5:00 PM",
+      venue: "Sunakothi Garden, Patan",
+      dressCode: "",
+    },
+  ],
+  story: { en: "We met in a lamp-maker's lane in Patan, both pretending to know which lamp we wanted.", ne: "पाटनको पानस बनाउने गल्लीमा हाम्रो भेट भयो, कुन पानस लिने थाहा भएझैँ गर्दै।" },
+  info: { title: "", body: "" },
+  photos: samplePhotos,
+  groomParents: { en: "Mr. Suresh & Mrs. Kamala Shakya", ne: "श्री सुरेश तथा श्रीमती कमला शाक्य" },
+  brideParents: { en: "Mr. Dinesh & Mrs. Rita Bajracharya", ne: "श्री दिनेश तथा श्रीमती रिता बज्राचार्य" },
+  families: { en: "Shakya & Bajracharya Families", ne: "शाक्य तथा बज्राचार्य परिवार" },
+  contacts: [
+    { name: "Suresh Shakya", phone: "+977 98XXXXXXXX" },
+    { name: "Dinesh Bajracharya", phone: "+977 98XXXXXXXX" },
+  ],
+};
+
 // The landing page shows the free sample; getWeddingBySlug looks through both.
 export const sampleWedding = ramSita;
-export const sampleWeddings: Wedding[] = [ramSita, sujanAnjali, bikashSarita, rohanPrerana, aryanRiya, sabinElina, nabinAsmita];
+export const sampleWeddings: Wedding[] = [ramSita, sujanAnjali, bikashSarita, rohanPrerana, aryanRiya, sabinElina, nabinAsmita, rojanPema];
 
 // The built-in sample for one template, so the landing never depends on list order.
 export function sampleFor(template: Wedding["template"]): Wedding {

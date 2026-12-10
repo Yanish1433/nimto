@@ -6,7 +6,7 @@ import { sampleSlugFor, showcases } from "./template-showcase";
 // next/font only works inside Next's build; the registry imports the template components.
 vi.mock("next/font/google", () => {
   const font = () => ({ variable: "font-var", className: "font-class" });
-  return { Laila: font, Yatra_One: font, Hind: font, Rozha_One: font, Martel: font, Alex_Brush: font, Great_Vibes: font, Cinzel: font, Cormorant_Garamond: font, Tiro_Devanagari_Hindi: font, Pinyon_Script: font, Italiana: font, Mukta: font, Amita: font, Parisienne: font, Kalam: font, Kaushan_Script: font, Lora: font };
+  return { Laila: font, Yatra_One: font, Hind: font, Rozha_One: font, Martel: font, Alex_Brush: font, Great_Vibes: font, Cinzel: font, Cormorant_Garamond: font, Tiro_Devanagari_Hindi: font, Pinyon_Script: font, Italiana: font, Mukta: font, Amita: font, Parisienne: font, Kalam: font, Kaushan_Script: font, Lora: font, Allura: font, Noto_Serif_Devanagari: font, EB_Garamond: font };
 });
 
 const { templates } = await import("../templates");
@@ -27,8 +27,8 @@ describe("showcases", () => {
     }
   });
 
-  it("marks Mangal, Lokta and Mithila premium and keeps every other design free", () => {
-    expect(showcases.filter((s) => s.premium).map((s) => s.key)).toEqual(["mangal", "lokta", "mithila"]);
+  it("marks Mangal, Lokta, Mithila and Paubha premium and keeps every other design free", () => {
+    expect(showcases.filter((s) => s.premium).map((s) => s.key)).toEqual(["mangal", "lokta", "mithila", "paubha"]);
   });
 
   it("has unique keys and real hex colours", () => {

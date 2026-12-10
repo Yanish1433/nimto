@@ -140,6 +140,23 @@ export const showcases: Showcase[] = [
     shotAlt: "The Mithila design on a phone: a folk painting on paper with a smiling sun, two peacocks and fish around an arch holding the names in script",
   },
   {
+    key: "paubha",
+    name: "Paubha",
+    templateId: "paubha",
+    premium: true,
+    signature: "A Newari thangka on a hanging scroll: the Buddha in a lotus mandala with clouds and auspicious symbols, unrolling when you tap it.",
+    fonts: ["Allura", "EB Garamond", "Noto Serif Devanagari"],
+    swatches: [
+      { name: "Lapis", hex: "#1F3C88" },
+      { name: "Cinnabar", hex: "#B8322A" },
+      { name: "Malachite", hex: "#2F7A5A" },
+      { name: "Gold", hex: "#D4A43A" },
+      { name: "Ivory", hex: "#F6EEDC" },
+    ],
+    shot: "/marketing/paubha-phone",
+    shotAlt: "The Paubha design on a phone: a hanging thangka scroll with the Buddha in a flaming lotus mandala on deep blue, above the names in gold script",
+  },
+  {
     key: "janti",
     name: "Janti",
     premium: false,

@@ -1,4 +1,4 @@
--- RLS proof for 0001_weddings.sql, 0002_content_limits.sql, 0003_publish.sql, 0004_photos.sql, 0005_free_templates.sql, 0006_photo_bucket.sql, 0009_premium_lokta.sql and 0010_premium_mithila.sql. Paste into
+-- RLS proof for 0001_weddings.sql, 0002_content_limits.sql, 0003_publish.sql, 0004_photos.sql, 0005_free_templates.sql, 0006_photo_bucket.sql, 0009_premium_lokta.sql, 0010_premium_mithila.sql and 0011_premium_paubha.sql. Paste into
 -- Supabase > SQL Editor > Run (after all the migrations).
 -- Returns one row per check; every `pass` must be true.
 --
@@ -411,6 +411,32 @@ begin
     exception when others then null; -- recorded as false below
     end;
     names := array_append(names, 'a paid wedding can set mithila'); results := array_append(results, n = 1);
+    perform set_config('role', admin_role, true);
+    update public.weddings set is_paid = false where id = wid;
+    perform set_config('role', 'authenticated', true);
+    perform set_config('request.jwt.claims', owner_claims, true);
+
+    -- 0011: paubha is premium. Unpaid: refused with P0001 and the template stays. Paid: allowed.
+    denied := false;
+    begin
+      perform public.set_wedding_template(wid, 'paubha');
+    exception when sqlstate 'P0001' then denied := true;
+    end;
+    select count(*) into n from public.weddings where id = wid and template = 'sindoor' and not is_paid;
+    names := array_append(names, 'an unpaid wedding cannot set the premium paubha'); results := array_append(results, denied and n = 1);
+
+    perform set_config('role', admin_role, true);
+    update public.weddings set is_paid = true where id = wid;
+    perform set_config('role', 'authenticated', true);
+    perform set_config('request.jwt.claims', owner_claims, true);
+    n := 0;
+    begin
+      perform public.set_wedding_template(wid, 'paubha');
+      select count(*) into n from public.weddings where id = wid and template = 'paubha';
+      perform public.set_wedding_template(wid, 'sindoor');
+    exception when others then null; -- recorded as false below
+    end;
+    names := array_append(names, 'a paid wedding can set paubha'); results := array_append(results, n = 1);
     perform set_config('role', admin_role, true);
     update public.weddings set is_paid = false where id = wid;
     perform set_config('role', 'authenticated', true);

@@ -117,7 +117,7 @@ const en: LandingCopy = {
   },
   designs: {
     eyebrow: "Designs",
-    title: "Six designs, ready to open.",
+    title: "Seven designs, ready to open.",
     sub: "Each one is a full wedding site. Open it, then make it yours.",
     open: "Open the sample",
     items: [
@@ -127,6 +127,7 @@ const en: LandingCopy = {
       { name: "Mangal · Premium", note: "Maroon and gold: Lord Ganesh, peacocks and temple bells, with doors that open on tap." },
       { name: "Lokta · Premium", note: "Deep green and carved sal wood: a Newari temple gateway, marigolds and a lamp that lights on tap." },
       { name: "Mithila · Premium", note: "Bright Janakpur folk art: sun, peacocks and the wedding fish, painted in as you open it." },
+      { name: "Paubha · Premium", note: "A Newari thangka scroll in lapis and gold: the Buddha in a lotus mandala, unrolling as you open it." },
     ],
   },
   plans: {
@@ -233,7 +234,7 @@ const ne: LandingCopy = {
   },
   designs: {
     eyebrow: "डिजाइन",
-    title: "छवटा डिजाइन, खोलेर हेर्न तयार।",
+    title: "सातवटा डिजाइन, खोलेर हेर्न तयार।",
     sub: "प्रत्येक पूरा बिहेको वेबसाइट हो। खोल्नुहोस्, अनि आफ्नो बनाउनुहोस्।",
     open: "नमुना खोल्नुहोस्",
     items: [
@@ -243,6 +244,7 @@ const ne: LandingCopy = {
       { name: "मङ्गल · प्रिमियम", note: "मरुन र सुनौलो: गणेश, मयूर र मन्दिरका घण्टी, थिच्दा खुल्ने ढोकासहित।" },
       { name: "लोक्ता · प्रिमियम", note: "गाढा हरियो र कुँदिएको सालको काठ: नेवारी मन्दिरको ढोका, सयपत्री र थिच्दा बल्ने सुकुण्डा।" },
       { name: "मिथिला · प्रिमियम", note: "जनकपुरको रङ्गीन मिथिला कला: सूर्य, मयूर र विवाहको माछा, खोल्दा आफैँ रङ्गिन्छ।" },
+      { name: "पौभा · प्रिमियम", note: "लाजवर्द र सुनौलो नेवारी पौभा: कमल मण्डलमा बुद्ध, खोल्दा बेरिएको पौभा खुल्छ।" },
     ],
   },
   plans: {
