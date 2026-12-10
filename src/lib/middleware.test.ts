@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { middleware } from "../middleware";
+import { config, middleware } from "../middleware";
 
 // The client factory is mocked and fetch fails the test: nothing here reaches Supabase or the network.
 vi.mock("@supabase/ssr", () => ({ createServerClient: vi.fn() }));
@@ -113,5 +113,15 @@ describe("middleware and Supabase", () => {
     const res = await middleware(request("localhost:3000", "/dashboard"));
     expect(res.status).toBe(200);
     expect(res.headers.get("x-middleware-next")).toBe("1");
+  });
+});
+
+describe("share card paths", () => {
+  const matches = (path: string) => new RegExp(`^${config.matcher[0]}$`).test(path);
+
+  it("rewrites a wedding's /og but leaves the card assets alone", () => {
+    expect(matches("/og")).toBe(true);
+    expect(matches("/og-cards/mangal.png")).toBe(false);
+    expect(matches("/og-cards/fonts/lora.ttf")).toBe(false);
   });
 });

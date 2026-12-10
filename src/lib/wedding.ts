@@ -42,6 +42,8 @@ export type Wedding = {
   brideParents?: Bilingual;
   families?: Bilingual;
   contacts?: Contact[];
+  // When the wedding row last changed. Absent on the built-in samples. Used to version the share image URL.
+  updatedAt?: string;
 };
 
 // The built-in samples first, then a published wedding from Supabase.

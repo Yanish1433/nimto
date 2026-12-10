@@ -1,17 +1,14 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { missingShareMetadata, shareMetadata } from "@/lib/share-metadata";
 import { getWeddingBySlug } from "@/lib/wedding";
 import { templates } from "@/templates";
 
 export async function generateMetadata({ params }: PageProps<"/w/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const wedding = await getWeddingBySlug(slug);
-  if (!wedding) return {};
-  const { first, second } = wedding.couple;
-  return {
-    title: `${first.en} & ${second.en} are getting married`,
-    description: `${first.en} and ${second.en} are getting married in ${wedding.city}. ${wedding.events.length} ceremonies: ${wedding.events.map((e) => e.name).join(", ")}.`,
-  };
+  if (!wedding) return missingShareMetadata(slug);
+  return shareMetadata(wedding);
 }
 
 export default async function WeddingPage({ params }: PageProps<"/w/[slug]">) {
