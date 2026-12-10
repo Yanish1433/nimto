@@ -1,6 +1,6 @@
 import { Cormorant_Garamond, Parisienne, Tiro_Devanagari_Hindi } from "next/font/google";
 import type { CSSProperties } from "react";
-import type { Wedding } from "@/lib/wedding";
+import type { Bilingual, Wedding } from "@/lib/wedding";
 import Gallery from "../shared/Gallery";
 import LangToggle from "../shared/lang";
 import T from "../shared/T";
@@ -10,7 +10,7 @@ import { ArchLines, Pic } from "./Art";
 import MangalMotion from "./MangalMotion";
 import { INIT_SCRIPT } from "./motion-env";
 import Opening from "./Opening";
-import { clockBoth, clockOf, ordinal, telHref, whatsappHref } from "./text";
+import { clockBoth, clockOf, longestRun, ordinal, telHref, whatsappHref, widestRun } from "./text";
 import "./mangal.css";
 
 // Fonts, for this template only:
@@ -22,6 +22,9 @@ const cormorant = Cormorant_Garamond({ subsets: ["latin"], weight: ["600", "700"
 const tiro = Tiro_Devanagari_Hindi({ subsets: ["devanagari", "latin"], weight: "400", variable: "--font-tiro", display: "swap", preload: false });
 
 const has = (b?: { en: string; ne: string }) => !!b && (!!b.en.trim() || !!b.ne.trim());
+
+// For mangal.css: the size of a name's longest word, as a width in em (Latin) and a letter count (Nepali).
+const nameFit = (n: Bilingual) => ({ "--w-en": widestRun(n.en), "--len-ne": longestRun(n.ne ?? "") }) as CSSProperties;
 
 // preview: the editor and the design picker show the card static: no doors, no scroll lock, no motion.
 export default function Mangal({ wedding, preview = false }: { wedding: Wedding; preview?: boolean }) {
@@ -99,11 +102,11 @@ export default function Mangal({ wedding, preview = false }: { wedding: Wedding;
             <span className="mg-spray mg-sp-r">
               <Pic name="spray" cqw={24} />
             </span>
-            <span className="mg-nm">
+            <span className="mg-nm" style={nameFit(couple.first)}>
               <T en={couple.first.en} ne={couple.first.ne} />
             </span>
             <span className="mg-nm mg-amp">&amp;</span>
-            <span className="mg-nm">
+            <span className="mg-nm" style={nameFit(couple.second)}>
               <T en={couple.second.en} ne={couple.second.ne} />
             </span>
           </h1>

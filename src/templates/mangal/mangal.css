@@ -330,7 +330,15 @@
   font-family: var(--font-parisienne), "Parisienne", cursive;
   font-size: clamp(56px, 16.5cqw, 104px);
   line-height: 0.9;
+  /* Only for a word so long that it is still too wide at the floors below: break it, never clip it. */
+  overflow-wrap: anywhere;
   filter: drop-shadow(0 2px 1px rgb(0 0 0 / 0.3));
+}
+/* A long word shrinks the name until it fits in 64cqw of the 70cqw names box (the rest is room for the swashes).
+   A short name stays at exactly 1em. --w-en and --len-ne come from Mangal.tsx.
+   18px floor: a surname typed in capitals needs it on a 320px card. */
+.mg-nm :is(.tp-en, .tp-both) {
+  font-size: max(18px, min(1em, 64cqw / var(--w-en, 1)));
 }
 .mg-nm.mg-amp {
   font-size: clamp(34px, 9cqw, 58px);
@@ -339,7 +347,8 @@
 /* Parisienne has no Devanagari: a Nepali name is Tiro, smaller, with room above and below for the matras. */
 .mg-nm .tp-ne {
   display: inline-block;
-  font-size: 0.55em;
+  /* 0.93em a letter: 90th percentile of Tiro's width per grapheme over 66 Nepali names and surnames. */
+  font-size: max(24px, min(0.55em, 64cqw / (var(--len-ne, 1) * 0.93)));
   line-height: 1.6;
   padding-block: 0.1em;
 }

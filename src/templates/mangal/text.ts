@@ -54,3 +54,27 @@ export function whatsappHref(phone: string): string | null {
   const d = whatsappDigits(phone);
   return d ? `https://wa.me/${d}` : null;
 }
+
+// ---- the couple's names. A script name cannot wrap inside a word, so mangal.css shrinks it to fit its longest one.
+
+const graphemes = new Intl.Segmenter("ne", { granularity: "grapheme" });
+
+// The unbreakable runs of a name: split at spaces and after a hyphen (the browser may break there).
+const runs = (text: string) => text.split(/\s+|(?<=-)/);
+
+// Longest run in graphemes, so a matra or a conjunct is one with its base. Used for Nepali. At least 1 (CSS divides by it).
+export function longestRun(text: string): number {
+  return Math.max(1, ...runs(text).map((run) => [...graphemes.segment(run)].length));
+}
+
+// Parisienne's letter widths in hundredths of an em, measured in Chrome with canvas measureText at 100px. A capital is
+// two to three times a small letter, so counting letters would not do. Kerning moves a real name by under 4%.
+const LOWER = [44, 35, 34, 45, 36, 26, 45, 42, 18, 27, 42, 27, 66, 50, 36, 40, 45, 29, 27, 27, 43, 35, 49, 47, 43, 37]; // a-z
+const UPPER = [114, 101, 64, 98, 65, 79, 71, 108, 74, 62, 116, 83, 121, 102, 77, 88, 74, 106, 86, 76, 116, 108, 136, 125, 99, 74]; // A-Z
+const OTHER: Record<string, number> = { "-": 39, ".": 17, "'": 24 };
+const widthOf = (c: string) => LOWER[c.charCodeAt(0) - 97] ?? UPPER[c.charCodeAt(0) - 65] ?? OTHER[c] ?? 60;
+
+// Width of the widest run in em of Parisienne. At least 1, as above.
+export function widestRun(text: string): number {
+  return Math.max(100, ...runs(text).map((run) => [...run].reduce((sum, c) => sum + widthOf(c), 0))) / 100;
+}

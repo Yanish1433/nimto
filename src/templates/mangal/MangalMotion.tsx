@@ -105,6 +105,8 @@ function build(gsap: GSAP, ScrollTrigger: ST, root: HTMLElement, stops: (() => v
   gsap.set(".mg-nm", { clipPath: "inset(-20% 100% -20% 0)" });
   on(".mg-names", "top 80%", (tl) => {
     tl.to(".mg-nm", { clipPath: "inset(-20% -12% -20% -12%)", duration: 1.2, ease: "power2.inOut", stagger: 0.5 }, 0.1);
+    // once written, no clip at all: the card ends exactly like the static one (clearing it would bring back the start clip)
+    tl.set(".mg-nm", { clipPath: "none" }, ">");
     // the sprays bloom out from their stem
     tl.fromTo(".mg-spray", { autoAlpha: 0, scale: 0.25 }, { autoAlpha: 1, scale: 1, duration: 1.6, ease: "back.out(1.3)", stagger: 0.25 }, 0.5);
   });
