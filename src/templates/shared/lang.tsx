@@ -5,7 +5,8 @@ import { useEffect, useRef } from "react";
 // A template root carries data-tpl and data-lang ("en" | "ne"). Both scripts are in the HTML; shared.css hides
 // the one that isn't chosen, so the page needs no JavaScript to read and search engines see both.
 // Opening the page with ?lang=ne starts it in Nepali.
-export default function LangToggle() {
+// initial: the language the template root starts in (its data-lang).
+export default function LangToggle({ initial = "en" }: { initial?: "en" | "ne" }) {
   const ref = useRef<HTMLDivElement>(null);
 
   function apply(lang: "en" | "ne") {
@@ -22,10 +23,10 @@ export default function LangToggle() {
 
   return (
     <div ref={ref} className="tp-lang" role="group" aria-label="Language">
-      <button type="button" data-lang="en" aria-pressed="true" onClick={() => apply("en")}>
+      <button type="button" data-lang="en" aria-pressed={initial === "en"} onClick={() => apply("en")}>
         EN
       </button>
-      <button type="button" data-lang="ne" lang="ne" aria-pressed="false" onClick={() => apply("ne")}>
+      <button type="button" data-lang="ne" lang="ne" aria-pressed={initial === "ne"} onClick={() => apply("ne")}>
         नेपाली
       </button>
     </div>

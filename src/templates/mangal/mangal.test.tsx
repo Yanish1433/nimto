@@ -133,9 +133,9 @@ describe("the other templates ignore the Mangal-only fields", () => {
     const html = renderToStaticMarkup(<Template wedding={{ ...sample, ...extras }} />);
     for (const text of ["Zed Parent", "Yara Parent", "Zed &amp; Yara", "Zed Contact", "9812345678"]) expect(html, text).not.toContain(text);
   });
-  it("Mangal is the only premium template", () => {
+  it("the free templates stay free", () => {
     expect(templates.mangal.premium).toBe(true);
-    expect(Object.values(templates).filter((t) => t.premium)).toHaveLength(1);
+    expect([templates.sindoor, templates.dabu, templates.chameli, templates.gulab].some((t) => t.premium)).toBe(false);
   });
 });
 

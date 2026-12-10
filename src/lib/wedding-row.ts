@@ -55,8 +55,8 @@ export const WEDDING_COLUMNS =
   "events(id, name, starts_at, venue, dress_code, sort), sections(id, type, title, body_en, body_ne, sort), photos(id, kind, r2_key, width, height, sort)";
 
 // The templates the app can render (src/templates/index.ts), Sindoor included though the picker hides it.
-// The database also allows lokta and janti, which have no template yet: such a wedding shows as Sindoor.
-export const TEMPLATE_IDS: readonly TemplateId[] = ["sindoor", "dabu", "chameli", "gulab", "mangal"];
+// The database also allows janti, which has no template yet: such a wedding shows as Sindoor.
+export const TEMPLATE_IDS: readonly TemplateId[] = ["sindoor", "dabu", "chameli", "gulab", "mangal", "lokta"];
 
 // Event times are shown in Nepal time, wherever the server runs.
 const EVENT_TIME = new Intl.DateTimeFormat("en-US", {

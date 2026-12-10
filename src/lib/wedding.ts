@@ -16,7 +16,7 @@ export type WeddingEvent = {
   dressCode: string;
 };
 
-export type TemplateId = "sindoor" | "dabu" | "chameli" | "gulab" | "mangal";
+export type TemplateId = "sindoor" | "dabu" | "chameli" | "gulab" | "mangal" | "lokta";
 
 // A phone number a guest may call or message. Shown on the public page.
 export type Contact = { name: string; phone: string };
@@ -37,7 +37,7 @@ export type Wedding = {
   info: { title: string; body: string };
   // Absent on the built-in samples. An empty slot (cover null, gallery []) is hidden on the guest page.
   photos?: { cover: WeddingPhoto | null; gallery: WeddingPhoto[] };
-  // Used by the Mangal template only; every other template ignores them. Absent or empty means "hide".
+  // Used by the Mangal and Lokta templates only; every other template ignores them. Absent or empty means "hide".
   groomParents?: Bilingual;
   brideParents?: Bilingual;
   families?: Bilingual;
