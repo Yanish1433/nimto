@@ -14,7 +14,7 @@ const free = pickerTemplates
 export const metadata: Metadata = {
   title: "Wedding website designs: Nimto",
   description:
-    "Chameli, Gulab Arch, Dabu and the premium Mangal: Nimto's wedding website designs, with their colours, fonts and a live sample of each.",
+    "Chameli, Gulab Arch, Dabu and the premium Mangal and Lokta: Nimto's wedding website designs, with their colours, fonts and a live sample of each.",
   alternates: { canonical: "/templates" },
   openGraph: { title: "Wedding website designs: Nimto", url: "/templates" },
 };
@@ -28,8 +28,8 @@ export default function TemplatesPage() {
             Wedding website designs
           </h1>
           <p className="mk-page-head__lead nm-enter">
-            Every design holds the same parts: your names, both dates, each ceremony and your story. All three are
-            free; Chameli is the one a new site starts with.
+            Every design holds the same parts: your names, both dates, each ceremony and your story. Dabu, Chameli and
+            Gulab Arch are free, Mangal and Lokta are premium; Chameli is the one a new site starts with.
           </p>
         </div>
       </section>

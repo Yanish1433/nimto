@@ -117,7 +117,7 @@ const en: LandingCopy = {
   },
   designs: {
     eyebrow: "Designs",
-    title: "Three designs, ready to open.",
+    title: "Five designs, ready to open.",
     sub: "Each one is a full wedding site. Open it, then make it yours.",
     open: "Open the sample",
     items: [
@@ -125,6 +125,7 @@ const en: LandingCopy = {
       { name: "Gulab Arch", note: "Deep rose and gold, with a swash-lined arch and ribbon corners." },
       { name: "Dabu", note: "Terracotta, with carved Newari windows around each ceremony." },
       { name: "Mangal · Premium", note: "Maroon and gold: Lord Ganesh, peacocks and temple bells, with doors that open on tap." },
+      { name: "Lokta · Premium", note: "Deep green and carved sal wood: a Newari temple gateway, marigolds and a lamp that lights on tap." },
     ],
   },
   plans: {
@@ -231,7 +232,7 @@ const ne: LandingCopy = {
   },
   designs: {
     eyebrow: "डिजाइन",
-    title: "तीन डिजाइन, खोलेर हेर्न तयार।",
+    title: "पाँच डिजाइन, खोलेर हेर्न तयार।",
     sub: "प्रत्येक पूरा बिहेको वेबसाइट हो। खोल्नुहोस्, अनि आफ्नो बनाउनुहोस्।",
     open: "नमुना खोल्नुहोस्",
     items: [
@@ -239,6 +240,7 @@ const ne: LandingCopy = {
       { name: "गुलाब आर्च", note: "गाढा गुलाबी र सुनौलो, कमान र रिबनका कुना।" },
       { name: "डबू", note: "माटो रङ, हरेक रीतको वरिपरि नेवारी कुँदिएका झ्याल।" },
       { name: "मङ्गल · प्रिमियम", note: "मरुन र सुनौलो: गणेश, मयूर र मन्दिरका घण्टी, थिच्दा खुल्ने ढोकासहित।" },
+      { name: "लोक्ता · प्रिमियम", note: "गाढा हरियो र कुँदिएको सालको काठ: नेवारी मन्दिरको ढोका, सयपत्री र थिच्दा बल्ने सुकुण्डा।" },
     ],
   },
   plans: {
