@@ -93,8 +93,12 @@ export default function Mangal({ wedding, preview = false }: { wedding: Wedding;
           </p>
 
           <h1 className="mg-names mg-gold" aria-label={alt}>
-            <Pic name="spray" cqw={27} className="mg-spray mg-sp-l" />
-            <Pic name="spray" cqw={27} className="mg-spray mg-sp-r" />
+            <span className="mg-spray mg-sp-l">
+              <Pic name="spray" cqw={24} />
+            </span>
+            <span className="mg-spray mg-sp-r">
+              <Pic name="spray" cqw={24} />
+            </span>
             <span className="mg-nm">
               <T en={couple.first.en} ne={couple.first.ne} />
             </span>

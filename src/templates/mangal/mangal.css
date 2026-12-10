@@ -319,8 +319,8 @@
 /* Names */
 .mg-names {
   position: relative;
-  margin: 3cqw -6cqw 0;
-  padding: 2cqw 0 4cqw;
+  /* The room above and below is for the two sprays, so they never sit on a name, however long it is. */
+  padding: 12cqw 0 11cqw;
   font-weight: 400;
 }
 .mg-nm {
@@ -343,19 +343,32 @@
   line-height: 1.6;
   padding-block: 0.1em;
 }
+/* The box is placed and scaled (MangalMotion blooms it from the stem); the mirror and tilt are on the picture inside,
+   so the motion cannot undo them. The names box is 15 to 85cqw of the card and the strands leave 13.2 to 86.8. */
 .mg-spray {
   position: absolute;
-  width: 27cqw;
+  width: 24cqw;
   z-index: 0;
 }
+.mg-spray img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
 .mg-sp-l {
-  left: -3cqw;
-  top: 9cqw;
+  left: -0.5cqw;
+  top: 1cqw;
+  transform-origin: 100% 100%;
+}
+.mg-sp-l img {
   transform: scaleX(-1) rotate(-8deg);
 }
 .mg-sp-r {
-  right: -10cqw;
-  top: 29cqw;
+  right: -0.5cqw;
+  bottom: 2cqw;
+  transform-origin: 0 100%;
+}
+.mg-sp-r img {
   transform: rotate(-12deg);
 }
 
