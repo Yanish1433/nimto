@@ -1,3 +1,4 @@
+import { toDevanagariDigits } from "./bs-date";
 import type { Lang } from "./lang";
 
 // Every word on the landing page, in English and Nepali. The Nepali is written the way a person would say it,
@@ -33,7 +34,7 @@ export type LandingCopy = {
   };
   steps: { eyebrow: string; title: string; items: { h: string; p: string; field: string; value: string }[] };
   designs: { eyebrow: string; title: string; sub: string; open: string; items: { name: string; note: string }[] };
-  plans: { title: string; free: { h: string; tag: string; items: string[] }; premium: { h: string; tag: string; items: string[] }; cta: string };
+  plans: { title: string; free: { h: string; tag: string; items: string[] }; premium: { h: string; tag: (designs: number) => string; names: Record<string, string>; items: string[] }; cta: string };
   cta: { title: string; sub: string; button: string; note: string; alt: string };
   footer: { blurb: string; legal: string; made: string; place: string; product: string; company: string; start: string; contactUs: string };
   whatsapp: string;
@@ -133,7 +134,7 @@ const en: LandingCopy = {
   plans: {
     title: "Free now. More when you want it.",
     free: { h: "Free", tag: "Available now", items: ["3 designs", "Your own link", "Every ceremony", "Nepali and English", "BS and AD dates", "2 photos: cover + one moment"] },
-    premium: { h: "Premium", tag: "Coming soon", items: ["More designs", "Photo gallery, up to 10 photos", "Prices announced when it opens"] },
+    premium: { h: "Premium", tag: (n) => `${n} ${n === 1 ? "design" : "designs"} · opening soon`, names: {}, items: ["Photo gallery, up to 10 photos", "Prices announced when it opens"] },
     cta: "Create your nimto",
   },
   cta: {
@@ -250,7 +251,13 @@ const ne: LandingCopy = {
   plans: {
     title: "अहिले निःशुल्क। चाहिएमा थप।",
     free: { h: "निःशुल्क", tag: "अहिले उपलब्ध", items: ["३ डिजाइन", "आफ्नै लिंक", "हरेक रीत", "नेपाली र अंग्रेजी", "वि.सं. र ई.सं. मिति", "२ फोटो: कभर + एउटा मोमेन्ट"] },
-    premium: { h: "प्रिमियम", tag: "छिट्टै आउँदैछ", items: ["थप डिजाइन", "फोटो ग्यालरी, १० वटासम्म", "खुलेपछि मूल्य बताइनेछ"] },
+    premium: {
+      h: "प्रिमियम",
+      tag: (n) => `${toDevanagariDigits(n)} डिजाइन · छिट्टै खुल्दैछ`,
+      // Keyed by showcase key; a design without a Nepali name here shows its English one.
+      names: { mangal: "मङ्गल", lokta: "लोक्ता", mithila: "मिथिला", paubha: "पौभा" },
+      items: ["फोटो ग्यालरी, १० वटासम्म", "खुलेपछि मूल्य बताइनेछ"],
+    },
     cta: "निम्तो बनाउनुहोस्",
   },
   cta: {

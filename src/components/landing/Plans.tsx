@@ -1,8 +1,15 @@
 import Link from "next/link";
 import Backdrop from "./Backdrop";
+import Screenshot from "@/components/ui/Screenshot";
 import type { LandingCopy } from "@/lib/landing-copy";
+import { weddingUrl } from "@/lib/site";
+import { sampleSlugFor, showcases } from "@/lib/template-showcase";
 
-// Free against Premium. No prices and no numbers that are not real: Premium says what it will add, and that it is not open yet.
+// Not read from @/templates: that would pull every design's CSS and fonts into the landing page.
+const premiumDesigns = showcases.filter((s) => s.premium && s.templateId);
+
+// Free against Premium. Premium shows its designs (from template-showcase), the gallery and that prices come when it
+// opens. No prices or numbers that are not real.
 export default function Plans({ t }: { t: LandingCopy["plans"] }) {
   return (
     <section className="pl has-bgx" aria-labelledby="plans-title">
@@ -24,9 +31,32 @@ export default function Plans({ t }: { t: LandingCopy["plans"] }) {
               {t.cta}
             </Link>
           </article>
-          <article className="pl__card pl__card--soon" data-rv="1">
-            <p className="pl__tag">{t.premium.tag}</p>
+          <article className="pl__card pl__card--premium" data-rv="1">
+            <p className="pl__tag">{t.premium.tag(premiumDesigns.length)}</p>
             <h3>{t.premium.h}</h3>
+            <ul className="pl__shots">
+              {premiumDesigns.map((s) => {
+                const slug = sampleSlugFor(s.templateId);
+                const name = t.premium.names[s.key];
+                const body = (
+                  <>
+                    <Screenshot src={s.shot} alt="" width={390} height={844} />
+                    <span lang={name ? undefined : "en"}>{name ?? s.name}</span>
+                  </>
+                );
+                return (
+                  <li key={s.key}>
+                    {slug ? (
+                      <a href={weddingUrl(slug)} className="pl__shot">
+                        {body}
+                      </a>
+                    ) : (
+                      <div className="pl__shot">{body}</div>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
             <ul>
               {t.premium.items.map((i) => (
                 <li key={i}>{i}</li>
