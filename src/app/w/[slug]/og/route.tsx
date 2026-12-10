@@ -1,5 +1,6 @@
 import { ImageResponse } from "next/og";
 import { ogAsset } from "../../../../lib/og-asset";
+import { ogCacheKey, withCardCache } from "../../../../lib/og-cache";
 import { getWeddingBySlug, type Wedding } from "../../../../lib/wedding";
 import { ogCardFor } from "../../../../templates/og";
 import { DATE_FONT, OG_SIZE, type OgCard } from "../../../../templates/og/card";
@@ -33,8 +34,7 @@ async function templateCard(wedding: Wedding, card: OgCard, requestUrl: string):
   return png(new ImageResponse(card.render(wedding, src), { ...OG_SIZE, fonts }), CARD_CACHE);
 }
 
-export async function GET(request: Request, { params }: RouteContext<"/w/[slug]/og">) {
-  const { slug } = await params;
+async function drawCard(slug: string, requestUrl: string): Promise<Response> {
   let wedding: Wedding | null = null;
   try {
     wedding = await getWeddingBySlug(slug);
@@ -44,11 +44,16 @@ export async function GET(request: Request, { params }: RouteContext<"/w/[slug]/
   const card = wedding ? ogCardFor(wedding.template) : undefined;
   if (wedding && card) {
     try {
-      return await templateCard(wedding, card, request.url);
+      return await templateCard(wedding, card, requestUrl);
     } catch (err) {
       console.error("Share card: could not draw the template card", err);
       return png(new ImageResponse(genericCard(wedding), OG_SIZE), FALLBACK_CACHE);
     }
   }
   return png(new ImageResponse(genericCard(wedding), OG_SIZE), wedding ? CARD_CACHE : FALLBACK_CACHE);
+}
+
+export async function GET(request: Request, { params }: RouteContext<"/w/[slug]/og">) {
+  const { slug } = await params;
+  return withCardCache(ogCacheKey(slug, request.url), () => drawCard(slug, request.url));
 }
