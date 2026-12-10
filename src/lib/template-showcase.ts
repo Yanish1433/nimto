@@ -123,6 +123,23 @@ export const showcases: Showcase[] = [
     shotAlt: "The Lokta design on a phone: a carved Newari temple gateway with marigold garlands and diyos around the names in gold script on deep green",
   },
   {
+    key: "mithila",
+    name: "Mithila",
+    templateId: "mithila",
+    premium: true,
+    signature: "Janakpur folk painting on handmade paper: a smiling sun, two peacocks, the wedding fish and lotus, with a card that paints itself when you tap it.",
+    fonts: ["Kaushan Script", "Lora", "Kalam"],
+    swatches: [
+      { name: "Paper", hex: "#F7F1E3" },
+      { name: "Vermilion", hex: "#C8102E" },
+      { name: "Turmeric", hex: "#F2B705" },
+      { name: "Indigo", hex: "#1F3A93" },
+      { name: "Leaf green", hex: "#2E7D32" },
+    ],
+    shot: "/marketing/mithila-phone",
+    shotAlt: "The Mithila design on a phone: a folk painting on paper with a smiling sun, two peacocks and fish around an arch holding the names in script",
+  },
+  {
     key: "janti",
     name: "Janti",
     premium: false,
