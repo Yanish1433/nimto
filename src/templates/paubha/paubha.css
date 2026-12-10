@@ -1,0 +1,737 @@
+/* Paubha (premium): a Newari thangka hung on a warm ivory wall. The whole site is one long scroll: a rod at the
+   top and another at the very end, the blue brocade and the red border running the full height between them.
+   Colours: lapis #1F3C88, cinnabar #B8322A, malachite #2F7A5A, gold #D4A43A, ivory #F6EEDC.
+   Two size containers: .pbh-w is the column (rods and wall), .pbh-body the cloth, 95% of it; inside the body
+   1cqw is a hundredth of the cloth's width, as measured on the printed card. On wide screens the column is
+   640px, as Mangal is. Everything is scoped under .pbh. */
+
+.pbh {
+  position: relative;
+  min-height: 100svh;
+  overflow-x: clip;
+  background: #f6eedc;
+  color: #4a2318;
+  --tp-lang-line: #8a6a3a;
+  --tp-lang-ink: #4a2318;
+  --tp-lang-on: #b8322a;
+  --tp-focus: #1f3c88;
+}
+.pbh .tp-lang {
+  top: 0.125rem;
+  right: 0.5rem;
+  background: rgb(246 238 220 / 0.96);
+}
+.pbh .tp-lang button {
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+}
+
+.pbh-w {
+  max-width: 640px;
+  margin: 0 auto;
+  container-type: inline-size;
+}
+.pbh-main {
+  position: relative;
+  font-family: var(--font-garamond), var(--font-noto-deva), Georgia, serif;
+  font-weight: 500;
+  font-variant-numeric: lining-nums;
+  text-align: center;
+  outline: none;
+}
+.pbh-main p,
+.pbh-main h1,
+.pbh-main h2,
+.pbh-main h3,
+.pbh-main ol,
+.pbh-main ul {
+  margin: 0;
+}
+.pbh-main ol,
+.pbh-main ul {
+  padding: 0;
+  list-style: none;
+}
+.pbh [lang="ne"],
+.pbh .tp-ne {
+  font-family: var(--font-noto-deva), "Noto Serif Devanagari", "Noto Sans Devanagari", serif;
+  letter-spacing: 0;
+  line-height: 1.6;
+}
+.pbh-main a:focus-visible {
+  outline: 3px solid #1f3c88;
+  outline-offset: 3px;
+}
+
+/* ---------------------------------------------------------------- the wall, the cord and the rods */
+
+.pbh-wall {
+  position: relative;
+  height: max(54px, 10cqw);
+}
+/* From a nail to the middle of the top rod. */
+.pbh-cord {
+  position: absolute;
+  left: calc(50% - 0.75px);
+  top: 12px;
+  bottom: calc(clamp(16px, 4.2cqw, 27px) / -2);
+  width: 1.5px;
+  background: #8a6a3a;
+}
+.pbh-cord::before {
+  content: "";
+  position: absolute;
+  left: -3.25px;
+  top: -6px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #8a6a3a;
+}
+
+/* The painted rod in three slices: the turned ends keep their shape and only the shaft stretches. */
+.pbh-rod {
+  --h: clamp(16px, 4.2cqw, 27px);
+  display: block;
+  position: relative;
+  z-index: 2;
+  height: var(--h);
+  border-style: solid;
+  border-width: 0 calc(var(--h) * 2.14);
+  border-image: url("/templates/paubha/rod.webp") 0 268 fill stretch;
+}
+
+/* ---------------------------------------------------------------- the cloth */
+
+.pbh-hang {
+  position: relative;
+}
+.pbh-body {
+  position: relative;
+  margin: 0 2.5cqw;
+  container-type: inline-size;
+  background: #1f3c88 url("/templates/paubha/brocade-blue.webp") 0 0 / 27% auto;
+  box-shadow: 0 6px 24px rgb(74 35 24 / 0.22);
+}
+.pbh-first {
+  padding: 8.5cqw 4.5cqw 3cqw;
+}
+.pbh-more {
+  padding: 0 4.5cqw 6cqw;
+}
+.pbh-red {
+  background: #b8322a url("/templates/paubha/border-red.webp") 0 0 / 20cqw auto;
+  border: 1px solid #d4a43a;
+  box-shadow: 0 0 0 1px #6d4a12;
+}
+.pbh-red-paint {
+  padding: 3.5cqw;
+}
+.pbh-red-words {
+  margin-top: 3cqw;
+  padding: 4.5cqw;
+}
+.pbh-red-more {
+  display: flex;
+  flex-direction: column;
+  gap: 3.5cqw;
+  padding: 3.5cqw;
+}
+.pbh-ivory {
+  position: relative;
+  background: #f6eedc url("/templates/paubha/ivory-paper.webp") 0 0 / 40cqw auto;
+  border: 1px solid #d4a43a;
+  box-shadow: 0 0 0 1px #6d4a12;
+}
+
+/* ---------------------------------------------------------------- the painting */
+
+.pbh-paint {
+  perspective: 900px;
+}
+.pbh-tilt {
+  position: relative;
+  aspect-ratio: 525 / 595;
+  overflow: clip;
+  background: #1f3c88 url("/templates/paubha/sky-blue.webp") center / cover no-repeat;
+  border: 1px solid #d4a43a;
+  box-shadow: 0 0 0 1px #6d4a12;
+}
+.pbh-layer {
+  position: absolute;
+  pointer-events: none;
+  user-select: none;
+}
+.pbh-layer img {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: auto;
+}
+
+.pbh-cloud-l {
+  left: -4%;
+  top: 0.5%;
+  width: 41%;
+}
+.pbh-cloud-r {
+  right: -4%;
+  top: 0.5%;
+  width: 38%;
+}
+.pbh-knot {
+  left: 6.5%;
+  top: 4.5%;
+  width: 11%;
+}
+.pbh-conch {
+  right: 5.5%;
+  top: 4.5%;
+  width: 12.5%;
+}
+/* The rings are the same square about the same centre, 47% of the way down the panel. */
+.pbh-flame,
+.pbh-mandala,
+.pbh-heart {
+  left: 5%;
+  top: 7.3%;
+  width: 90%;
+  aspect-ratio: 1;
+}
+.pbh-buddha {
+  left: 14%;
+  top: 15.2%;
+  width: 72%;
+}
+.pbh-heart .pbh-px {
+  position: relative;
+  height: 100%;
+}
+.pbh-disc,
+.pbh-halo {
+  position: absolute;
+  border-radius: 50%;
+}
+.pbh-disc {
+  inset: 22.6%;
+  background: radial-gradient(circle, #fdf6df 55%, #f0dca6);
+}
+.pbh-halo {
+  inset: 0;
+  background: radial-gradient(circle, rgb(212 164 58 / 0.55), transparent 65%);
+  opacity: 0.35;
+}
+.pbh-vase-l {
+  left: 2.5%;
+  top: 66%;
+  width: 9%;
+}
+.pbh-vase-r {
+  right: 2.5%;
+  top: 66%;
+  width: 9%;
+}
+.pbh-vase-r img {
+  scale: -1 1;
+}
+.pbh-parasol {
+  left: 2.5%;
+  bottom: 1%;
+  width: 17%;
+}
+.pbh-fish {
+  right: 2%;
+  bottom: 1.5%;
+  width: 18.5%;
+}
+.pbh-lotus-l {
+  left: 21%;
+  bottom: 1%;
+  width: 15%;
+}
+.pbh-lotus-r {
+  right: 21%;
+  bottom: 1%;
+  width: 15%;
+}
+.pbh-lotus-r img {
+  scale: -1 1;
+}
+
+/* ---------------------------------------------------------------- the words */
+
+.pbh-words {
+  padding: 3.5cqw 3.5cqw 5cqw;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.pbh-corner {
+  position: absolute;
+  width: 15cqw;
+  height: auto;
+  pointer-events: none;
+}
+.pbh-corner-tl,
+.pbh-corner-tr {
+  top: 1.2cqw;
+}
+.pbh-corner-bl,
+.pbh-corner-br {
+  bottom: 1.2cqw;
+}
+.pbh-corner-tl,
+.pbh-corner-bl {
+  left: 1.2cqw;
+}
+.pbh-corner-tr,
+.pbh-corner-br {
+  right: 1.2cqw;
+}
+.pbh-corner-tr {
+  scale: -1 1;
+}
+.pbh-corner-bl {
+  scale: 1 -1;
+}
+.pbh-corner-br {
+  scale: -1 -1;
+}
+.pbh-main .pbh-shubh {
+  color: #b8322a;
+  font-size: max(26px, 10cqw);
+  font-weight: 600;
+  line-height: 1.35;
+}
+.pbh-names {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  column-gap: 0.28em;
+  color: #96690f;
+  font-family: var(--font-allura), var(--font-noto-deva), cursive;
+  font-weight: 400;
+  line-height: 1.2;
+}
+.pbh-nm,
+.pbh-amp {
+  display: block;
+  max-width: 100%;
+  text-wrap: balance;
+}
+.pbh-names-s {
+  font-size: 12cqw;
+}
+.pbh-names-m {
+  font-size: 10.5cqw;
+}
+.pbh-names-l {
+  font-size: 8cqw;
+}
+.pbh-names-xl {
+  font-size: 5.6cqw;
+}
+.pbh .pbh-nm-ne {
+  font-size: 0.7em;
+  font-weight: 600;
+  line-height: 1.6;
+}
+.pbh-divider {
+  width: 42cqw;
+  max-width: 100%;
+  margin: 0 auto 1cqw;
+}
+.pbh-divider img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.pbh-main .pbh-parents {
+  margin-bottom: 1.5cqw;
+  font-size: max(13px, 3.5cqw);
+  text-wrap: balance;
+}
+.pbh-families {
+  color: #1f3c88;
+}
+.pbh-main .pbh-invite {
+  color: #7a1f19;
+  font-size: max(15px, 4.5cqw);
+  text-wrap: balance;
+}
+.pbh-main .pbh-when {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  column-gap: 0.5em;
+  margin-top: 1cqw;
+  color: #7a1f19;
+  font-size: max(15px, 4.3cqw);
+  font-weight: 600;
+}
+.pbh-date + .pbh-city::before {
+  content: "•";
+  margin-right: 0.5em;
+  color: #96690f;
+}
+.pbh-where {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: 0.5em;
+  font-size: max(13px, 3.8cqw);
+}
+.pbh-place + .pbh-time::before {
+  content: "•";
+  margin-right: 0.5em;
+  color: #96690f;
+}
+
+/* ---------------------------------------------------------------- further down */
+
+.pbh-sec {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 3cqw 3.5cqw 6cqw;
+  font-size: clamp(15px, 4.3cqw, 19px);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.pbh-sec .pbh-divider {
+  width: 36cqw;
+}
+.pbh-main .pbh-heading {
+  color: #b8322a;
+  font-family: var(--font-allura), var(--font-noto-deva), cursive;
+  font-size: clamp(30px, 10cqw, 48px);
+  font-weight: 400;
+  line-height: 1.25;
+}
+.pbh-main .pbh-heading .tp-ne {
+  font-size: 0.68em;
+  font-weight: 600;
+}
+.pbh-main .pbh-events {
+  width: 100%;
+  margin-top: 2cqw;
+}
+.pbh-event {
+  padding: 3cqw 0;
+}
+.pbh-event + .pbh-event {
+  border-top: 1px solid #d4a43a;
+}
+.pbh-event h3,
+.pbh-info h3 {
+  color: #b8322a;
+  font-size: 1.2em;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.pbh-event-time {
+  color: #1f3c88;
+  font-weight: 600;
+}
+.pbh-event-dress {
+  color: #2f7a5a;
+}
+.pbh-cover {
+  width: 100%;
+  margin-top: 2.5cqw;
+  padding: 1.2cqw;
+  background: #1f3c88;
+  border: 2px solid #d4a43a;
+}
+.pbh-cover img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.pbh-gallery {
+  width: 100%;
+  margin-top: 4cqw;
+  --tp-g-gap: 2.4cqw;
+  --tp-g-pad: 0.9cqw;
+  --tp-g-mat: #1f3c88;
+  --tp-g-border: 2px solid #d4a43a;
+  --tp-g-row-m: 32cqw;
+  --tp-g-row: 32cqw;
+}
+/* The shared grid goes to 12 columns at 1024px of screen; this card is a narrow column at every size. */
+@media (min-width: 1024px) {
+  .pbh-gallery .tp-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: var(--tp-g-row-m);
+    grid-template-areas: var(--tp-areas-m);
+  }
+}
+.pbh-main .pbh-prose {
+  margin-top: 3cqw;
+}
+.pbh-main .pbh-venue-name {
+  margin-top: 3cqw;
+  color: #1f3c88;
+  font-size: 1.25em;
+  font-weight: 600;
+}
+.pbh-button {
+  display: inline-block;
+  margin-top: 4cqw;
+  padding: 0.65rem 1.4rem;
+  min-height: 2.75rem;
+  background: #b8322a;
+  color: #fff;
+  border: 1px solid #d4a43a;
+  box-shadow: 0 0 0 3px #f6eedc, 0 0 0 4px #d4a43a;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+}
+.pbh-button:disabled {
+  background: #1f3c88;
+  color: #fbf3df;
+}
+.pbh-info {
+  margin-top: 5cqw;
+}
+.pbh-main .pbh-contacts {
+  margin-top: 4cqw;
+  display: grid;
+  gap: 0.75rem;
+}
+.pbh-contacts li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+}
+.pbh-contact-name {
+  font-weight: 600;
+}
+.pbh-contact-phone,
+.pbh-wa {
+  display: inline-block;
+  padding: 0.35rem 0.2rem;
+  color: #1f3c88;
+}
+.pbh-wa {
+  color: #2f7a5a;
+  font-weight: 600;
+}
+.pbh-made {
+  padding: 1rem 0;
+  text-align: center;
+  font: 500 0.8rem var(--font-garamond), Georgia, serif;
+  color: #6b5333;
+}
+
+/* ================================================================ motion
+   Nothing below changes the card unless the inline script set data-pbm / data-pb on .pbh (JS on, motion allowed,
+   not the preview). */
+
+.pbh[data-pbm] :is(.pbh-nm, .pbh-amp) {
+  clip-path: inset(-0.4em 100% -0.4em -0.4em);
+}
+.pbh[data-pbm] .pbh-sec {
+  clip-path: inset(0% 0% 100% 0%);
+}
+.pbh[data-pbm] .pbh-divider img {
+  opacity: 0;
+}
+
+/* ---- rolled up and unrolling. --pb-roll (0 to 1) is the one number: the opening's clock moves it. */
+.pbh-roller,
+.pbh-o {
+  display: none;
+}
+.pbh[data-pb="closed"] {
+  --pb-roll: 0;
+}
+/* While it is rolled, only the first screen paints the cloth, so the clip can take it away. */
+.pbh:is([data-pb="closed"], [data-pb="opening"]) .pbh-body {
+  background: none;
+  box-shadow: none;
+}
+.pbh:is([data-pb="closed"], [data-pb="opening"]) .pbh-first {
+  background: #1f3c88 url("/templates/paubha/brocade-blue.webp") 0 0 / 27% auto;
+  clip-path: inset(0 0 calc((1 - var(--pb-roll, 0)) * 100%) 0);
+}
+.pbh:is([data-pb="closed"], [data-pb="opening"]) :is(.pbh-more, .pbh-rod-bottom, .pbh-made, .tp-lang) {
+  visibility: hidden;
+}
+.pbh:is([data-pb="closed"], [data-pb="opening"]) .pbh-roller {
+  display: block;
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  z-index: 3;
+  transform: translateY(calc(var(--pb-roll, 0) * var(--pb-dist, 0px)));
+}
+/* The cloth still on the roll: lit as a cylinder, its pattern turning, thinner as it pays out. */
+.pbh-roll {
+  display: block;
+  height: calc((1 - var(--pb-roll, 0)) * 6cqw);
+  margin: 0 2.5cqw;
+  background:
+    linear-gradient(rgb(10 14 40 / 0.65), rgb(255 235 180 / 0.3) 42%, rgb(10 14 40 / 0.7)),
+    #1f3c88 url("/templates/paubha/brocade-blue.webp") 0 calc(var(--pb-roll, 0) * 60cqw) / 27% auto;
+}
+.pbh[data-pb="opening"] .pbh-roller {
+  animation: pbh-away 0.2s 2.6s ease-in both;
+}
+.pbh[data-pb="opening"] .pbh-roller .pbh-rod {
+  animation: pbh-wobble 0.4s linear 4;
+}
+@keyframes pbh-wobble {
+  25% {
+    rotate: 0.7deg;
+  }
+  75% {
+    rotate: -0.7deg;
+  }
+}
+@keyframes pbh-away {
+  to {
+    opacity: 0;
+  }
+}
+
+/* The rings turn into place, the glow pulses once, the symbols arrive. All over by PAINT_MS (2.8s). */
+.pbh[data-pb="closed"] :is(.pbh-symbol img, .pbh-halo) {
+  opacity: 0;
+}
+.pbh[data-pb="opening"] .pbh-mandala img {
+  --from: -90deg;
+  animation: pbh-turn 0.9s 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.pbh[data-pb="opening"] .pbh-flame img {
+  --from: 60deg;
+  animation: pbh-turn 0.9s 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.pbh[data-pb="opening"] .pbh-halo {
+  animation: pbh-glow 0.9s 1.8s ease-out both;
+}
+.pbh[data-pb="opening"] .pbh-symbol img {
+  animation: pbh-arrive 0.45s var(--at) cubic-bezier(0.2, 0.8, 0.3, 1.3) both;
+}
+@keyframes pbh-turn {
+  from {
+    transform: rotate(var(--from));
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+@keyframes pbh-glow {
+  0% {
+    opacity: 0;
+  }
+  45% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.35;
+  }
+}
+@keyframes pbh-arrive {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* ---- the layer with the names and the plaque, on the bare wall under the rolled scroll */
+.pbh:is([data-pb="closed"], [data-pb="opening"]) .pbh-o {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+}
+.pbh-o-open {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8svh;
+  padding: max(30svh, 200px) 1.5rem 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  color: #4a2318;
+  font: inherit;
+}
+.pbh-o-names {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 20rem;
+  color: #96690f;
+  font-family: var(--font-allura), var(--font-noto-deva), cursive;
+  font-size: 2.5rem;
+  line-height: 1.05;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.pbh-o-names .tp-ne {
+  font-size: 1.6rem;
+}
+.pbh-o-amp {
+  color: #b8322a;
+  font-size: 1.75rem;
+}
+.pbh-o-hint {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.7rem 2rem;
+  background: #b8322a;
+  color: #fff;
+  border: 1px solid #d4a43a;
+  box-shadow: 0 0 0 4px #f6eedc, 0 0 0 6px #d4a43a, 0 8px 22px rgb(74 35 24 / 0.25);
+  font: 600 1.125rem/1.6 var(--font-garamond), Georgia, serif;
+}
+.pbh-o-open:focus-visible {
+  outline: none;
+}
+.pbh-o-open:focus-visible .pbh-o-hint {
+  outline: 3px solid #1f3c88;
+  outline-offset: 9px;
+}
+.pbh-o-skip {
+  position: absolute;
+  left: 0.5rem;
+  top: 0.125rem;
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  background: transparent;
+  border: 0;
+  color: #4a2318;
+  font: 500 1rem var(--font-garamond), Georgia, serif;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.pbh-o-skip:focus-visible {
+  outline: 3px solid #1f3c88;
+}
+.pbh[data-pb="opening"] .pbh-o-open {
+  animation: pbh-away 0.25s ease-in both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pbh * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

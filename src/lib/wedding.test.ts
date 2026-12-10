@@ -68,6 +68,11 @@ describe("getWeddingBySlug", () => {
     expect(mithila?.template).toBe("mithila");
     expect(mithila?.contacts?.length).toBeGreaterThan(0);
   });
+  it("returns the Paubha sample", async () => {
+    const paubha = await getWeddingBySlug("rojan-pema-demo");
+    expect(paubha?.template).toBe("paubha");
+    expect(paubha?.contacts?.length).toBeGreaterThan(0);
+  });
   it("returns null for an unknown slug", async () => {
     expect(await getWeddingBySlug("nobody-here")).toBeNull();
     expect(await getWeddingBySlug("")).toBeNull();

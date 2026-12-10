@@ -27,7 +27,7 @@ export function MangalFields({
   const field = (column: string) => (value: string) => saveWeddingField(weddingId, column, value);
   return (
     <div className="space-y-4">
-      <p className="text-caption">Shown on the Mangal, Lokta and Mithila designs. The other designs leave these out.</p>
+      <p className="text-caption">Shown on the Mangal, Lokta, Mithila and Paubha designs. The other designs leave these out.</p>
       <div className="grid gap-4 sm:grid-cols-2">
         <AutoField
           label="Groom's parents (English)"
