@@ -232,9 +232,49 @@ const aryanRiya: Wedding = {
   ],
 };
 
+// Premium Lokta. Invented people, venue and numbers. The slug is unlikely on purpose: samples win over real weddings.
+const sabinElina: Wedding = {
+  slug: "sabin-elina-demo",
+  template: "lokta",
+  couple: {
+    first: { en: "Sabin", ne: "सबिन" },
+    second: { en: "Elina", ne: "एलिना" },
+  },
+  date: { ad: "22 February 2027", bs: "१० फागुन २०८३" },
+  city: "Lalitpur",
+  venue: "Sukunda Banquet",
+  mapUrl: "https://maps.google.com/?q=Patan+Durbar+Square,Lalitpur,Nepal",
+  events: [
+    {
+      id: "vivaha",
+      name: "Subha Vivaha",
+      time: "Mon 22 February, 2:00 PM",
+      venue: "Sukunda Banquet, Lalitpur",
+      dressCode: "Traditional: haku patasi, daura suruwal or sari",
+    },
+    {
+      id: "bhoj",
+      name: "Bhoj (Feast)",
+      time: "Mon 22 February, 6:00 PM",
+      venue: "Sukunda Banquet, Lalitpur",
+      dressCode: "Come as you like",
+    },
+  ],
+  story: { en: "We met over a plate of yomari and have been arguing about the filling ever since.", ne: "एक थाल योमरीमा भेट भयो, भित्र के हाल्ने भन्ने बहस अझै जारी छ।" },
+  info: { title: "", body: "" },
+  photos: samplePhotos,
+  groomParents: { en: "Mr. Dipak & Mrs. Sarita Shrestha", ne: "श्री दीपक तथा श्रीमती सरिता श्रेष्ठ" },
+  brideParents: { en: "Mr. Anil & Mrs. Rekha Tuladhar", ne: "श्री अनिल तथा श्रीमती रेखा तुलाधर" },
+  families: { en: "Shrestha & Tuladhar Families", ne: "श्रेष्ठ तथा तुलाधर परिवार" },
+  contacts: [
+    { name: "Dipak Shrestha", phone: "+977 98XXXXXXXX" },
+    { name: "Anil Tuladhar", phone: "+977 98XXXXXXXX" },
+  ],
+};
+
 // The landing page shows the free sample; getWeddingBySlug looks through both.
 export const sampleWedding = ramSita;
-export const sampleWeddings: Wedding[] = [ramSita, sujanAnjali, bikashSarita, rohanPrerana, aryanRiya];
+export const sampleWeddings: Wedding[] = [ramSita, sujanAnjali, bikashSarita, rohanPrerana, aryanRiya, sabinElina];
 
 // The built-in sample for one template, so the landing never depends on list order.
 export function sampleFor(template: Wedding["template"]): Wedding {

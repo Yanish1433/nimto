@@ -216,7 +216,7 @@ describe("design and publish Server Actions", () => {
 
   it("refuse a template the app can't render, a bad status or a bad id before asking the database", async () => {
     const calls = fakeClient();
-    for (const t of ["lokta", "janti", "royal", "", "__proto__"]) {
+    for (const t of ["janti", "royal", "", "__proto__"]) {
       expect(await setWeddingTemplate(WID, t)).toEqual({ ok: false, error: "Pick a design from the list." });
     }
     expect((await setWeddingStatus(WID, "archived")).ok).toBe(false);

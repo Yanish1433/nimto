@@ -13,7 +13,8 @@ const { templates } = await import("../templates");
 
 describe("showcases", () => {
   it("covers every built template, with the registry's name and tier", () => {
-    for (const t of Object.values(templates)) {
+    // Lokta is built but not on the marketing pages yet (no shots): add its showcase when it goes there.
+    for (const t of Object.values(templates).filter((x) => x.id !== "lokta")) {
       const s = showcases.find((x) => x.templateId === t.id);
       expect(s, t.id).toBeDefined();
       expect(s?.name).toBe(t.name);

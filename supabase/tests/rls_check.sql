@@ -1,5 +1,5 @@
--- RLS proof for 0001_weddings.sql, 0002_content_limits.sql, 0003_publish.sql, 0004_photos.sql, 0005_free_templates.sql and 0006_photo_bucket.sql. Paste into
--- Supabase > SQL Editor > Run (after all six migrations).
+-- RLS proof for 0001_weddings.sql, 0002_content_limits.sql, 0003_publish.sql, 0004_photos.sql, 0005_free_templates.sql, 0006_photo_bucket.sql and 0009_premium_lokta.sql. Paste into
+-- Supabase > SQL Editor > Run (after all the migrations).
 -- Returns one row per check; every `pass` must be true.
 --
 -- How it leaves nothing behind: all the work runs inside one block whose last step raises an
@@ -363,6 +363,32 @@ begin
     exception when others then null; -- recorded as false below
     end;
     names := array_append(names, 'a free account can set gulab and chameli'); results := array_append(results, n = 2);
+
+    -- 0009: lokta is premium. Unpaid: refused with P0001 and the template stays. Paid: allowed.
+    denied := false;
+    begin
+      perform public.set_wedding_template(wid, 'lokta');
+    exception when sqlstate 'P0001' then denied := true;
+    end;
+    select count(*) into n from public.weddings where id = wid and template = 'sindoor' and not is_paid;
+    names := array_append(names, 'an unpaid wedding cannot set the premium lokta'); results := array_append(results, denied and n = 1);
+
+    perform set_config('role', admin_role, true);
+    update public.weddings set is_paid = true where id = wid;
+    perform set_config('role', 'authenticated', true);
+    perform set_config('request.jwt.claims', owner_claims, true);
+    n := 0;
+    begin
+      perform public.set_wedding_template(wid, 'lokta');
+      select count(*) into n from public.weddings where id = wid and template = 'lokta';
+      perform public.set_wedding_template(wid, 'sindoor');
+    exception when others then null; -- recorded as false below
+    end;
+    names := array_append(names, 'a paid wedding can set lokta'); results := array_append(results, n = 1);
+    perform set_config('role', admin_role, true);
+    update public.weddings set is_paid = false where id = wid;
+    perform set_config('role', 'authenticated', true);
+    perform set_config('request.jwt.claims', owner_claims, true);
 
     -- Unpublish, then try to publish with a name missing.
     perform public.set_wedding_status(wid, 'draft');

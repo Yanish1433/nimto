@@ -3,6 +3,7 @@ import type { TemplateId, Wedding } from "@/lib/wedding";
 import Chameli from "./chameli/Chameli";
 import Dabu from "./dabu/Dabu";
 import Gulab from "./gulab/Gulab";
+import Lokta from "./lokta/Lokta";
 import Mangal from "./mangal/Mangal";
 import Sindoor from "./sindoor/Sindoor";
 
@@ -14,7 +15,7 @@ export type TemplateEntry = {
   hidden?: boolean;
   // A few of the template's own colours, for the editor's design picker.
   swatch: readonly string[];
-  // preview: the editor and the picker show the card without opening animations or motion (only Mangal uses it).
+  // preview: the editor and the picker show the card without opening animations or motion (the premium designs use it).
   component: ComponentType<{ wedding: Wedding; preview?: boolean }>;
 };
 
@@ -25,10 +26,12 @@ export const templates: Record<TemplateId, TemplateEntry> = {
   gulab: { id: "gulab", name: "Gulab Arch", premium: false, swatch: ["#7a1233", "#d6336c", "#c9a14a"], component: Gulab },
   // The first premium design: locked in the picker until the wedding is paid (and in the database, 0008_premium_mangal.sql).
   mangal: { id: "mangal", name: "Mangal", premium: true, swatch: ["#7d0f1e", "#e2b257", "#f29a1c"], component: Mangal },
+  // Premium too (0009_premium_lokta.sql).
+  lokta: { id: "lokta", name: "Lokta", premium: true, swatch: ["#173a2b", "#e5bd62", "#4a2d1c"], component: Lokta },
 };
 
 // New weddings start here (supabase/migrations/0005_free_templates.sql sets the same default).
 export const DEFAULT_TEMPLATE: TemplateId = "chameli";
 
 // What the editor's design picker lists, in order.
-export const pickerTemplates: TemplateEntry[] = (["dabu", "chameli", "gulab", "mangal"] as const).map((id) => templates[id]);
+export const pickerTemplates: TemplateEntry[] = (["dabu", "chameli", "gulab", "mangal", "lokta"] as const).map((id) => templates[id]);

@@ -10,15 +10,16 @@ const { templates, pickerTemplates, DEFAULT_TEMPLATE } = await import("./index")
 const Dabu = (await import("./dabu/Dabu")).default;
 const Sindoor = (await import("./sindoor/Sindoor")).default;
 const Mangal = (await import("./mangal/Mangal")).default;
+const Lokta = (await import("./lokta/Lokta")).default;
 
 describe("template registry", () => {
-  it("has exactly one premium template: Mangal", () => {
-    expect(Object.values(templates).filter((t) => t.premium).map((t) => t.id)).toEqual(["mangal"]);
+  it("has two premium templates: Mangal and Lokta", () => {
+    expect(Object.values(templates).filter((t) => t.premium).map((t) => t.id)).toEqual(["mangal", "lokta"]);
   });
-  it("offers Dabu, Chameli and Gulab Arch free, then Mangal as premium, in the picker", () => {
-    expect(pickerTemplates.map((t) => t.id)).toEqual(["dabu", "chameli", "gulab", "mangal"]);
+  it("offers Dabu, Chameli and Gulab Arch free, then Mangal and Lokta as premium, in the picker", () => {
+    expect(pickerTemplates.map((t) => t.id)).toEqual(["dabu", "chameli", "gulab", "mangal", "lokta"]);
     expect(pickerTemplates.every((t) => !t.hidden)).toBe(true);
-    expect(pickerTemplates.filter((t) => t.premium).map((t) => t.id)).toEqual(["mangal"]);
+    expect(pickerTemplates.filter((t) => t.premium).map((t) => t.id)).toEqual(["mangal", "lokta"]);
   });
   it("keeps Sindoor renderable but out of the picker, and defaults new weddings to Chameli", () => {
     expect(templates.sindoor.hidden).toBe(true);
@@ -35,5 +36,6 @@ describe("template registry", () => {
     expect(templates.sindoor.component).toBe(Sindoor);
     expect(templates.dabu.component).toBe(Dabu);
     expect(templates.mangal.component).toBe(Mangal);
+    expect(templates.lokta.component).toBe(Lokta);
   });
 });

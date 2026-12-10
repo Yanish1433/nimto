@@ -58,6 +58,11 @@ describe("getWeddingBySlug", () => {
       expect([w?.groomParents, w?.brideParents, w?.families, w?.contacts], slug).toEqual([undefined, undefined, undefined, undefined]);
     }
   });
+  it("returns the Lokta sample", async () => {
+    const lokta = await getWeddingBySlug("sabin-elina-demo");
+    expect(lokta?.template).toBe("lokta");
+    expect(lokta?.contacts?.length).toBeGreaterThan(0);
+  });
   it("returns null for an unknown slug", async () => {
     expect(await getWeddingBySlug("nobody-here")).toBeNull();
     expect(await getWeddingBySlug("")).toBeNull();
