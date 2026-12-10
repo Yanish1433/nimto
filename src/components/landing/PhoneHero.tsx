@@ -14,6 +14,7 @@ type Stop = "names" | "date" | "events" | "where";
  * front of the mandap's left curtain. The phone shows a still of the sample site first and the live sample (an
  * iframe, so the template gets a real phone-sized viewport) once the browser is idle. The live sample tours itself:
  * names, date, ceremonies, the venue.
+ * The phone starts small so the mandap shows; a click or tap grows it, and another shrinks it.
  */
 export default function PhoneHero({ embedSrc, sampleUrl }: { embedSrc: string; sampleUrl: string }) {
   const { t, lang } = useLang();
@@ -26,6 +27,8 @@ export default function PhoneHero({ embedSrc, sampleUrl }: { embedSrc: string; s
   // The language the sample document last finished loading in; the still photo shows until it matches.
   const [loadedLang, setLoadedLang] = useState<string>();
   const loaded = loadedLang === lang;
+  const [small, setSmall] = useState(true);
+  const toggle = () => setSmall((s) => !s);
 
   // Mount the live sample when the browser is idle (or at the first touch or key press).
   useEffect(() => {
@@ -216,20 +219,30 @@ export default function PhoneHero({ embedSrc, sampleUrl }: { embedSrc: string; s
         </div>
 
         <div className="ld-hero__stage">
-          <div ref={phone} className="ld-phone">
-            <DeviceFrame kind="phone">
-              <Screenshot src="/marketing/mangal-phone" alt={t.hero.phoneAlt} width={390} height={844} priority />
-              {live && (
-                <div className="ld-phone__live" aria-hidden="true" inert style={{ opacity: loaded ? 1 : 0 }}>
-                  <div ref={inner} className="ld-phone__inner">
-                    <iframe ref={frame} src={`${embedSrc}?lang=${lang}`} title="" tabIndex={-1} onLoad={() => setLoadedLang(lang)} />
+          <div ref={phone} className="ld-phone" data-size={small ? "small" : "normal"}>
+            <div className="ld-phone__body">
+              <DeviceFrame kind="phone">
+                <Screenshot src="/marketing/mangal-phone" alt={t.hero.phoneAlt} width={390} height={844} priority />
+                {live && (
+                  <div className="ld-phone__live" aria-hidden="true" inert style={{ opacity: loaded ? 1 : 0 }}>
+                    <div ref={inner} className="ld-phone__inner">
+                      <iframe ref={frame} src={`${embedSrc}?lang=${lang}`} title="" tabIndex={-1} onLoad={() => setLoadedLang(lang)} />
+                    </div>
                   </div>
-                </div>
-              )}
-            </DeviceFrame>
-            <p className="ld-stop" key={stop} aria-live="off" data-live={live ? "" : undefined}>
-              {t.hero.stops[stop]}
-            </p>
+                )}
+              </DeviceFrame>
+              {/* Over the device, not around it: an iframe can't sit inside a button. */}
+              <button type="button" className="ld-phone__hit nm-focus" aria-label={t.hero.enlarge} aria-pressed={!small} onClick={toggle} />
+            </div>
+            <div className="ld-phone__caps">
+              <p className="ld-stop" key={stop} aria-live="off" data-live={live ? "" : undefined}>
+                {t.hero.stops[stop]}
+              </p>
+              {/* A pointer shortcut only; keyboards and screen readers use the button above. */}
+              <p className="ld-hint" aria-hidden="true" onClick={toggle}>
+                {small ? t.hero.bigger : t.hero.smaller}
+              </p>
+            </div>
           </div>
         </div>
       </div>
