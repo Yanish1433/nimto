@@ -1,4 +1,4 @@
--- RLS proof for 0001_weddings.sql, 0002_content_limits.sql, 0003_publish.sql, 0004_photos.sql, 0005_free_templates.sql, 0006_photo_bucket.sql, 0009_premium_lokta.sql, 0010_premium_mithila.sql and 0011_premium_paubha.sql. Paste into
+-- RLS proof for 0001_weddings.sql, 0002_content_limits.sql, 0003_publish.sql, 0004_photos.sql, 0005_free_templates.sql, 0006_photo_bucket.sql, 0009_premium_lokta.sql, 0010_premium_mithila.sql, 0011_premium_paubha.sql and 0012_premium_accounts.sql. Paste into
 -- Supabase > SQL Editor > Run (after all the migrations).
 -- Returns one row per check; every `pass` must be true.
 --
@@ -9,7 +9,8 @@
 --
 -- Impersonation is `set local role` + `request.jwt.claims`, done with set_config(..., true).
 -- Users: the owner, an editor the owner adds, another user with no access, and a stranger who is
--- only ever the target of an add (so a broken add cannot collide with a later check).
+-- only ever the target of an add (so a broken add cannot collide with a later check). A fifth user, the
+-- premium account (0012), is added by the last group of checks.
 -- Write checks run both while the wedding is a draft and once it is published: once published the
 -- other user can SEE the rows, so only the write policies stand between them and a change.
 
@@ -26,6 +27,8 @@ declare
   editor_claims constant text := '{"sub":"0000ed17-0000-4000-8000-000000000003","role":"authenticated"}';
   other_claims constant text := '{"sub":"0000b0b0-0000-4000-8000-000000000002","role":"authenticated"}';
   anon_claims constant text := '{"role":"anon"}';
+  premium_id constant uuid := '00009e31-0000-4000-8000-000000000005';
+  premium_claims constant text := '{"sub":"00009e31-0000-4000-8000-000000000005","role":"authenticated"}';
   names text[] := '{}';
   results boolean[] := '{}';
   wid uuid;
@@ -739,6 +742,45 @@ begin
     perform set_config('role', admin_role, true);
     select count(*) into n from public.photos where wedding_id = wid;
     names := array_append(names, 'deleting a wedding deletes its photo rows'); results := array_append(results, n = 0);
+
+    -- ------------------------------------------------------------ premium accounts (0012_premium_accounts.sql)
+    -- Still the SQL editor's role: a confirmed user whose address is on the list.
+    insert into auth.users (id, email, aud, role, email_confirmed_at)
+    values (premium_id, 'premium-test@example.invalid', 'authenticated', 'authenticated', now());
+    insert into public.premium_accounts (email) values ('premium-test@example.invalid');
+
+    perform set_config('role', 'authenticated', true);
+    perform set_config('request.jwt.claims', premium_claims, true);
+    wid := public.create_wedding('rls-check-premium');
+    select count(*) into n from public.weddings where id = wid and is_paid;
+    names := array_append(names, 'a premium account''s new wedding is paid'); results := array_append(results, n = 1);
+
+    -- A normal owner adds the premium account: neither role may make their wedding paid.
+    perform set_config('request.jwt.claims', owner_claims, true);
+    wid := public.create_wedding('rls-check-premium-add');
+    insert into public.wedding_members (wedding_id, user_id, role) values (wid, premium_id, 'editor');
+    select count(*) into n from public.weddings where id = wid and not is_paid;
+    names := array_append(names, 'adding a premium account as editor leaves the wedding unpaid'); results := array_append(results, n = 1);
+
+    delete from public.wedding_members where wedding_id = wid and user_id = premium_id;
+    insert into public.wedding_members (wedding_id, user_id, role) values (wid, premium_id, 'owner');
+    select count(*) into n from public.weddings where id = wid and not is_paid;
+    names := array_append(names, 'adding a premium account as owner leaves the wedding unpaid'); results := array_append(results, n = 1);
+
+    denied := false;
+    begin
+      select count(*) into n from public.premium_accounts;
+      denied := (n = 0);
+    exception when insufficient_privilege then denied := true;
+    end;
+    names := array_append(names, 'a signed-in user cannot read premium_accounts'); results := array_append(results, denied);
+
+    denied := false;
+    begin
+      insert into public.premium_accounts (email) values ('rls-owner@example.invalid');
+    exception when insufficient_privilege then denied := true;
+    end;
+    names := array_append(names, 'a signed-in user cannot add a premium account'); results := array_append(results, denied);
 
     raise exception using errcode = 'RLSCK', message = 'rls_check: rolling back';
   exception when sqlstate 'RLSCK' then
