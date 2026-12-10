@@ -1,8 +1,9 @@
+import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { sampleWeddings } from "../../lib/sample-wedding";
 import type { Wedding } from "../../lib/wedding";
-import { BELL_SRC, INIT_SCRIPT, latticeTiles, markOpened, OPENED_KEY, openCard, shouldPlayOpening, wasOpened } from "./motion-env";
+import { BELL_SRC, INIT_SCRIPT, latticeTiles, markOpened, OPENED_KEY, openCard, shouldPlayOpening, showFront, wasOpened } from "./motion-env";
 
 vi.mock("next/font/google", () => {
   const font = () => ({ variable: "font-var", className: "font-class" });
@@ -77,6 +78,27 @@ describe("opening rules", () => {
 
   it("has no bell sound until a file is configured", () => {
     expect(BELL_SRC).toBeNull();
+  });
+
+  it("shows the card front plain when the animation library is not there in time", () => {
+    const added: string[] = [];
+    const root = { classList: { add: (...c: string[]) => void added.push(...c) } };
+    const play = vi.fn();
+    expect(showFront(root, null, play)).toBe(false);
+    expect(play).not.toHaveBeenCalled();
+    expect(added).toContain("lkp-plain");
+
+    added.length = 0;
+    expect(showFront(root, "gsap", play)).toBe(true);
+    expect(play).toHaveBeenCalledWith("gsap");
+    expect(added).toEqual([]);
+  });
+
+  it("the plain front cancels every hidden start state of the words", () => {
+    const css = readFileSync(new URL("./lokta.css", import.meta.url), "utf8");
+    const rule = css.match(/\.lkp-plain :is\(([^)]*)\)/)?.[1] ?? "";
+    for (const c of [".lkp-roof", ".lkp-shubh", ".lkp-in", ".lkp-amp"]) expect(rule).toContain(c);
+    expect(css).toMatch(/\.lkp-plain \.lkp-nm \{\s*clip-path: none;/);
   });
 
   it("dissolves at most 48 diamonds, the centre first and the corners last", () => {

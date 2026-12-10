@@ -6,7 +6,9 @@ export const BELL_SRC: string | null = null;
 
 /** sessionStorage flag: the lattice window plays once per browser session. */
 export const OPENED_KEY = "lokta-opened";
-/** Fired on window once the opening is gone (opened or skipped), so the card-front intro can start. */
+/** Fired on window while the lattice is still shut, just before it clears, so the card builds underneath it. */
+export const INTRO_EVENT = "lokta:intro";
+/** Fired on window once the opening is gone (opened or skipped): the scroll scenes can start. */
 export const DONE_EVENT = "lokta:opened";
 
 /**
@@ -49,6 +51,17 @@ export function openCard(steps: { playAudio?: () => void; save?: () => void; onO
   steps.playAudio?.();
   steps.save?.();
   steps.onOpen?.();
+}
+
+/**
+ * The card front must never be blank under a clearing lattice. With the animation library in hand, play the intro;
+ * without it (slow network), show the front as it is: .lkp-plain in lokta.css cancels the hidden start states.
+ * Returns whether the intro played.
+ */
+export function showFront<L>(root: { classList: Pick<DOMTokenList, "add"> }, lib: L | null, play: (lib: L) => void): boolean {
+  if (lib) play(lib);
+  else root.classList.add("lkp-plain", "lkp-settled", "lkp-shine");
+  return !!lib;
 }
 
 // ---- the centre-out dissolve of the lattice

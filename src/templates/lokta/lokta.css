@@ -242,9 +242,10 @@
   right: calc(234 * var(--r));
 }
 .lkp-lamp {
-  left: calc(345 * var(--r));
-  top: calc(315 * var(--r));
-  width: calc(66 * var(--r));
+  /* small, under the beam, so the shrine above stays in view */
+  left: calc(355 * var(--r));
+  top: calc(426 * var(--r));
+  width: calc(46 * var(--r));
   z-index: 4;
 }
 .lkp-lampglow {
@@ -287,7 +288,8 @@
 .lkp-text {
   position: relative;
   z-index: 2;
-  padding: calc(6 * var(--r)) calc(122 * var(--r)) calc(150 * var(--r));
+  /* the top room holds the lamp, which hangs below .lkp-top, and a gap above the lotus */
+  padding: calc(105 * var(--r)) calc(122 * var(--r)) calc(150 * var(--r));
   overflow-wrap: anywhere;
 }
 .lkp-lotus {
@@ -682,6 +684,16 @@ span.lkp-contact-phone {
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
 }
+/* The animation library was not there in time: the card front is shown as it is. */
+.lkp-page[data-lkm].lkp-plain :is(.lkp-roof, .lkp-pillar, .lkp-beam, .lkp-bracket, .lkp-strand, .lkp-hang, .lkp-lotus, .lkp-shubh, .lkp-in, .lkp-amp) {
+  opacity: 1;
+}
+.lkp-page[data-lkm].lkp-plain .lkp-nm {
+  clip-path: none;
+}
+.lkp-page[data-lkm].lkp-plain .lkp-flourish path {
+  stroke-dashoffset: 0;
+}
 /* The card's lamp waits for the one flying in from the window. */
 .lkp-page[data-lk="closed"] .lkp-lamp {
   visibility: hidden;
@@ -953,6 +965,15 @@ span.lkp-contact-phone {
 .lkp-o-lamp .lkp-lampflame {
   opacity: 0;
 }
+/* In flight the flame grows to the card lamp's (.lkp-lamp .lkp-lampflame), so nothing jumps at the hand-off.
+   On the img: the span's transform and scale belong to the ignite and flicker animations. Matches FLY_MS. */
+.lkp-o-lamp .lkp-lampflame img {
+  transform-origin: 50% 88%;
+  transition: transform 0.8s cubic-bezier(0.55, 0, 0.2, 1);
+}
+.lkp-o-lamp.is-flying .lkp-lampflame img {
+  transform: translateY(-12%) scale(2);
+}
 
 /* the whole stage is the button */
 .lkp-o-open {
@@ -1037,7 +1058,8 @@ span.lkp-contact-phone {
   pointer-events: none;
 }
 
-/* ---- lighting the lamp: 0 bell, 0.35s flame, 0.55s light, 0.9s lattice, 1.3s the lamp flies (script) */
+/* ---- lighting the lamp: 0 bell, 0.35s flame, 0.55s light and the card starts building (script),
+   0.9s lattice, 1.25s the lamp flies (script), 2.1s gone (script) */
 .lkp-o.is-opening .lkp-o-bell {
   animation:
     lkp-o-ring 1.1s ease-in-out both,
@@ -1054,7 +1076,7 @@ span.lkp-contact-phone {
 }
 .lkp-o.is-opening .lkp-o-glow {
   will-change: transform, opacity;
-  animation: lkp-o-bloom 1.65s ease-out 0.55s both;
+  animation: lkp-o-bloom 1.3s ease-out 0.55s both;
 }
 .lkp-o.is-opening .lkp-o-tile {
   will-change: transform, opacity;

@@ -48,7 +48,7 @@ describe("Lokta", () => {
     const css = readFileSync(new URL("./lokta.css", import.meta.url), "utf8").toLowerCase();
     for (const word of ["beige", "cream", "ivory", "parchment", "pink"]) expect(css).not.toMatch(new RegExp(`\\b${word}\\b`));
     const classes = css.replace(/\/\*[\s\S]*?\*\//g, "").replace(/url\("[^"]*"\)/g, "").match(/(?<![\d])\.[a-z][a-z0-9-]*/g) ?? [];
-    for (const c of classes) expect(c).toMatch(/^\.(lkp|tp-|is-(opening|fading))/);
+    for (const c of classes) expect(c).toMatch(/^\.(lkp|tp-|is-(opening|fading|flying))/);
   });
 
   it("hides the photo sections with no photos and survives an absent photos object", () => {

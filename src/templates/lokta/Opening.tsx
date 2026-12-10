@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import T from "../shared/T";
-import { DONE_EVENT, latticeTiles, markOpened, openCard, ringBell } from "./motion-env";
+import { DONE_EVENT, INTRO_EVENT, latticeTiles, markOpened, openCard, ringBell } from "./motion-env";
 
 type Bi = { en: string; ne: string };
 
@@ -11,10 +11,11 @@ const TILES = latticeTiles();
 const ART = "/templates/lokta";
 
 // The timeline, in ms. The CSS delays in lokta.css (.lkp-o.is-opening) match these.
-const FLY_AT = 1300;
-const FLY_MS = 850;
+const INTRO_AT = 550; // the card starts to build under the lattice, before the first diamonds go at 900
 const EMBERS_AT = 700;
-const END_AT = 2250;
+const FLY_AT = 1250;
+const FLY_MS = 800;
+const END_AT = 2100; // after the lamp has landed and the last diamond has gone
 
 // The closed window: a carved lattice (tiki jhya) fills the screen, the unlit Sukunda stands before it and a temple
 // bell hangs above. It is always in the server HTML but hidden by CSS; the inline script in Lokta.tsx sets
@@ -48,6 +49,10 @@ export default function Opening({ first, second, onOpen }: { first: Bi; second: 
     let dead = false;
     let stopEmbers = () => {};
 
+    // Keep a desktop scrollbar's room while the body is pinned, or the card moves sideways when it comes back.
+    const page = document.documentElement;
+    const overflowY = page.style.overflowY;
+    if (window.innerWidth > page.clientWidth) page.style.overflowY = "scroll";
     // iOS ignores overflow:hidden on body: pin it with position:fixed and give the scroll back afterwards.
     body.style.cssText += `;position:fixed;top:-${saved.y}px;left:0;right:0;width:100%;overflow:hidden`;
     locked = true;
@@ -64,6 +69,7 @@ export default function Opening({ first, second, onOpen }: { first: Bi; second: 
       locked = false;
       if (saved.style === null) body.removeAttribute("style");
       else body.setAttribute("style", saved.style);
+      page.style.overflowY = overflowY;
       window.scrollTo({ top: saved.y, left: 0, behavior: "instant" });
       inerted.forEach((c) => c.removeAttribute("inert"));
     }
@@ -95,6 +101,7 @@ export default function Opening({ first, second, onOpen }: { first: Bi; second: 
         lamp?.classList.add("is-fading");
         return;
       }
+      lamp.classList.add("is-flying"); // its flame grows to the card lamp's size on the way
       lamp.style.transition = `transform ${FLY_MS}ms cubic-bezier(0.55, 0, 0.2, 1)`;
       lamp.style.transform = `translate(${to.left - from.left}px, ${to.top - from.top}px) scale(${to.width / from.width})`;
     }
@@ -108,6 +115,7 @@ export default function Opening({ first, second, onOpen }: { first: Bi; second: 
       busy = true;
       openCard({ playAudio: ringBell, save: markOpened, onOpen: () => onOpenRef.current?.() });
       el!.classList.add("is-opening");
+      later(INTRO_AT, () => window.dispatchEvent(new Event(INTRO_EVENT)));
       later(EMBERS_AT, () => (stopEmbers = embers(el!, root!.querySelector(".lkp-card"))));
       later(FLY_AT, fly);
       later(END_AT, end);
