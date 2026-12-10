@@ -1059,24 +1059,6 @@
   background:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 300' preserveAspectRatio='none'%3E%3Cpath d='M0 150 120 92 210 130 330 40 420 104 520 70 610 118 700 30 790 96 900 60 1010 120 1100 78 1200 110V300H0Z' fill='%23361626' fill-opacity='.85'/%3E%3Cpath d='M0 200 140 150 260 186 380 132 500 178 640 140 760 190 880 146 1010 184 1200 150V300H0Z' fill='%23240e17'/%3E%3C/svg%3E") bottom / 100% 100% no-repeat;
 }
-.fin__sky::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 54%;
-  width: min(92vw, 760px);
-  aspect-ratio: 1;
-  translate: -50% -50%;
-  opacity: 0.1;
-  background: url("/marketing/mandala-white.svg") center / contain no-repeat;
-  animation: fin-mandala 240s linear infinite;
-}
-@keyframes fin-mandala {
-  to { rotate: 360deg; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .fin__sky::after { animation: none; }
-}
 .fin__lights {
   position: absolute;
   inset: calc(var(--nm-nav) - 6px) 0 auto;

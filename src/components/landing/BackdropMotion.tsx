@@ -2,9 +2,10 @@
 
 import { useEffect } from "react";
 import { prefersReducedMotion } from "@/components/motion/reduced-motion";
+import { travelMandala } from "./mandala-travel";
 
 // Scroll-linked life for every .bgx on the page: one ScrollTrigger per section drifts its layers by transform
-// (data-bgx = travel in vh-percent) and crossfades the two colour meshes with opacity. Nothing else is animated.
+// (data-bgx = travel in vh-percent) and crossfades the two colour meshes with opacity. It also starts the travelling mandala.
 // Under reduced motion the layers stay in their final, static state. gsap loads on demand.
 export default function BackdropMotion() {
   useEffect(() => {
@@ -15,7 +16,9 @@ export default function BackdropMotion() {
       const [{ gsap }, { ScrollTrigger }] = await Promise.all([import("gsap"), import("gsap/ScrollTrigger")]);
       if (cancelled) return;
       gsap.registerPlugin(ScrollTrigger);
+      let stopMandala = () => {};
       const ctx = gsap.context(() => {
+        stopMandala = travelMandala(gsap);
         gsap.utils.toArray<HTMLElement>(".bgx").forEach((bg) => {
           const host = bg.parentElement;
           if (!host) return;
@@ -29,8 +32,6 @@ export default function BackdropMotion() {
             tl.fromTo(b, { opacity: 0 }, { opacity: 1, duration: 0.6 }, 0.2);
             tl.fromTo(a, { opacity: 1 }, { opacity: 0.35, duration: 0.6 }, 0.2);
           }
-          const ring = bg.querySelector(".bgx__ring");
-          if (ring) tl.fromTo(ring, { rotate: -25 }, { rotate: 25, duration: 1 }, 0);
         });
         // Reveal: heads and cards rise once as their section arrives.
         gsap.utils.toArray<HTMLElement>("[data-rv]").forEach((el) => {
@@ -38,7 +39,10 @@ export default function BackdropMotion() {
         });
       });
       document.fonts?.ready.then(() => !cancelled && ScrollTrigger.refresh());
-      revert = () => ctx.revert();
+      revert = () => {
+        stopMandala();
+        ctx.revert();
+      };
     })();
     return () => {
       cancelled = true;

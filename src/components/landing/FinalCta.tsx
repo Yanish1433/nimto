@@ -15,7 +15,9 @@ export default function FinalCta({ t }: { t: LandingCopy["cta"] }) {
   return (
     <section className="fin" aria-labelledby="fin-title" data-fin>
       <div className="fin__stage" data-temple-stage>
-        <div className="fin__sky" aria-hidden="true" />
+        <div className="fin__sky" aria-hidden="true">
+          <span className="mdl mdl--white" />
+        </div>
         <div className="fin__lights" aria-hidden="true">
           {BULBS.map((b, i) => (
             <span key={i} data-c={b.c} style={{ left: `${b.x}%`, top: `${b.y}px`, ["--i" as string]: i }} />

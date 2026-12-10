@@ -31,15 +31,45 @@
   background-size: 28px 28px;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cpath d='M14 2 26 14 14 26 2 14Z M14 8 20 14 14 20 8 14Z' fill='none' stroke='%23000' stroke-width='1.4'/%3E%3C/svg%3E");
 }
-/* mandala line ring */
-.bgx__ring {
-  top: 50%;
-  right: -18vw;
-  width: clamp(380px, 52vw, 760px);
+/* One mandala, seen through windows: each section holds a copy, clipped to the section, and every copy gets the same
+   screen position, so it reads as a single object that changes tone at each boundary. Without script, or with reduced
+   motion, only the finale's copy shows, still. data-travel and data-live are set by mandala-travel.ts. */
+.bgx,
+.fin__sky {
+  clip-path: inset(0);
+}
+.mdl {
+  position: absolute;
+  width: min(92vw, 760px);
   aspect-ratio: 1;
-  margin-top: calc(clamp(380px, 52vw, 760px) / -2);
-  opacity: 0.1;
+  opacity: 0.06;
+  pointer-events: none;
   background: url("/marketing/mandala.svg") center / contain no-repeat;
+}
+.mdl--white {
+  opacity: 0.1;
+  background-image: url("/marketing/mandala-white.svg");
+}
+.bgx > .mdl {
+  display: none;
+  will-change: auto;
+}
+.fin__sky > .mdl {
+  left: 50%;
+  top: 54%;
+  translate: -50% -50%;
+}
+.mdl.mdl[data-travel] {
+  display: block;
+  position: fixed;
+  left: 0;
+  top: 0;
+  translate: none;
+  visibility: hidden;
+}
+.mdl.mdl[data-live] {
+  visibility: visible;
+  will-change: transform;
 }
 /* string lights: a sagging wire with bulbs, tiled across the top */
 .bgx__lights {
@@ -66,9 +96,6 @@
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cpath d='M14 2 26 14 14 26 2 14Z M14 8 20 14 14 20 8 14Z' fill='none' stroke='%231c0f1f' stroke-width='1.4'/%3E%3C/svg%3E");
   opacity: 0.05;
 }
-.bgx--offer .bgx__ring {
-  filter: none;
-}
 
 /* ---- Chat: night plum, sindoor glow, marigold lights ---- */
 .bgx--chat .bgx__mesh--a {
@@ -77,8 +104,7 @@
 .bgx--chat .bgx__mesh--b {
   background: radial-gradient(45% 40% at 10% 85%, rgb(214 51 108 / 0.32), transparent 70%);
 }
-.bgx--chat .bgx__weave,
-.bgx--chat .bgx__ring {
+.bgx--chat .bgx__weave {
   filter: invert(1);
 }
 .bgx--chat .bgx__lights {
@@ -98,8 +124,7 @@
 .bgx--steps .bgx__mesh--b {
   background: radial-gradient(55% 50% at 5% 90%, rgb(28 15 31 / 0.55), transparent 70%);
 }
-.bgx--steps .bgx__weave,
-.bgx--steps .bgx__ring {
+.bgx--steps .bgx__weave {
   filter: invert(1);
 }
 .bgx--steps .bgx__edge {
@@ -135,8 +160,7 @@
 .bgx--designs .bgx__mesh--b {
   background: radial-gradient(55% 50% at 90% 80%, rgb(242 162 12 / 0.4), transparent 70%);
 }
-.bgx--designs .bgx__weave,
-.bgx--designs .bgx__ring {
+.bgx--designs .bgx__weave {
   filter: invert(1);
 }
 .bgx--designs .bgx__lights {
@@ -173,11 +197,6 @@
   color: var(--ld-plum);
 }
 
-@media (max-width: 640px) {
-  .bgx__ring {
-    right: -40vw;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   .bgx > span {
     will-change: auto;
