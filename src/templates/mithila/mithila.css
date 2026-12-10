@@ -1,0 +1,1070 @@
+/* Mithila (premium): a Janakpur folk painting on handmade paper, recreated from the printed card.
+   Inside the card every size is written in reference-card pixels: var(--r) is one pixel of the 756px wide
+   original, so the whole composition scales as one piece. On wide screens the card is a 480px column.
+   Colours: vermilion #C8102E, turmeric #F2B705, indigo #1F3A93, leaf #2E7D32, ink #1A1A1A, paper #F7F1E3.
+   Flat paint, no gradient lettering. Everything is scoped under .mtp. */
+
+.mtp {
+  position: relative;
+  min-height: 100vh;
+  overflow-x: clip;
+  background-color: #f7f1e3;
+  color: #1a1a1a;
+  --tp-lang-line: #1a1a1a;
+  --tp-lang-ink: #1a1a1a;
+  --tp-lang-on: #c8102e;
+  --tp-focus: #1f3a93;
+}
+/* Handmade paper: fine fibres and a few specks. */
+.mtp::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .35 0 0 0 0 .2 0 0 0 .9 -.36'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.55;
+}
+.mtp .tp-lang {
+  background: rgb(247 241 227 / 0.96);
+}
+
+.mtp-w {
+  position: relative;
+  z-index: 1;
+  max-width: 480px;
+  margin: 0 auto;
+  container-type: inline-size;
+}
+@media (min-width: 700px) {
+  .mtp-w {
+    padding-block: 1rem 0.5rem;
+  }
+}
+
+.mtp-main {
+  --r: calc(100cqw / 756);
+  /* The border, from its outer edge: line a, line b, the lotus vine, line c, the hatched band, line d. */
+  --bd-m: calc(22 * var(--r));
+  --bd-b: calc(9 * var(--r));
+  --bd-c: calc(55 * var(--r));
+  --bd-d: calc(66 * var(--r));
+  --bd-w: max(1px, calc(2.4 * var(--r)));
+  position: relative;
+  padding: calc(var(--bd-m) + var(--bd-d) + 2 * var(--r));
+  font-family: var(--font-lora), var(--font-kalam), Georgia, serif;
+  font-weight: 500;
+  font-variant-numeric: lining-nums;
+  text-align: center;
+  outline: none;
+}
+.mtp-main p,
+.mtp-main h1,
+.mtp-main h2,
+.mtp-main h3,
+.mtp-main ol,
+.mtp-main ul {
+  margin: 0;
+}
+.mtp-main ol,
+.mtp-main ul {
+  padding: 0;
+  list-style: none;
+}
+.mtp [lang="ne"],
+.mtp .tp-ne {
+  font-family: var(--font-kalam), "Kalam", "Noto Sans Devanagari", sans-serif;
+  letter-spacing: 0;
+  line-height: 1.6;
+}
+.mtp-main a:focus-visible {
+  outline: 3px solid #1f3a93;
+  outline-offset: 3px;
+}
+.mtp-border img,
+.mtp-hero img,
+.mtp-motif img,
+.mtp-vine img,
+.mtp-procession img {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: auto;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* ---------------------------------------------------------------- the border, the whole page high */
+
+.mtp-border {
+  position: absolute;
+  inset: var(--bd-m);
+  pointer-events: none;
+}
+.mtp-border > * {
+  position: absolute;
+}
+.mtp-line {
+  display: block;
+  overflow: hidden;
+}
+.mtp-line line {
+  stroke: #1a1a1a;
+  stroke-width: var(--bd-w);
+}
+.mtp-line-a {
+  --o: 0px;
+  --e: 0px;
+}
+.mtp-line-b {
+  --o: var(--bd-b);
+  --e: var(--bd-b);
+}
+.mtp-line-c {
+  --o: var(--bd-c);
+  --e: var(--bd-b); /* runs on across the border to close the corner squares */
+}
+.mtp-line-d {
+  --o: var(--bd-d);
+  --e: var(--bd-d);
+}
+.mtp-side-t,
+.mtp-side-b {
+  left: var(--e);
+  width: calc(100% - 2 * var(--e));
+  height: var(--bd-w);
+}
+.mtp-side-t {
+  top: var(--o);
+}
+.mtp-side-b {
+  bottom: var(--o);
+}
+.mtp-side-l,
+.mtp-side-r {
+  top: var(--e);
+  width: var(--bd-w);
+  height: calc(100% - 2 * var(--e));
+}
+.mtp-side-l {
+  left: var(--o);
+}
+.mtp-side-r {
+  right: var(--o);
+}
+
+.mtp-hatch-t,
+.mtp-hatch-b {
+  left: var(--bd-c);
+  right: var(--bd-c);
+  height: calc(var(--bd-d) - var(--bd-c));
+  background: repeating-linear-gradient(90deg, rgb(26 26 26 / 0.7) 0 0.7px, transparent 0.7px 3px);
+}
+.mtp-hatch-l,
+.mtp-hatch-r {
+  top: var(--bd-c);
+  bottom: var(--bd-c);
+  width: calc(var(--bd-d) - var(--bd-c));
+  background: repeating-linear-gradient(180deg, rgb(26 26 26 / 0.7) 0 0.7px, transparent 0.7px 3px);
+}
+.mtp-hatch-t {
+  top: var(--bd-c);
+}
+.mtp-hatch-b {
+  bottom: var(--bd-c);
+}
+.mtp-hatch-l {
+  left: var(--bd-c);
+}
+.mtp-hatch-r {
+  right: var(--bd-c);
+}
+
+.mtp-run-t,
+.mtp-run-b {
+  left: calc(var(--bd-c) + 92 * var(--r));
+  right: calc(var(--bd-c) + 92 * var(--r));
+  height: calc(var(--bd-c) - var(--bd-b) - var(--bd-w));
+  background: url("/templates/mithila/border-tile.webp") center / auto 100%;
+  background-repeat: round no-repeat;
+}
+.mtp-run-l,
+.mtp-run-r {
+  top: calc(var(--bd-c) + 92 * var(--r));
+  bottom: calc(var(--bd-c) + 92 * var(--r));
+  width: calc(var(--bd-c) - var(--bd-b) - var(--bd-w));
+  background-size: 100% auto;
+  background-repeat: no-repeat round;
+}
+.mtp-run-t {
+  top: calc(var(--bd-b) + var(--bd-w));
+}
+.mtp-run-b {
+  bottom: calc(var(--bd-b) + var(--bd-w));
+}
+.mtp-run-l {
+  left: calc(var(--bd-b) + var(--bd-w));
+  background-image: url("/templates/mithila/border-tile-l.webp");
+}
+.mtp-run-r {
+  right: calc(var(--bd-b) + var(--bd-w));
+  background-image: url("/templates/mithila/border-tile-r.webp");
+}
+
+/* Corner squares: exactly the space between lines b and c, both ways. */
+.mtp-corner {
+  width: calc(var(--bd-c) - var(--bd-b) - var(--bd-w));
+  height: calc(var(--bd-c) - var(--bd-b) - var(--bd-w));
+}
+.mtp-corner .mtp-turn {
+  padding: 4%;
+}
+.mtp-corner .mtp-ink {
+  inset: 4%;
+}
+.mtp-corner-tl,
+.mtp-corner-tr {
+  top: calc(var(--bd-b) + var(--bd-w));
+}
+.mtp-corner-bl,
+.mtp-corner-br {
+  bottom: calc(var(--bd-b) + var(--bd-w));
+}
+.mtp-corner-tl,
+.mtp-corner-bl {
+  left: calc(var(--bd-b) + var(--bd-w));
+}
+.mtp-corner-tr,
+.mtp-corner-br {
+  right: calc(var(--bd-b) + var(--bd-w));
+}
+.mtp-corner-tr {
+  scale: -1 1;
+}
+.mtp-corner-bl {
+  scale: 1 -1;
+}
+.mtp-corner-br {
+  scale: -1 -1;
+}
+
+/* A fish beside each corner, swimming towards it. */
+.mtp-bfish {
+  --long: calc(84 * var(--r));
+  --deep: calc(45 * var(--r));
+}
+.mtp-bfish img {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--long) !important;
+  translate: -50% -50%;
+}
+[class*="mtp-bfish-"][class$="-x"] {
+  width: var(--long);
+  height: var(--deep);
+}
+[class*="mtp-bfish-"][class$="-y"] {
+  width: var(--deep);
+  height: var(--long);
+}
+.mtp-bfish-tl-x,
+.mtp-bfish-tr-x {
+  top: calc(var(--bd-b) + var(--bd-w));
+}
+.mtp-bfish-bl-x,
+.mtp-bfish-br-x {
+  bottom: calc(var(--bd-b) + var(--bd-w));
+}
+.mtp-bfish-tl-x,
+.mtp-bfish-bl-x {
+  left: calc(var(--bd-c) + 4 * var(--r));
+}
+.mtp-bfish-tr-x,
+.mtp-bfish-br-x {
+  right: calc(var(--bd-c) + 4 * var(--r));
+}
+.mtp-bfish-tl-y,
+.mtp-bfish-bl-y {
+  left: calc(var(--bd-b) + var(--bd-w));
+}
+.mtp-bfish-tr-y,
+.mtp-bfish-br-y {
+  right: calc(var(--bd-b) + var(--bd-w));
+}
+.mtp-bfish-tl-y,
+.mtp-bfish-tr-y {
+  top: calc(var(--bd-c) + 4 * var(--r));
+}
+.mtp-bfish-bl-y,
+.mtp-bfish-br-y {
+  bottom: calc(var(--bd-c) + 4 * var(--r));
+}
+.mtp-bfish-tl-x img,
+.mtp-bfish-bl-x img {
+  scale: -1 1;
+}
+.mtp-bfish-tl-y img {
+  rotate: -90deg;
+}
+.mtp-bfish-tr-y img {
+  rotate: -90deg;
+  scale: 1 -1;
+}
+.mtp-bfish-bl-y img {
+  rotate: 90deg;
+  scale: 1 -1;
+}
+.mtp-bfish-br-y img {
+  rotate: 90deg;
+}
+
+/* ---------------------------------------------------------------- painted pieces */
+
+.mtp-turn {
+  position: relative;
+}
+.mtp-turn .mtp-col ~ .mtp-col,
+.mtp-ink {
+  position: absolute;
+  inset: 0;
+}
+.mtp-turn .mtp-ink {
+  display: none;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------------------------------------------------------------- the hero: sun, peacocks, arch */
+
+.mtp-hero {
+  position: relative;
+  width: calc(580 * var(--r));
+  height: calc(815 * var(--r));
+  margin: 0 auto;
+}
+.mtp-hero .mtp-piece,
+.mtp-half {
+  position: absolute;
+}
+.mtp-r,
+.mtp-half-r {
+  scale: -1 1;
+}
+.mtp-decor,
+.mtp-half {
+  position: absolute;
+  inset: 0;
+}
+.mtp-sun {
+  left: calc(188 * var(--r));
+  top: calc(2 * var(--r));
+  width: calc(204 * var(--r));
+}
+.mtp-peacock {
+  top: calc(66 * var(--r));
+  width: calc(200 * var(--r));
+}
+.mtp-peacock-l {
+  left: calc(-2 * var(--r));
+}
+.mtp-peacock-r {
+  right: calc(-2 * var(--r));
+}
+.mtp-art-peacock-tail {
+  transform-origin: 56% 47%;
+}
+.mtp-lotus .mtp-turn {
+  transform-origin: 50% 100%;
+}
+.mtp-arch {
+  left: calc(85 * var(--r));
+  top: calc(250 * var(--r));
+  width: calc(410 * var(--r));
+}
+.mtp-fish {
+  top: calc(466 * var(--r));
+  width: calc(108 * var(--r));
+}
+.mtp-fish-l {
+  left: calc(-5 * var(--r));
+}
+.mtp-fish-r {
+  right: calc(-5 * var(--r));
+}
+.mtp-lotus {
+  top: calc(668 * var(--r));
+  width: calc(176 * var(--r));
+}
+.mtp-lotus-l {
+  left: calc(-4 * var(--r));
+}
+.mtp-lotus-r {
+  right: calc(-4 * var(--r));
+}
+.mtp-bird {
+  left: calc(2 * var(--r));
+  top: 0;
+  width: calc(70 * var(--r));
+}
+.mtp-leaf {
+  left: calc(-2 * var(--r));
+  top: calc(584 * var(--r));
+  width: calc(84 * var(--r));
+}
+.mtp-flora-a {
+  left: calc(72 * var(--r));
+  top: calc(12 * var(--r));
+  width: calc(34 * var(--r));
+  rotate: 70deg;
+}
+.mtp-flora-b {
+  left: calc(118 * var(--r));
+  top: calc(14 * var(--r));
+  width: calc(42 * var(--r));
+}
+.mtp-flora-c {
+  left: calc(166 * var(--r));
+  top: calc(40 * var(--r));
+  width: calc(26 * var(--r));
+  rotate: 35deg;
+}
+.mtp-flora-d {
+  left: calc(194 * var(--r));
+  top: calc(216 * var(--r));
+  width: calc(38 * var(--r));
+}
+.mtp-flora-e {
+  left: calc(24 * var(--r));
+  top: calc(374 * var(--r));
+  width: calc(46 * var(--r));
+}
+.mtp-flora-f {
+  left: calc(36 * var(--r));
+  top: calc(424 * var(--r));
+  width: calc(36 * var(--r));
+}
+.mtp-flora-g {
+  left: calc(150 * var(--r));
+  top: calc(772 * var(--r));
+  width: calc(34 * var(--r));
+  rotate: -50deg;
+}
+.mtp-flora-h {
+  left: calc(196 * var(--r));
+  top: calc(776 * var(--r));
+  width: calc(38 * var(--r));
+}
+
+/* Lengths of the flowering vine, filling the gaps as on the printed card. */
+.mtp-sprig-a {
+  left: calc(54 * var(--r));
+  top: calc(50 * var(--r));
+  width: calc(150 * var(--r));
+  rotate: 17deg;
+}
+.mtp-sprig-b {
+  left: calc(-22 * var(--r));
+  top: calc(392 * var(--r));
+  width: calc(150 * var(--r));
+  rotate: -76deg;
+}
+
+/* The words inside the arch. */
+.mtp-inside {
+  position: absolute;
+  left: calc(145 * var(--r));
+  top: calc(333 * var(--r));
+  width: calc(290 * var(--r));
+  height: calc(386 * var(--r));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.mtp-main .mtp-shubh {
+  color: #c8102e;
+  font-size: max(17px, calc(46 * var(--r)));
+  font-weight: 700;
+  line-height: 1.5;
+}
+.mtp-main .mtp-invite {
+  font-size: max(10px, calc(21 * var(--r)));
+  line-height: 1.4;
+  text-wrap: balance;
+}
+.mtp-invite .tp-ne {
+  font-size: 1.1em;
+}
+.mtp-names {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 100%;
+  color: #c8102e;
+  font-family: var(--font-kaushan), var(--font-kalam), cursive;
+  font-weight: 400;
+  line-height: 1.2;
+}
+.mtp-nm {
+  display: block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.mtp-amp {
+  color: #1f3a93;
+  font-size: calc(36 * var(--r));
+  line-height: 1.1;
+}
+.mtp-names-s {
+  font-size: calc(78 * var(--r));
+}
+.mtp-names-m {
+  font-size: calc(55 * var(--r));
+}
+.mtp-names-l {
+  font-size: calc(37 * var(--r));
+}
+.mtp-names-xl {
+  font-size: calc(21 * var(--r));
+  line-height: 1.12;
+  /* the arch narrows towards its foot */
+  padding: 0 calc(22 * var(--r));
+}
+.mtp-names-xl .mtp-amp {
+  font-size: calc(21 * var(--r));
+}
+.mtp-inside:has(.mtp-names-xl) .mtp-shubh {
+  font-size: calc(34 * var(--r));
+}
+.mtp .mtp-nm-ne {
+  font-size: 0.84em;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+/* Parents and families, between the arch and the date panel. */
+.mtp-parents {
+  margin-top: calc(8 * var(--r));
+  font-size: max(13px, calc(25 * var(--r)));
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.mtp-main .mtp-parents p + p {
+  margin-top: 0.25em;
+}
+.mtp-families {
+  color: #1f3a93;
+}
+
+/* The red-and-black triangle band of the date and ceremony panels; it stretches with what it holds. */
+.mtp-panel {
+  border: calc(15 * var(--r)) solid transparent;
+  border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cg fill='%23C8102E' stroke='%231A1A1A' stroke-width='1.2'%3E%3Cpath d='M16 13L24 3L32 13ZM16 35L24 45L32 35ZM13 16L3 24L13 32ZM35 16L45 24L35 32Z'/%3E%3C/g%3E%3Cpath d='M1.5 1.5h45v45h-45zM14.5 14.5h19v19h-19z' fill='none' stroke='%231A1A1A' stroke-width='2'/%3E%3Cpath d='M4 4l8 8M44 4l-8 8M4 44l8-8M44 44l-8-8' stroke='%231A1A1A' stroke-width='1.5'/%3E%3C/svg%3E") 16 round;
+  padding: calc(12 * var(--r)) calc(14 * var(--r));
+  overflow-wrap: anywhere;
+}
+.mtp-when {
+  margin-top: calc(16 * var(--r));
+  line-height: 1.5;
+}
+.mtp-main .mtp-date {
+  color: #c8102e;
+  font-size: max(16px, calc(34 * var(--r)));
+  font-weight: 700;
+}
+.mtp-place,
+.mtp-time {
+  font-size: max(13px, calc(26 * var(--r)));
+}
+
+/* ---------------------------------------------------------------- below the card */
+
+.mtp-more {
+  font-size: clamp(14px, 4cqw, 18px);
+  line-height: 1.6;
+}
+.mtp-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 3cqw 1.5cqw;
+}
+.mtp-vine {
+  width: 100%;
+  margin: 3cqw 0 2cqw;
+}
+.mtp-main .mtp-heading {
+  color: #c8102e;
+  font-family: var(--font-kaushan), var(--font-kalam), cursive;
+  font-size: clamp(24px, 8cqw, 36px);
+  font-weight: 400;
+  line-height: 1.3;
+}
+.mtp-main .mtp-heading .tp-ne {
+  font-weight: 700;
+}
+.mtp-main .mtp-events {
+  width: 100%;
+  margin-top: 4cqw;
+}
+.mtp-event {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.mtp-main .mtp-event + .mtp-event {
+  margin-top: 5cqw;
+}
+.mtp-motif {
+  width: 15cqw;
+  margin-bottom: 2cqw;
+}
+.mtp-event .mtp-panel {
+  width: 100%;
+}
+.mtp-event h3,
+.mtp-info h3 {
+  color: #c8102e;
+  font-size: 1.2em;
+  line-height: 1.4;
+}
+.mtp-event-time {
+  color: #1f3a93;
+  font-weight: 700;
+}
+.mtp-event-dress {
+  color: #2e7d32;
+}
+.mtp-cover {
+  width: 100%;
+  border: calc(15 * var(--r)) solid #c8102e;
+  outline: var(--bd-w) solid #1a1a1a;
+  box-shadow: inset 0 0 0 var(--bd-w) #1a1a1a;
+}
+.mtp-cover img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.mtp-gallery {
+  width: 100%;
+  margin-top: 4cqw;
+  --tp-g-gap: 2.6cqw;
+  --tp-g-pad: 1cqw;
+  --tp-g-mat: #c8102e;
+  --tp-g-border: 2px solid #1a1a1a;
+  --tp-g-row-m: 32cqw;
+  --tp-g-row: 32cqw;
+}
+/* The shared grid goes to 12 columns at 1024px of screen; this card is a phone-width column at every size. */
+@media (min-width: 1024px) {
+  .mtp-gallery .tp-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: var(--tp-g-row-m);
+    grid-template-areas: var(--tp-areas-m);
+  }
+}
+.mtp-main .mtp-prose {
+  margin-top: 3cqw;
+  overflow-wrap: anywhere;
+}
+.mtp-main .mtp-venue-name {
+  margin-top: 3cqw;
+  color: #1f3a93;
+  font-size: 1.25em;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.mtp-button {
+  display: inline-block;
+  margin-top: 4cqw;
+  padding: 0.65rem 1.4rem;
+  min-height: 2.75rem;
+  background: #c8102e;
+  color: #fff;
+  border: 2px solid #1a1a1a;
+  box-shadow: 0 0 0 3px #f7f1e3, 0 0 0 5px #1a1a1a;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+}
+.mtp-button:disabled {
+  background: #f2b705;
+  color: #1a1a1a;
+}
+.mtp-info {
+  margin-top: 5cqw;
+  overflow-wrap: anywhere;
+}
+.mtp-main .mtp-contacts {
+  margin-top: 4cqw;
+  display: grid;
+  gap: 0.75rem;
+}
+.mtp-contacts li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+}
+.mtp-contact-name {
+  font-weight: 700;
+}
+.mtp-contact-phone,
+.mtp-wa {
+  display: inline-block;
+  padding: 0.35rem 0.2rem;
+  color: #1f3a93;
+}
+.mtp-wa {
+  color: #2e7d32;
+  font-weight: 700;
+}
+.mtp-procession {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-top: 6cqw;
+  /* the palanquin walks in from outside the band */
+  overflow: clip;
+}
+.mtp-doli {
+  width: 47%;
+}
+.mtp-bamboo {
+  width: 21%;
+}
+.mtp-musicians {
+  width: 31%;
+}
+.mtp-musicians img {
+  transform-origin: 50% 100%;
+}
+.mtp-made {
+  padding: 0.25rem 0 1rem;
+  text-align: center;
+  font: 500 0.75rem var(--font-lora), Georgia, serif;
+  color: #5a5244;
+}
+
+/* ================================================================ motion
+   Nothing below changes the card unless the inline script set data-mtm / data-mt on .mtp (JS on, motion allowed,
+   not the preview). */
+
+.mtp[data-mtm] :is(.mtp-st, .mtp-rv, .mtp-motif, .mtp-doli) {
+  visibility: hidden;
+}
+.mtp[data-mtm] .mtp-st {
+  transform: translateY(14px);
+}
+.mtp[data-mtm] .mtp-rv {
+  transform: translateY(24px);
+}
+.mtp[data-mtm] .mtp-nm {
+  clip-path: inset(-20% 100% -20% 0%);
+}
+.mtp[data-mtm] .mtp-vine img {
+  clip-path: inset(0% 100% 0% 0%);
+}
+
+/* Loops, only while on screen. */
+.mtp[data-mtm][data-mt="ready"] .mtp-live .mtp-fish .mtp-col {
+  animation: mtp-sway 3.6s ease-in-out infinite alternate;
+}
+.mtp[data-mtm][data-mt="ready"] .mtp-live.mtp-procession .mtp-musicians img {
+  animation: mtp-nod 1.4s ease-in-out infinite alternate;
+}
+.mtp.mtp-hidden * {
+  animation-play-state: paused !important;
+}
+@keyframes mtp-sway {
+  from {
+    transform: rotate(-3.5deg);
+  }
+  to {
+    transform: rotate(3.5deg);
+  }
+}
+@keyframes mtp-nod {
+  from {
+    transform: rotate(-1.8deg);
+  }
+  to {
+    transform: rotate(1.8deg);
+  }
+}
+
+/* ---- closed: a blank sheet. The card is all there, unpainted. */
+.mtp[data-mt="closed"] :is(.mtp-painted .mtp-col, .mtp-fade, .mtp-hatch, .mtp-run, .mtp-bfish, .mtp-t, .mtp-inside, .mtp-more, .tp-lang, .mtp-made) {
+  opacity: 0;
+}
+.mtp:is([data-mt="closed"], [data-mt="painting"]) .mtp-turn .mtp-ink {
+  display: block;
+}
+.mtp[data-mt="closed"] .mtp-turn .mtp-ink {
+  clip-path: inset(0% 0% 100% 0%);
+}
+/* One dash far longer than any line, pushed wholly out of sight. */
+.mtp:is([data-mt="closed"], [data-mt="painting"]) .mtp-line line {
+  stroke-dasharray: 100000px;
+  stroke-dashoffset: 100000px;
+}
+
+/* ---- painting: the border draws, then each piece gets its ink and then its colour, as the brush goes down.
+   --at is the moment the brush reaches the piece. All of it is over by PAINT_MS (2.8s). */
+.mtp[data-mt="painting"] :is(.tp-lang, .mtp-made) {
+  opacity: 0;
+}
+.mtp[data-mt="painting"] .mtp-turn .mtp-ink {
+  animation: mtp-ink 0.6s var(--at) ease-in-out both;
+}
+.mtp[data-mt="painting"] .mtp-painted .mtp-col {
+  animation: mtp-wash 0.6s calc(var(--at) + 0.65s) ease-out both;
+}
+.mtp[data-mt="painting"] .mtp-fade {
+  animation: mtp-wash 0.55s var(--at) ease-out both;
+}
+.mtp[data-mt="painting"] :is(.mtp-hatch, .mtp-run, .mtp-bfish) {
+  animation: mtp-wash 0.8s 1.35s ease-out both;
+}
+.mtp[data-mt="painting"] :is(.mtp-t, .mtp-inside, .mtp-more) {
+  animation: mtp-wash 0.55s 2.2s ease-out both;
+}
+/* The lines: across the top first, then down both sides as far as the first screen; the rest is below the fold. */
+.mtp[data-mt="painting"] .mtp-side-t line {
+  animation: mtp-draw 0.5s 0.3s ease-in-out both;
+  --len: 100cqw;
+}
+.mtp[data-mt="painting"] :is(.mtp-side-l, .mtp-side-r) line {
+  animation: mtp-draw 1.5s 0.55s linear both;
+  --len: 100svh;
+}
+.mtp[data-mt="painting"] .mtp-side-b line {
+  animation: mtp-draw 0.5s 1.9s ease-in-out both;
+  --len: 100cqw;
+}
+@keyframes mtp-draw {
+  to {
+    stroke-dashoffset: calc(100000px - var(--len));
+  }
+}
+@keyframes mtp-ink {
+  from {
+    clip-path: inset(0% 0% 100% 0%);
+  }
+  to {
+    clip-path: inset(0% 0% 0% 0%);
+  }
+}
+@keyframes mtp-wash {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ---- the layer with the names, the brush and the plaque */
+.mtp-o {
+  display: none;
+}
+.mtp:is([data-mt="closed"], [data-mt="painting"]) .mtp-o {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  overflow: hidden;
+}
+.mtp-o-sheet {
+  --bh: min(44vh, 400px);
+  position: relative;
+  max-width: 480px;
+  height: 100%;
+  margin: 0 auto;
+}
+.mtp-o-names {
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  top: 11%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0;
+  font-family: var(--font-kaushan), var(--font-kalam), cursive;
+  font-size: 1.75rem;
+  line-height: 1.3;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.mtp-o-names .tp-ne {
+  font-size: 1.4rem;
+}
+.mtp-o-amp {
+  color: #c8102e;
+  font-size: 1.25rem;
+}
+/* The path is the size of the sheet, so a translate in percent moves the brush tip about the sheet. */
+.mtp-o-path {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  translate: 26% 70%;
+}
+.mtp-o-brush {
+  position: absolute;
+  height: var(--bh);
+  width: auto;
+  max-width: none;
+  left: calc(var(--bh) * -0.04);
+  top: calc(var(--bh) * -0.93);
+}
+.mtp-o-stroke {
+  position: absolute;
+  height: auto;
+  opacity: 0;
+  pointer-events: none;
+}
+.mtp-o-stroke-1 {
+  left: 2%;
+  top: 16%;
+  width: 52%;
+}
+.mtp-o-stroke-2 {
+  right: 2%;
+  top: 44%;
+  width: 62%;
+}
+.mtp-o-stroke-3 {
+  left: 16%;
+  top: 60%;
+  width: 34%;
+}
+.mtp-o-open {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+}
+.mtp-o-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 11%;
+  translate: -50% 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: max-content;
+  max-width: 88%;
+  padding: 0.65rem 1.4rem;
+  background: #c8102e;
+  color: #fff;
+  border: 2px solid #1a1a1a;
+  box-shadow: 0 0 0 4px #f7f1e3, 0 0 0 6px #1a1a1a;
+  font-family: var(--font-lora), Georgia, serif;
+  font-weight: 700;
+  font-size: 1rem;
+}
+.mtp-o-hint-ne {
+  font-size: 1rem;
+}
+.mtp-o-open:focus-visible {
+  outline: none;
+}
+.mtp-o-open:focus-visible .mtp-o-hint {
+  outline: 3px solid #1f3a93;
+  outline-offset: 9px;
+}
+.mtp-o-skip {
+  position: absolute;
+  right: 0.75rem;
+  top: 0.75rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  background: transparent;
+  border: 0;
+  color: #1a1a1a;
+  font: 500 0.9rem var(--font-lora), Georgia, serif;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.mtp-o-skip:focus-visible {
+  outline: 3px solid #1f3a93;
+}
+.mtp[data-mt="painting"] :is(.mtp-o-names, .mtp-o-hint) {
+  animation: mtp-away 0.3s ease-in both;
+}
+.mtp[data-mt="painting"] .mtp-o-path {
+  animation: mtp-sweep 2.45s 0.05s cubic-bezier(0.4, 0.1, 0.5, 0.9) both;
+}
+.mtp[data-mt="painting"] .mtp-o-stroke-1 {
+  animation: mtp-swash 1.2s 0.7s ease-out both;
+}
+.mtp[data-mt="painting"] .mtp-o-stroke-2 {
+  animation: mtp-swash 1.2s 1.15s ease-out both;
+}
+.mtp[data-mt="painting"] .mtp-o-stroke-3 {
+  animation: mtp-swash 1.1s 1.6s ease-out both;
+}
+@keyframes mtp-away {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes mtp-sweep {
+  0% {
+    translate: 26% 70%;
+  }
+  12% {
+    translate: 6% 9%;
+  }
+  30% {
+    translate: 90% 8%;
+  }
+  47% {
+    translate: 8% 35%;
+  }
+  63% {
+    translate: 92% 47%;
+  }
+  78% {
+    translate: 10% 68%;
+  }
+  92% {
+    translate: 84% 80%;
+    opacity: 1;
+  }
+  100% {
+    translate: 128% 64%;
+    opacity: 0;
+  }
+}
+@keyframes mtp-swash {
+  0% {
+    opacity: 0;
+    clip-path: inset(0% 100% 0% 0%);
+  }
+  45% {
+    opacity: 0.8;
+    clip-path: inset(0% 0% 0% 0%);
+  }
+  100% {
+    opacity: 0;
+    clip-path: inset(0% 0% 0% 0%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mtp * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

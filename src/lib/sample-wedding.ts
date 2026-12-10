@@ -272,9 +272,49 @@ const sabinElina: Wedding = {
   ],
 };
 
+// Premium Mithila. Invented people, venue and numbers.
+const nabinAsmita: Wedding = {
+  slug: "nabin-asmita-demo",
+  template: "mithila",
+  couple: {
+    first: { en: "Nabin", ne: "नबिन" },
+    second: { en: "Asmita", ne: "अस्मिता" },
+  },
+  date: { ad: "25 February 2027", bs: "१३ फागुन २०८३" },
+  city: "Janakpur",
+  venue: "Mithila Vatika",
+  mapUrl: "https://maps.google.com/?q=Janaki+Mandir,Janakpur,Nepal",
+  events: [
+    {
+      id: "matkor",
+      name: "Matkor",
+      time: "Wed 24 February, 4:00 PM",
+      venue: "Asmita's home, Janakpur",
+      dressCode: "Yellow",
+    },
+    {
+      id: "vivaha",
+      name: "Vivah",
+      time: "Thu 25 February, 7:00 PM",
+      venue: "Mithila Vatika, Janakpur",
+      dressCode: "Traditional: sari, kurta or daura suruwal",
+    },
+  ],
+  story: { en: "We met over a wall one of us was painting and the other was meant to be whitewashing.", ne: "एउटाले रङ्ग्याउँदै र अर्कोले चुना लगाउनुपर्ने भित्तामा हाम्रो भेट भयो।" },
+  info: { title: "", body: "" },
+  photos: samplePhotos,
+  groomParents: { en: "Mr. Ramesh & Mrs. Sunita Jha", ne: "श्री रमेश तथा श्रीमती सुनिता झा" },
+  brideParents: { en: "Mr. Prakash & Mrs. Meena Karna", ne: "श्री प्रकाश तथा श्रीमती मीना कर्ण" },
+  families: { en: "Jha & Karna Families", ne: "झा तथा कर्ण परिवार" },
+  contacts: [
+    { name: "Ramesh Jha", phone: "+977 98XXXXXXXX" },
+    { name: "Prakash Karna", phone: "+977 98XXXXXXXX" },
+  ],
+};
+
 // The landing page shows the free sample; getWeddingBySlug looks through both.
 export const sampleWedding = ramSita;
-export const sampleWeddings: Wedding[] = [ramSita, sujanAnjali, bikashSarita, rohanPrerana, aryanRiya, sabinElina];
+export const sampleWeddings: Wedding[] = [ramSita, sujanAnjali, bikashSarita, rohanPrerana, aryanRiya, sabinElina, nabinAsmita];
 
 // The built-in sample for one template, so the landing never depends on list order.
 export function sampleFor(template: Wedding["template"]): Wedding {
