@@ -9,8 +9,8 @@ export type PublishFacts = {
 // Plain words for the page, in the order the editor shows the fields.
 export function missingForPublish(w: PublishFacts): string[] {
   const missing: string[] = [];
-  if (!w.couple_first_en?.trim()) missing.push("First name (English)");
-  if (!w.couple_second_en?.trim()) missing.push("Second name (English)");
+  if (!w.couple_first_en?.trim()) missing.push("Groom's name (English)");
+  if (!w.couple_second_en?.trim()) missing.push("Bride's name (English)");
   if (!w.date_ad) missing.push("Wedding date");
   return missing;
 }

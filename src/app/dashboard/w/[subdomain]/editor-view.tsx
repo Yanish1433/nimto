@@ -150,26 +150,26 @@ export function EditorView({
         <Card title="The couple" id="couple" step={2}>
           <div className="grid gap-4 sm:grid-cols-2">
             <AutoField
-              label="First name (English)"
+              label="Groom's name (English)"
               initial={wedding.couple_first_en}
               save={tracked("couple_first_en")}
               autoComplete="off"
             />
             <AutoField
-              label="पहिलो नाम (नेपाली)"
+              label="बेहुलाको नाम (नेपाली)"
               lang="ne"
               initial={wedding.couple_first_ne}
               save={field("couple_first_ne")}
               autoComplete="off"
             />
             <AutoField
-              label="Second name (English)"
+              label="Bride's name (English)"
               initial={wedding.couple_second_en}
               save={tracked("couple_second_en")}
               autoComplete="off"
             />
             <AutoField
-              label="दोस्रो नाम (नेपाली)"
+              label="बेहुलीको नाम (नेपाली)"
               lang="ne"
               initial={wedding.couple_second_ne}
               save={field("couple_second_ne")}

@@ -249,7 +249,7 @@ describe("design and publish Server Actions", () => {
     });
     expect(await setWeddingStatus(WID, "published")).toEqual({
       ok: false,
-      error: "Fill these in before you publish: Second name (English), Wedding date.",
+      error: "Fill these in before you publish: Bride's name (English), Wedding date.",
     });
     expect(writes(calls).map((c) => c.op)).toEqual(["rpc"]);
   });
