@@ -46,7 +46,7 @@ export function Roof() {
       className="lkp-roof"
       src={`${BASE}/roof.webp`}
       srcSet={`${BASE}/roof-sm.webp 820w, ${BASE}/roof.webp 1294w`}
-      sizes="(min-width: 480px) 464px, 97vw"
+      sizes="(min-width: 640px) 624px, 97vw"
       width={1294}
       height={708}
       alt=""
