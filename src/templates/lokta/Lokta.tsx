@@ -5,6 +5,7 @@ import type { Bilingual, Wedding } from "@/lib/wedding";
 import { telHref, whatsappHref } from "../mangal/text";
 import Gallery from "../shared/Gallery";
 import LangToggle from "../shared/lang";
+import { GREAT_VIBES, nameFit } from "../shared/name-fit";
 import T from "../shared/T";
 import { dateParts, WORDS } from "../shared/date";
 import "../shared/shared.css";
@@ -30,7 +31,7 @@ function Name({ name }: { name: Bilingual }) {
   const text = name.en.trim() || name.ne;
   const ne = DEVANAGARI.test(text);
   return (
-    <span className={ne ? "lkp-nm lkp-nm-ne" : "lkp-nm"} lang={ne ? "ne" : "en"}>
+    <span className={ne ? "lkp-nm lkp-nm-ne" : "lkp-nm"} lang={ne ? "ne" : "en"} style={nameFit(text, text, GREAT_VIBES)}>
       {text}
     </span>
   );

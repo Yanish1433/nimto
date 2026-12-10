@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { nameFit, PARISIENNE } from "../shared/name-fit";
 import T from "../shared/T";
 import { DONE_EVENT, markOpened, openCard, startShehnai } from "./motion-env";
 
@@ -144,9 +145,9 @@ export default function Opening({ first, second, onOpen }: { first: Bi; second: 
           </div>
         </div>
         <p className="mgo-names" data-o="names" aria-hidden="true">
-          <T en={first.en} ne={first.ne} />
+          <T en={first.en} ne={first.ne} style={nameFit(first.en, first.ne, PARISIENNE)} />
           <span className="mgo-amp"> &amp; </span>
-          <T en={second.en} ne={second.ne} />
+          <T en={second.en} ne={second.ne} style={nameFit(second.en, second.ne, PARISIENNE)} />
         </p>
         <button type="button" ref={button} className="mgo-open" aria-label="Open the invitation" onClick={() => api.current.open()}>
           <span className="mgo-hint" data-o="hint">

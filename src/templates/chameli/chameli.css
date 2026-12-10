@@ -176,6 +176,7 @@
   text-transform: uppercase;
 }
 .ch-names {
+  container-type: inline-size; /* the box a long name must fit */
   margin-top: 1.1rem;
   font-weight: 400;
 }
@@ -187,9 +188,14 @@
   color: var(--ch-gold-text);
   overflow-wrap: anywhere;
 }
+/* A long word shrinks the name to 92% of the names box; a short name stays at 1em. --w-en and --len-ne: shared/name-fit.ts. */
+.ch-name :is(.tp-en, .tp-both) {
+  font-size: min(1em, max(14px, 92cqw / var(--w-en, 1)));
+}
 .ch-name .tp-ne {
   font-family: var(--ch-deva), serif;
-  font-size: 0.66em;
+  /* 0.95em a letter: Tiro */
+  font-size: min(0.66em, max(24px, 92cqw / (var(--len-ne, 1) * 0.95)));
   line-height: 1.5;
 }
 .ch-and {
@@ -359,6 +365,8 @@
   transform: scaleX(-1) rotate(8deg);
 }
 .ch-caption {
+  container-type: inline-size;
+  overflow-wrap: anywhere;
   margin-top: 1.4rem;
   font-family: var(--ch-script), cursive;
   font-size: 2.3rem;
@@ -367,8 +375,16 @@
 }
 .ch-caption .tp-ne,
 .ch-caption .tp-en {
-  font-size: 0.7em;
   font-family: inherit;
+}
+.ch-caption .tp-both {
+  font-size: min(1em, max(14px, 92cqw / var(--w-en, 1)));
+}
+.ch-caption .tp-en {
+  font-size: min(0.7em, max(14px, 92cqw / var(--w-en, 1)));
+}
+.ch-caption .tp-ne {
+  font-size: min(0.7em, max(24px, 92cqw / (var(--len-ne, 1) * 0.95)));
 }
 
 /* ---- ceremonies */

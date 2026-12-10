@@ -5,6 +5,7 @@ import Petals from "./Petals";
 import Window from "./Window";
 import Gallery from "../shared/Gallery";
 import LangToggle from "../shared/lang";
+import { nameFit, YATRA_ONE } from "../shared/name-fit";
 import T from "../shared/T";
 import { dateParts, WORDS } from "../shared/date";
 import "../shared/shared.css";
@@ -54,7 +55,7 @@ export default function Dabu({ wedding }: { wedding: Wedding }) {
           <p className="db-blessing">
             <T en="With the blessings of our families" ne="शुभ विवाह" />
           </p>
-          <h1>
+          <h1 style={nameFit(namesEn, namesNe, YATRA_ONE)}>
             <T en={namesEn} ne={namesNe} />
           </h1>
           <div className="db-orn" aria-hidden="true" />

@@ -4,6 +4,7 @@ import type { Bilingual, Wedding } from "@/lib/wedding";
 import { telHref, whatsappHref } from "../mangal/text";
 import Gallery from "../shared/Gallery";
 import LangToggle from "../shared/lang";
+import { ALLURA, nameFit } from "../shared/name-fit";
 import T from "../shared/T";
 import { dateParts, WORDS } from "../shared/date";
 import "../shared/shared.css";
@@ -33,7 +34,7 @@ function nameSize(a: string, b: string) {
 function Name({ text }: { text: string }) {
   const ne = DEVANAGARI.test(text);
   return (
-    <span className={ne ? "pbh-nm pbh-nm-ne" : "pbh-nm"} lang={ne ? "ne" : "en"}>
+    <span className={ne ? "pbh-nm pbh-nm-ne" : "pbh-nm"} lang={ne ? "ne" : "en"} style={nameFit(text, text, ALLURA)}>
       {text}
     </span>
   );

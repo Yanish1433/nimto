@@ -1,5 +1,7 @@
 import { Martel, Rozha_One } from "next/font/google";
+import type { CSSProperties } from "react";
 import type { Wedding } from "@/lib/wedding";
+import { longestRun } from "../shared/name-fit";
 import CardOpen from "./CardOpen";
 import "./sindoor.css";
 
@@ -31,7 +33,9 @@ export default function Sindoor({ wedding }: { wedding: Wedding }) {
           <p lang="ne" className="sd-blessing">
             शुभ विवाह
           </p>
-          <h1 lang="ne">{namesNe}</h1>
+          <h1 lang="ne" style={{ "--len-ne": longestRun(namesNe) } as CSSProperties}>
+            <span className="sd-fit">{namesNe}</span>
+          </h1>
           <p className="sd-names-en">
             {couple.first.en} &amp; {couple.second.en}
           </p>

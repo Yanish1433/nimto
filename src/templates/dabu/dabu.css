@@ -89,9 +89,20 @@
   color: var(--db-gold);
 }
 .db-hero h1 {
+  container-type: inline-size; /* the box a long name must fit, inside the gold frame */
   margin: 0.75rem 0 0;
   font-size: 2.75rem;
   line-height: 1.5;
+  /* only for a word still too wide at the floors below: break it, never clip it */
+  overflow-wrap: anywhere;
+}
+/* A long word shrinks the names to 92% of that box; short names stay at 1em. --w-en and --len-ne: shared/name-fit.ts. */
+.db-hero h1 :is(.tp-en, .tp-both) {
+  font-size: min(1em, max(20px, 92cqw / var(--w-en, 1)));
+}
+.db-hero h1 .tp-ne {
+  /* 1.03em a letter: Yatra One */
+  font-size: min(1em, max(24px, 92cqw / (var(--len-ne, 1) * 1.03)));
 }
 /* Gold rule with a diamond, the same mark under every section title. */
 .db-orn {
@@ -334,6 +345,7 @@
   place-items: center;
   perspective: 1400px;
   background: var(--db-deep);
+  container-type: inline-size;
   animation: db-fade 0.3s ease 1.3s forwards;
 }
 .db-skip {
@@ -351,8 +363,9 @@
   padding: 1.5rem;
   text-align: center;
   font-family: var(--font-yatra), Georgia, serif;
-  font-size: 2.5rem;
+  font-size: min(2.5rem, max(24px, (100cqw - 3rem) * 0.92 / (var(--len-ne, 1) * 1.03)));
   line-height: 1.5;
+  overflow-wrap: anywhere;
   color: var(--db-white);
   animation: db-reveal 1.2s ease 0.1s both;
 }

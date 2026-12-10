@@ -112,6 +112,7 @@
   text-wrap: balance;
 }
 .gl-names {
+  container-type: inline-size; /* the box a long name must fit */
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -124,6 +125,10 @@
   font-size: clamp(3.4rem, 15vw, 5rem);
   line-height: 1.05;
   overflow-wrap: anywhere;
+}
+/* A long word shrinks the name to 92% of the names box; a short name stays at 1em. --w-en and --len-ne: shared/name-fit.ts. */
+.gl-name :is(.tp-en, .tp-both) {
+  font-size: min(1em, max(14px, 92cqw / var(--w-en, 1)));
 }
 .gl-and {
   display: flex;
@@ -149,7 +154,8 @@
   font-family: var(--font-amita), var(--font-mukta), serif;
 }
 .gl-name .tp-ne {
-  font-size: 0.62em;
+  /* 1.09em a letter: Amita bold */
+  font-size: min(0.62em, max(24px, 92cqw / (var(--len-ne, 1) * 1.09)));
   font-weight: 700;
   line-height: 1.5;
 }

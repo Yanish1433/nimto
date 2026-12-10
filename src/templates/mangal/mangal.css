@@ -336,9 +336,9 @@
 }
 /* A long word shrinks the name until it fits in 64cqw of the 70cqw names box (the rest is room for the swashes).
    A short name stays at exactly 1em. --w-en and --len-ne come from Mangal.tsx.
-   18px floor: a surname typed in capitals needs it on a 320px card. */
+   13px floor: fifteen letters typed in capitals need it on a 320px card. */
 .mg-nm :is(.tp-en, .tp-both) {
-  font-size: max(18px, min(1em, 64cqw / var(--w-en, 1)));
+  font-size: max(13px, min(1em, 64cqw / var(--w-en, 1)));
 }
 .mg-nm.mg-amp {
   font-size: clamp(34px, 9cqw, 58px);
@@ -1140,6 +1140,8 @@ span.mg-contact-phone {
 }
 
 .mgo-names {
+  container-type: inline-size;
+  overflow-wrap: anywhere;
   position: absolute;
   left: 0;
   right: 0;
@@ -1153,9 +1155,12 @@ span.mg-contact-phone {
   color: #fbe7a6;
   text-shadow: 0 2px 6px rgb(0 0 0 / 0.5);
 }
+.mgo-names :is(.tp-en, .tp-both) {
+  font-size: min(1em, max(14px, 92cqw / var(--w-en, 1)));
+}
 .mgo-names .tp-ne {
   font-family: var(--font-tiro), "Tiro Devanagari Hindi", serif;
-  font-size: 0.7em;
+  font-size: min(0.7em, max(24px, 92cqw / (var(--len-ne, 1) * 0.93)));
 }
 .mgo-amp {
   font-size: 0.8em;

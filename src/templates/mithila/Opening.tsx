@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { KAUSHAN, nameFit } from "../shared/name-fit";
 import T from "../shared/T";
 import { DONE_EVENT, markOpened, PAINT_MS } from "./motion-env";
 
@@ -94,9 +95,9 @@ export default function Opening({ first, second }: { first: Bi; second: Bi }) {
     <div className="mtp-o" ref={box} role="dialog" aria-modal="true" aria-label="Wedding invitation">
       <div className="mtp-o-sheet">
         <p className="mtp-o-names" aria-hidden="true">
-          <T en={first.en || first.ne} ne={first.ne} />
+          <T en={first.en || first.ne} ne={first.ne} style={nameFit(first.en || first.ne, first.ne, KAUSHAN)} />
           <span className="mtp-o-amp">&amp;</span>
-          <T en={second.en || second.ne} ne={second.ne} />
+          <T en={second.en || second.ne} ne={second.ne} style={nameFit(second.en || second.ne, second.ne, KAUSHAN)} />
         </p>
         {[1, 2, 3].map((n) => (
           // eslint-disable-next-line @next/next/no-img-element -- a red swash left behind by the brush

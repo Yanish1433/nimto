@@ -123,6 +123,8 @@ function intro(gsap: GSAP, root: HTMLElement, from: number): boolean {
 function writeNames(gsap: GSAP, tl: ReturnType<GSAP["timeline"]>, at: number, duration: number, stagger: number) {
   gsap.set(".lkp-flourish path", { strokeDasharray: 1, strokeDashoffset: 1 });
   tl.fromTo(".lkp-nm", { clipPath: "inset(-20% 100% -20% 0%)" }, { clipPath: "inset(-20% -12% -20% -12%)", duration, ease: "power2.inOut", stagger }, at)
+    // once written, no clip at all: the card ends like the static one (clearing it would bring back the start clip)
+    .set(".lkp-nm", { clipPath: "none" }, at + stagger + duration)
     .fromTo(".lkp-amp", { autoAlpha: 0, scale: 0.4 }, { autoAlpha: 1, scale: 1, duration: 0.45, ease: "back.out(2)" }, at + stagger)
     .to(".lkp-flourish path", { strokeDashoffset: 0, duration: 0.6, ease: "power2.out" }, at + stagger * 2);
 }

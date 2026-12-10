@@ -69,10 +69,13 @@ function scenes(gsap: GSAP, root: HTMLElement) {
   // The names are written in, left to right; the negative insets leave room for swashes and matras.
   const names = root.querySelector<HTMLElement>(".pbh-names");
   if (names) {
+    const written = $$(".pbh-nm, .pbh-amp");
     gsap.fromTo(
-      $$(".pbh-nm, .pbh-amp"),
+      written,
       { clipPath: "inset(-0.4em 100% -0.4em -0.4em)" },
-      { clipPath: "inset(-0.4em -0.4em -0.4em -0.4em)", duration: 0.8, ease: "power2.inOut", stagger: 0.35, scrollTrigger: { trigger: names, start: "top 92%", once: true } },
+      { clipPath: "inset(-0.4em -0.4em -0.4em -0.4em)", duration: 0.8, ease: "power2.inOut", stagger: 0.35, scrollTrigger: { trigger: names, start: "top 92%", once: true },
+        // once written, no clip at all: the card ends like the static one (clearing it would bring back the start clip)
+        onComplete: () => void gsap.set(written, { clipPath: "none" }) },
     );
   }
 

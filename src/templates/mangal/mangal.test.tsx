@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { sampleWeddings } from "../../lib/sample-wedding";
 import type { Wedding } from "../../lib/wedding";
-import { clockBoth, clockOf, longestRun, ordinal, telHref, whatsappDigits, whatsappHref, widestRun } from "./text";
+import { clockBoth, clockOf, ordinal, telHref, whatsappDigits, whatsappHref } from "./text";
 
 vi.mock("next/font/google", () => {
   const font = () => ({ variable: "font-var", className: "font-class" });
@@ -168,30 +168,6 @@ describe("text helpers", () => {
 });
 
 describe("long names", () => {
-  it("measures the longest unbreakable run of a name", () => {
-    expect(longestRun("")).toBe(1);
-    expect(longestRun("   ")).toBe(1);
-    expect(longestRun("Rajbhandari")).toBe(11);
-    expect(longestRun("Riya Pradhananga")).toBe(11);
-    expect(longestRun("Shrestha-Pradhan")).toBe(9); // "Shrestha-" then "Pradhan": the browser breaks after the hyphen
-    expect(longestRun("a".repeat(80))).toBe(80);
-  });
-
-  it("counts Devanagari in graphemes, so matras and conjuncts join their base", () => {
-    expect(longestRun("रिया")).toBe(2);
-    expect(longestRun("लक्ष्मी श्रेष्ठ")).toBe(2);
-    expect(longestRun("राजभण्डारी")).toBe(5);
-  });
-
-  it("measures the widest Latin word in em of the script font, where capitals are far wider", () => {
-    expect(widestRun("")).toBe(1);
-    expect(widestRun("Rajbhandari")).toBe(4.84);
-    expect(widestRun("Riya Rajbhandari")).toBe(4.84);
-    expect(widestRun("RAJBHANDARI")).toBeGreaterThan(10);
-    expect(widestRun("Shrestha-Pradhananga")).toBe(widestRun("Pradhananga"));
-    expect(widestRun("a".repeat(80))).toBe(35.2);
-  });
-
   it("gives each name its own sizes, one per script", () => {
     const html = render({
       ...base,

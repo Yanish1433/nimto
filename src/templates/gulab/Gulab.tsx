@@ -3,6 +3,7 @@ import type { Wedding } from "@/lib/wedding";
 import { CardCap, CoverFrame, CrestArt, GulabDefs, PinArt, RibbonArt, SprayArt, SwashArt } from "./Art";
 import Gallery from "../shared/Gallery";
 import LangToggle from "../shared/lang";
+import { nameFit, PINYON } from "../shared/name-fit";
 import T from "../shared/T";
 import { dateParts, WORDS } from "../shared/date";
 import "../shared/shared.css";
@@ -41,7 +42,7 @@ export default function Gulab({ wedding }: { wedding: Wedding }) {
               <T en="Together with their families" ne="परिवारसहित शुभ विवाहमा हार्दिक निम्तो" />
             </p>
             <h1 className="gl-names">
-              <span className="gl-name">
+              <span className="gl-name" style={nameFit(couple.first.en, couple.first.ne, PINYON)}>
                 <T en={couple.first.en} ne={couple.first.ne} />
               </span>
               <span className="gl-and">
@@ -49,7 +50,7 @@ export default function Gulab({ wedding }: { wedding: Wedding }) {
                 <T {...WORDS.and} />
                 <i />
               </span>
-              <span className="gl-name">
+              <span className="gl-name" style={nameFit(couple.second.en, couple.second.ne, PINYON)}>
                 <T en={couple.second.en} ne={couple.second.ne} />
               </span>
             </h1>
