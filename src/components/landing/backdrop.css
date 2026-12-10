@@ -42,13 +42,56 @@
   position: absolute;
   width: min(92vw, 760px);
   aspect-ratio: 1;
-  opacity: 0.06;
   pointer-events: none;
+  --mdl-glow-peak: 0.22;
+}
+.mdl::before {
+  content: "";
+  position: absolute;
+  inset: -16%;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle, rgb(242 162 12 / 0.22) 0%, rgb(242 162 12 / 0.08) 40%, transparent 68%);
+  animation: mdl-aura 4.5s ease-in-out infinite;
+}
+.mdl::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.06;
   background: url("/marketing/mandala.svg") center / contain no-repeat;
 }
+.mdl__glow {
+  position: absolute;
+  inset: 0;
+  display: block;
+  pointer-events: none;
+  opacity: 0;
+  background: url("/marketing/mandala-glow-amber.svg") center / contain no-repeat;
+  animation: mdl-glow 4.5s ease-in-out infinite;
+}
+.bgx--plans .mdl {
+  --mdl-glow-peak: 0.22;
+}
+.bgx--plans .mdl::before {
+  background: radial-gradient(circle, rgb(255 248 225 / 0.34) 0%, rgb(255 248 225 / 0.12) 40%, transparent 68%);
+}
+.bgx--plans .mdl__glow {
+  background-image: url("/marketing/mandala-white.svg");
+}
 .mdl--white {
+  --mdl-glow-peak: 0.42;
+}
+.mdl--white::before {
+  background: radial-gradient(circle, rgb(255 244 214 / 0.32) 0%, rgb(242 162 12 / 0.22) 28%, rgb(242 162 12 / 0.07) 52%, transparent 72%);
+}
+.mdl--white::after {
   opacity: 0.1;
   background-image: url("/marketing/mandala-white.svg");
+}
+.mdl--white .mdl__glow {
+  background-image: url("/marketing/mandala-glow.svg");
 }
 .bgx > .mdl {
   display: none;
@@ -70,6 +113,55 @@
 .mdl.mdl[data-live] {
   visibility: visible;
   will-change: transform;
+}
+.mdl.mdl[data-live]::before {
+  will-change: transform, opacity;
+}
+.mdl.mdl[data-live] .mdl__glow {
+  will-change: opacity;
+}
+@keyframes mdl-aura {
+  0%,
+  18%,
+  100% {
+    opacity: 0.14;
+    transform: scale(0.93);
+  }
+  42% {
+    opacity: 0.94;
+    transform: scale(1.05);
+  }
+  50% {
+    opacity: 0.82;
+    transform: scale(1.03);
+  }
+  58% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+  84% {
+    opacity: 0.16;
+    transform: scale(0.94);
+  }
+}
+@keyframes mdl-glow {
+  0%,
+  20%,
+  100% {
+    opacity: 0.03;
+  }
+  43% {
+    opacity: calc(var(--mdl-glow-peak, 0.42) * 0.92);
+  }
+  51% {
+    opacity: calc(var(--mdl-glow-peak, 0.42) * 0.74);
+  }
+  59% {
+    opacity: var(--mdl-glow-peak, 0.42);
+  }
+  82% {
+    opacity: 0.04;
+  }
 }
 /* string lights: a sagging wire with bulbs, tiled across the top */
 .bgx__lights {
@@ -203,5 +295,13 @@
   }
   .bgx__mesh--b {
     opacity: 1;
+  }
+  .mdl::before,
+  .mdl__glow {
+    animation: none;
+    will-change: auto;
+  }
+  .mdl::before {
+    opacity: 0.2;
   }
 }

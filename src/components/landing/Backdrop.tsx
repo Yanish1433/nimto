@@ -8,7 +8,9 @@ export default function Backdrop({ tone }: { tone: "offer" | "chat" | "steps" | 
       <span className="bgx__mesh bgx__mesh--a" data-bgx="-6" />
       <span className="bgx__mesh bgx__mesh--b" data-bgx="8" />
       <span className="bgx__weave" data-bgx="-3" />
-      <span className={tone === "offer" || tone === "plans" ? "mdl" : "mdl mdl--white"} />
+      <span className={tone === "offer" || tone === "plans" ? "mdl" : "mdl mdl--white"}>
+        <span className="mdl__glow" />
+      </span>
       <span className="bgx__lights" />
       <span className="bgx__edge" />
     </div>

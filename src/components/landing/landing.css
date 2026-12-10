@@ -520,17 +520,32 @@ html.lenis body {
   .ld-hero__grid {
     grid-template-columns: 1fr;
     min-height: 0;
-    gap: 36px;
+    gap: 28px;
     padding-top: calc(var(--nm-nav) + 28px);
-    padding-bottom: 72px;
+    padding-bottom: 68px;
   }
   .ld-hero__glow {
     display: none;
+  }
+  .ld-hero__stage {
+    justify-content: flex-end;
+  }
+  .ld-hero__stage:has(.ld-phone[data-size="normal"]) {
+    justify-content: center;
   }
   .ld-phone {
     width: min(64vw, 280px);
     margin-inline: auto;
     transform: none;
+    transition: margin-bottom 0.5s var(--ld-ease);
+  }
+  .ld-phone[data-size="small"] {
+    margin-inline: 0;
+    margin-left: auto;
+    margin-bottom: calc(-0.878 * min(64vw, 280px));
+  }
+  .ld-phone[data-size="small"] .ld-phone__body {
+    transform-origin: 100% 0;
   }
   /* One pill under the phone: the tour stop, then the hint. It follows the phone's lower edge. */
   .ld-phone__caps {
@@ -550,6 +565,11 @@ html.lenis body {
     box-shadow: 0 10px 24px rgb(28 15 31 / 0.3);
     pointer-events: auto;
     transition: top 0.5s var(--ld-ease);
+  }
+  .ld-phone[data-size="small"] .ld-phone__caps {
+    left: auto;
+    right: 0;
+    transform: none;
   }
   .ld-stop,
   .ld-hint {
@@ -753,6 +773,8 @@ html.lenis body {
   .ld-stop {
     opacity: 1;
   }
+  .ld-hero__stage,
+  .ld-phone,
   .ld-phone__body,
   .ld-phone__caps {
     transition: none;
@@ -762,7 +784,7 @@ html.lenis body {
   }
 }
 
-/* Phone centre at 62% of the screen, in front of the mandap's left curtain. */
+/* Normal phone centre at 62% of the screen, in front of the mandap; small phone tucks into the right bottom corner. */
 @media (min-width: 900px) {
   .ld-hero__stage {
     position: absolute;
@@ -770,6 +792,12 @@ html.lenis body {
     top: calc(50% + var(--nm-nav) / 2 - 8px);
     transform: translate(-50%, -50%);
     display: block;
+    transition: left 0.5s var(--ld-ease), top 0.5s var(--ld-ease), transform 0.5s var(--ld-ease);
+  }
+  .ld-hero__stage:has(.ld-phone[data-size="small"]) {
+    left: calc(100% - clamp(14px, 1.5vw, 24px));
+    top: calc(100% - clamp(84px, 11svh, 112px));
+    transform: translate(-79%, -100%);
   }
   .ld-phone {
     transform: none;
