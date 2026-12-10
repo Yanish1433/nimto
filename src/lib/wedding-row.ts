@@ -46,10 +46,11 @@ export type WeddingRow = {
   families_en?: string | null;
   families_ne?: string | null;
   contacts?: unknown;
+  updated_at?: string | null;
 };
 
 export const WEDDING_COLUMNS =
-  "subdomain, template, couple_first_en, couple_first_ne, couple_second_en, couple_second_ne, " +
+  "subdomain, template, updated_at, couple_first_en, couple_first_ne, couple_second_en, couple_second_ne, " +
   "date_ad, date_bs, city, venue, map_url, " +
   "groom_parents_en, groom_parents_ne, bride_parents_en, bride_parents_ne, families_en, families_ne, contacts, " +
   "events(id, name, starts_at, venue, dress_code, sort), sections(id, type, title, body_en, body_ne, sort), photos(id, kind, r2_key, width, height, sort)";
@@ -167,5 +168,6 @@ export function weddingFromRow(row: WeddingRow): Wedding {
     brideParents: { en: row.bride_parents_en ?? "", ne: row.bride_parents_ne ?? "" },
     families: { en: row.families_en ?? "", ne: row.families_ne ?? "" },
     contacts: contactsFromJson(row.contacts),
+    updatedAt: row.updated_at ?? undefined,
   };
 }

@@ -36,7 +36,8 @@ export async function middleware(request: NextRequest) {
 }
 
 // /p/ (photo files, src/app/p) is exempt: it must answer on every host, and an image needs no session refresh.
-// So is /samples/ (public/samples: the stand-in pictures the built-in sample weddings show).
+// So is /samples/ (public/samples: the stand-in pictures the built-in sample weddings show), and /og-cards/ (the
+// share-card backgrounds and fonts). A wedding's share image itself, /og, has no slash and is rewritten as usual.
 export const config = {
-  matcher: ["/((?!_next/|p/|samples/|templates/|favicon.ico).*)"],
+  matcher: ["/((?!_next/|p/|samples/|templates/|og-cards/|favicon.ico).*)"],
 };
