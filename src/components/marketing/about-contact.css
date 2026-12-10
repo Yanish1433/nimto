@@ -1,0 +1,722 @@
+/* /about and /contact: "the nimto travels". Paper, ink stamps and a posted route. Every class starts with ac-
+   because page CSS stays loaded after client-side navigation. Colours come from the --nm-* tokens only. */
+
+.ac-page {
+  --ac-paper: color-mix(in oklab, var(--nm-accent) 4%, var(--nm-ground));
+  --ac-edge: color-mix(in oklab, var(--nm-ink) 18%, transparent);
+  --ac-lift: drop-shadow(0 1px 1px color-mix(in oklab, var(--nm-ink) 16%, transparent))
+    drop-shadow(0 10px 18px color-mix(in oklab, var(--nm-ink) 10%, transparent));
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
+  background: var(--ac-paper);
+}
+/* Lokta grain: loose plant fibres, tiled. The SVG is only a mask; the ink colour is the token. */
+.ac-page::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--nm-ink);
+  opacity: 0.11;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' fill='none' stroke='%23000' stroke-linecap='round'%3E%3Cg stroke-width='.8'%3E%3Cpath d='M12 24q14-9 31-3M96 11q4 13 19 18M164 40q16 2 27-12M33 88q-3 15 8 27M118 79q17-8 36 2M191 102q-9 11-5 26M62 148q13 7 29 1M142 139q2 17-11 28M17 183q15-4 24 9M102 196q12-13 30-10M176 181q11 9 26 7'/%3E%3C/g%3E%3Cg stroke-width='.5'%3E%3Cpath d='M58 46l13 7M139 16l9-8M74 100l-6 14M208 62l-12 5M163 112l11-3M29 134l12-8M113 120l-4 11M196 150l7 12M71 205l11 6M148 208l10-7M5 61l8 9M86 62l12-2'/%3E%3C/g%3E%3C/svg%3E") repeat;
+}
+
+/* Head and bands. Phones stack with the words first; from 768 the words and the art sit side by side. */
+.ac-head {
+  padding: calc(var(--nm-nav) + var(--nm-s-8)) 0 0;
+}
+.ac-head__title {
+  font-family: var(--nm-font-display);
+  font-size: var(--nm-text-h1);
+  line-height: 1.06;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+.ac-head__lead {
+  margin-top: var(--nm-s-5);
+  max-width: 32em;
+  font-size: var(--nm-text-lead);
+  line-height: 1.6;
+}
+.ac-head__lead.nm-enter {
+  --enter-delay: 90ms;
+}
+.ac-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--nm-s-7);
+  align-items: center;
+}
+.ac-band {
+  padding: var(--nm-s-5) 0;
+}
+.ac-band--last {
+  padding-bottom: var(--nm-s-9);
+}
+/* On /contact no route leg separates the head from the first band. */
+.ac-head + .ac-band {
+  padding-top: var(--nm-s-8);
+}
+@media (min-width: 768px) {
+  .ac-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--nm-s-7);
+  }
+  .ac-grid--head {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 6fr);
+  }
+  .ac-grid--flip > .ac-prose {
+    order: 2;
+  }
+  .ac-band {
+    padding: var(--nm-s-7) 0;
+  }
+  .ac-band--last {
+    padding-bottom: var(--nm-s-10);
+  }
+}
+.ac-h2,
+.ac-prose h2 {
+  font-family: var(--nm-font-display);
+  font-size: var(--nm-text-h2);
+  line-height: 1.12;
+  font-weight: 700;
+  text-wrap: balance;
+}
+.ac-prose {
+  max-width: 34em;
+}
+.ac-prose p {
+  margin-top: var(--nm-s-4);
+  font-size: 18px;
+  line-height: 1.7;
+  overflow-wrap: break-word;
+}
+
+/* Perforated edge: half-round bites along all four sides. --hole is the radius, --pitch the spacing. */
+.ac-start,
+.ac-post__paper,
+.ac-post__perf {
+  --hole: 5px;
+  --pitch: 18px;
+  mask-image:
+    radial-gradient(circle at 50% 0, #0000 var(--hole), #000 calc(var(--hole) + 0.5px)),
+    radial-gradient(circle at 50% 100%, #0000 var(--hole), #000 calc(var(--hole) + 0.5px)),
+    radial-gradient(circle at 0 50%, #0000 var(--hole), #000 calc(var(--hole) + 0.5px)),
+    radial-gradient(circle at 100% 50%, #0000 var(--hole), #000 calc(var(--hole) + 0.5px));
+  mask-size:
+    var(--pitch) 100%,
+    var(--pitch) 100%,
+    100% var(--pitch),
+    100% var(--pitch);
+  mask-repeat: round no-repeat, round no-repeat, no-repeat round, no-repeat round;
+  mask-composite: intersect;
+}
+
+/* The posted envelope. */
+.ac-envelope {
+  position: relative;
+  width: min(100%, 540px);
+  aspect-ratio: 480 / 320;
+  justify-self: center;
+  transform: rotate(-2deg);
+}
+.ac-envelope__paper {
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--ac-edge);
+  border-radius: 6px;
+  background: var(--nm-surface);
+  box-shadow: 0 18px 40px color-mix(in oklab, var(--nm-ink) 14%, transparent);
+}
+.ac-envelope__paper--airmail {
+  border: 10px solid transparent;
+  background:
+    linear-gradient(var(--nm-surface), var(--nm-surface)) padding-box,
+    repeating-linear-gradient(
+        -45deg,
+        var(--nm-accent) 0 14px,
+        var(--nm-surface) 14px 22px,
+        var(--nm-ink) 22px 36px,
+        var(--nm-surface) 36px 44px
+      )
+      border-box;
+}
+.ac-envelope__ink {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+}
+.ac-envelope__fold {
+  stroke: var(--ac-edge);
+  stroke-width: 1.5;
+}
+.ac-envelope__address {
+  stroke: color-mix(in oklab, var(--nm-ink) 30%, transparent);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.ac-stamp__paper {
+  fill: var(--nm-surface);
+  stroke: var(--ac-edge);
+}
+.ac-stamp__perf {
+  stroke: var(--ac-paper);
+  stroke-width: 8;
+  stroke-linecap: round;
+  stroke-dasharray: 0.1 11.8;
+}
+.ac-stamp__field {
+  fill: var(--nm-accent);
+}
+.ac-stamp__glyph {
+  stroke: var(--nm-surface);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+.ac-stamp__sun {
+  fill: var(--nm-decor);
+}
+.ac-cancel {
+  stroke: color-mix(in oklab, var(--nm-ink) 55%, transparent);
+  stroke-width: 2;
+}
+.ac-mark {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.ac-mark__paper {
+  fill: color-mix(in oklab, var(--nm-surface) 78%, transparent);
+}
+.ac-mark__ring {
+  stroke: var(--nm-accent);
+  stroke-width: 3;
+}
+.ac-mark__ring--thin {
+  stroke-width: 1.25;
+}
+.ac-mark__dots {
+  stroke: var(--nm-accent);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 0.1 10;
+}
+.ac-mark__word {
+  fill: var(--nm-accent);
+  font-family: var(--nm-font-display);
+  font-size: 22px;
+  letter-spacing: 0.04em;
+  text-anchor: middle;
+  text-transform: uppercase;
+}
+
+/* The route between sections. */
+.ac-leg {
+  position: relative;
+  height: 96px;
+}
+@media (min-width: 768px) {
+  .ac-leg {
+    height: 150px;
+  }
+}
+.ac-leg__line {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+}
+.ac-leg__dash {
+  stroke: var(--nm-accent);
+  stroke-width: 1.75;
+  stroke-dasharray: 8 8;
+  vector-effect: non-scaling-stroke;
+}
+.ac-leg__draw {
+  stroke: #fff; /* a mask value (show), not a colour */
+  stroke-width: 16;
+  stroke-dasharray: 1 1;
+}
+.ac-leg__mark {
+  position: absolute;
+  top: 50%;
+  width: 96px;
+  height: 48px;
+  translate: -24px -50%;
+  rotate: -8deg;
+  fill: none;
+  stroke: color-mix(in oklab, var(--nm-accent) 70%, transparent);
+  stroke-width: 1.5;
+}
+.ac-leg__mark circle {
+  fill: var(--ac-paper);
+}
+
+/* Printed cards. */
+.ac-cards {
+  display: grid;
+  width: min(66%, 300px);
+  aspect-ratio: 3 / 4;
+  justify-self: center;
+}
+.ac-card {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 100%;
+  border: 1px solid var(--ac-edge);
+  border-radius: 4px;
+  background: var(--nm-surface);
+  box-shadow: 0 14px 30px color-mix(in oklab, var(--nm-ink) 12%, transparent);
+  transition: transform var(--nm-dur-slow) var(--nm-ease-out);
+}
+.ac-card--back {
+  transform: rotate(-11deg) translateX(-9%);
+}
+.ac-card--mid {
+  transform: rotate(8deg) translateX(8%);
+}
+.ac-card--front {
+  fill: none;
+  stroke-linecap: round;
+  transform: rotate(-2deg);
+}
+.ac-cards:hover .ac-card--back {
+  transform: rotate(-15deg) translateX(-15%);
+}
+.ac-cards:hover .ac-card--mid {
+  transform: rotate(12deg) translateX(14%);
+}
+.ac-card__frame {
+  stroke: var(--nm-accent);
+  stroke-width: 3;
+}
+.ac-card__frame--thin {
+  stroke-width: 1;
+}
+.ac-card__knot {
+  stroke: var(--nm-accent);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.ac-card__title {
+  stroke: var(--nm-accent);
+  stroke-width: 9;
+}
+.ac-card__line {
+  stroke: color-mix(in oklab, var(--nm-ink) 28%, transparent);
+  stroke-width: 5;
+}
+.ac-card__strike {
+  stroke: var(--nm-ink);
+  stroke-width: 2.5;
+}
+
+/* Ceremony tags on one string: two to a row, four when there is room. */
+.ac-tags {
+  container-type: inline-size;
+  width: 100%;
+  max-width: 560px;
+  justify-self: center;
+}
+.ac-tags__row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  row-gap: var(--nm-s-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ac-tag {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  padding: 34px 9px 0;
+}
+/* The string, then the short thread and its knot. */
+.ac-tag::before {
+  content: "";
+  position: absolute;
+  inset: 8px 0 auto;
+  height: 2px;
+  background: var(--nm-decor);
+}
+.ac-tag::after {
+  content: "";
+  position: absolute;
+  top: 5px;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--nm-accent);
+  box-shadow: 0 0 0 2px var(--nm-decor);
+  translate: -50% 0;
+}
+.ac-tag__body {
+  position: relative;
+  display: grid;
+  gap: var(--nm-s-3);
+  width: 100%;
+  max-width: 160px;
+  padding: 40px var(--nm-s-3) var(--nm-s-5);
+  border-radius: 28px 28px 6px 6px;
+  background: var(--nm-surface);
+  box-shadow:
+    inset 0 0 0 1px var(--ac-edge),
+    0 12px 22px color-mix(in oklab, var(--nm-ink) 10%, transparent);
+  transform-origin: 50% 0;
+  transform: rotate(-2deg);
+  transition: transform var(--nm-dur-base) var(--nm-ease-out);
+}
+.ac-tag:nth-child(even) .ac-tag__body {
+  transform: rotate(2deg);
+}
+.ac-tag:hover .ac-tag__body {
+  transform: rotate(0deg) translateY(3px);
+}
+/* The punched hole and the thread up to the knot. */
+.ac-tag__body::before {
+  content: "";
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--nm-decor);
+  border-radius: 50%;
+  background: var(--ac-paper);
+  translate: -50% 0;
+}
+.ac-tag__body::after {
+  content: "";
+  position: absolute;
+  bottom: calc(100% - 16px);
+  left: 50%;
+  width: 1.5px;
+  height: 40px;
+  background: var(--nm-accent);
+  translate: -50% 0;
+}
+.ac-tag__name {
+  font-family: var(--nm-font-display);
+  font-size: 19px;
+  line-height: 1.3;
+  text-align: center;
+  color: var(--nm-accent);
+}
+.ac-tag__date {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--nm-s-2);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+}
+.ac-tag__date i {
+  flex: 1;
+  border-bottom: 1.5px dashed var(--ac-edge);
+}
+@container (min-width: 500px) {
+  .ac-tags__row {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Start tonight: the one dark panel, cut like a stamp. */
+.ac-start {
+  --hole: 8px;
+  --pitch: 28px;
+  display: grid;
+  gap: var(--nm-s-6);
+  justify-items: start;
+  padding: var(--nm-s-7) var(--nm-s-6);
+  background: var(--nm-dark);
+  color: var(--nm-on-dark);
+}
+.ac-start .nm-btn {
+  margin-top: var(--nm-s-3);
+}
+.ac-start .nm-btn:focus-visible {
+  outline-color: var(--nm-decor);
+}
+.ac-start .ac-seal {
+  justify-self: end;
+}
+@media (min-width: 768px) {
+  .ac-start {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    padding: var(--nm-s-8) var(--nm-s-9);
+  }
+}
+
+/* One wax seal per page: an uneven blob of sindoor with the letter pressed in. */
+.ac-seal {
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  border-radius: 48% 52% 45% 55% / 53% 46% 54% 47%;
+  background: radial-gradient(circle at 34% 28%, color-mix(in oklab, var(--nm-accent) 72%, var(--nm-surface)), var(--nm-accent) 58%);
+  box-shadow:
+    inset 0 -4px 8px color-mix(in oklab, var(--nm-ink) 40%, transparent),
+    0 8px 16px color-mix(in oklab, var(--nm-ink) 34%, transparent);
+  rotate: -10deg;
+}
+.ac-seal span {
+  display: grid;
+  place-items: center;
+  width: 66px;
+  height: 66px;
+  border-radius: 50%;
+  box-shadow:
+    inset 0 3px 6px color-mix(in oklab, var(--nm-ink) 45%, transparent),
+    0 1px 1px color-mix(in oklab, var(--nm-surface) 45%, transparent);
+  font-family: var(--nm-font-display);
+  font-size: 34px;
+  line-height: 1;
+  color: var(--nm-on-dark);
+  text-shadow: 0 -1px 1px color-mix(in oklab, var(--nm-ink) 55%, transparent);
+}
+
+/* Contact postcards: the link holds the shadow and focus ring, the paper inside holds the perforation. */
+.ac-posts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--nm-s-5);
+  margin: var(--nm-s-6) 0 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 768px) {
+  .ac-posts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--nm-s-6);
+  }
+}
+.ac-posts li {
+  display: grid;
+  min-width: 0;
+}
+.ac-post {
+  display: grid;
+  min-width: 0;
+  color: var(--nm-ink);
+  text-decoration: none;
+  filter: var(--ac-lift);
+  transform: rotate(-0.9deg);
+  transition:
+    transform var(--nm-dur-base) var(--nm-ease-out),
+    filter var(--nm-dur-base) var(--nm-ease-out);
+}
+.ac-posts li:nth-child(2n) .ac-post {
+  transform: rotate(0.8deg);
+}
+.ac-posts li .ac-post:hover,
+.ac-posts li .ac-post:focus-visible {
+  filter: drop-shadow(0 2px 2px color-mix(in oklab, var(--nm-ink) 18%, transparent))
+    drop-shadow(0 18px 24px color-mix(in oklab, var(--nm-ink) 18%, transparent));
+  transform: translateY(-4px) rotate(0deg);
+}
+.ac-post:focus-visible {
+  outline: 2px solid var(--nm-accent);
+  outline-offset: 4px;
+}
+.ac-post__paper {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: space-between;
+  gap: var(--nm-s-4);
+  min-height: 168px;
+  padding: var(--nm-s-5);
+  background: var(--nm-surface);
+}
+/* The name sits beside the stamp; the detail has the whole width, so a long email breaks as late as it can. */
+.ac-post__name {
+  align-self: end;
+  min-width: 0;
+  font-family: var(--nm-font-display);
+  font-size: var(--nm-text-h3);
+  line-height: 1.25;
+}
+.ac-post__detail {
+  grid-column: 1 / -1;
+  min-width: 0;
+  padding-top: var(--nm-s-2);
+  border-top: 1.5px solid var(--nm-line);
+  font-size: 17px;
+  overflow-wrap: anywhere;
+}
+.ac-post__stamp {
+  position: relative;
+  align-self: start;
+}
+.ac-post__perf {
+  --hole: 3px;
+  --pitch: 10px;
+  display: block;
+  padding: 7px;
+  background: color-mix(in oklab, var(--nm-accent) 14%, var(--nm-surface));
+}
+.ac-post__field {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 62px;
+  background: var(--nm-accent);
+}
+.ac-post__field svg {
+  width: 30px;
+  height: 30px;
+  fill: none;
+  stroke: var(--nm-on-dark);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ac-post__cancel {
+  position: absolute;
+  right: 44px;
+  bottom: -8px;
+  width: 64px;
+  height: 36px;
+  fill: none;
+  stroke: color-mix(in oklab, var(--nm-ink) 45%, transparent);
+  stroke-width: 1.5;
+}
+
+/* No links yet: a stamped envelope that carries the sentence. */
+.ac-blank {
+  display: grid;
+  gap: var(--nm-s-5);
+  max-width: 680px;
+  margin-top: var(--nm-s-6);
+  padding: var(--nm-s-5) var(--nm-s-5) var(--nm-s-7);
+  border: 10px solid transparent;
+  background:
+    linear-gradient(var(--nm-surface), var(--nm-surface)) padding-box,
+    repeating-linear-gradient(
+        -45deg,
+        var(--nm-accent) 0 14px,
+        var(--nm-surface) 14px 22px,
+        var(--nm-ink) 22px 36px,
+        var(--nm-surface) 36px 44px
+      )
+      border-box;
+  box-shadow: 0 14px 32px color-mix(in oklab, var(--nm-ink) 13%, transparent);
+}
+.ac-blank .ac-post__stamp {
+  justify-self: end;
+}
+.ac-blank__text {
+  max-width: 24em;
+  font-size: var(--nm-text-lead);
+  line-height: 1.7;
+}
+
+/* Before you write: the questions on ruled paper. Text sits on a 32px rhythm to match the rules. */
+.ac-faq {
+  display: grid;
+  gap: var(--nm-s-6);
+  align-items: start;
+}
+@media (min-width: 1024px) {
+  .ac-faq {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    column-gap: var(--nm-s-7);
+  }
+}
+.ac-faq__paper {
+  --ac-rule: 32px;
+  --ac-margin: 28px;
+  position: relative;
+  min-width: 0;
+  padding: 64px var(--nm-s-4) var(--ac-rule) calc(var(--ac-margin) + var(--nm-s-4));
+  background:
+    linear-gradient(90deg, transparent var(--ac-margin), color-mix(in oklab, var(--nm-accent) 55%, transparent) 0 calc(var(--ac-margin) + 1.5px), transparent 0),
+    repeating-linear-gradient(transparent 0 calc(var(--ac-rule) - 1px), var(--nm-line) 0 var(--ac-rule)),
+    var(--nm-surface);
+  box-shadow: 0 14px 32px color-mix(in oklab, var(--nm-ink) 12%, transparent);
+}
+@media (min-width: 640px) {
+  .ac-faq__paper {
+    --ac-margin: 56px;
+    padding-right: var(--nm-s-6);
+    padding-left: calc(var(--ac-margin) + var(--nm-s-5));
+  }
+}
+.ac-faq__paper .ac-seal {
+  position: absolute;
+  top: -22px;
+  right: 18px;
+  width: 76px;
+  height: 76px;
+}
+.ac-faq__paper .ac-seal span {
+  width: 52px;
+  height: 52px;
+  font-size: 28px;
+}
+.ac-faq__paper .mk-faq__item {
+  padding: 0;
+  border: 0;
+}
+.ac-faq__paper .mk-faq__item + .mk-faq__item {
+  margin-top: var(--ac-rule);
+}
+.ac-faq__paper .mk-faq__q,
+.ac-faq__paper .mk-faq__a {
+  margin: 0;
+  line-height: var(--ac-rule);
+}
+
+/* Motion: postmarks stamp in once; the route draws as it scrolls into view. Without support or with reduced
+   motion everything is simply there. */
+@media (prefers-reduced-motion: no-preference) {
+  .ac-mark {
+    animation: ac-stamp 420ms var(--nm-ease-out) both;
+  }
+  @supports (animation-timeline: view()) {
+    .ac-leg {
+      view-timeline: --ac-leg block;
+    }
+    .ac-leg__draw {
+      animation: ac-draw linear both;
+      animation-timeline: --ac-leg;
+      animation-range: entry 20% cover 55%;
+    }
+  }
+}
+@keyframes ac-stamp {
+  from {
+    opacity: 0;
+    transform: scale(1.15) rotate(-7deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes ac-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ac-card,
+  .ac-tag__body,
+  .ac-post {
+    transition: none;
+  }
+}
