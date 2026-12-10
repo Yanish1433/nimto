@@ -13,8 +13,7 @@ const { templates } = await import("../templates");
 
 describe("showcases", () => {
   it("covers every built template, with the registry's name and tier", () => {
-    // Paubha has no showcase yet: the marketing commit that follows adds it and removes this filter.
-    for (const t of Object.values(templates).filter((x) => x.id !== "paubha")) {
+    for (const t of Object.values(templates)) {
       const s = showcases.find((x) => x.templateId === t.id);
       expect(s, t.id).toBeDefined();
       expect(s?.name).toBe(t.name);
@@ -28,8 +27,8 @@ describe("showcases", () => {
     }
   });
 
-  it("marks Mangal, Lokta and Mithila premium and keeps every other design free", () => {
-    expect(showcases.filter((s) => s.premium).map((s) => s.key)).toEqual(["mangal", "lokta", "mithila"]);
+  it("marks Mangal, Lokta, Mithila and Paubha premium and keeps every other design free", () => {
+    expect(showcases.filter((s) => s.premium).map((s) => s.key)).toEqual(["mangal", "lokta", "mithila", "paubha"]);
   });
 
   it("has unique keys and real hex colours", () => {
