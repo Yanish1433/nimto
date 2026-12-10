@@ -105,6 +105,10 @@ describe("each template hands its names' sizes to the CSS", () => {
     expect(css(id)).toMatch(/var\(--len-ne, 1\)/);
   });
 
+  it("lokta: the opening's one line of names can break around the &", () => {
+    expect(render("lokta")).toContain('<wbr/><span class="lkp-o-amp">&amp;</span><wbr/>');
+  });
+
   it("chameli: the caption under the photo", () => {
     expect(render("chameli")).toContain(`class="tp-en" ${vars("Rajbhandari and Riya", "राजभण्डारी र रिया", ALEX_BRUSH)}`);
   });

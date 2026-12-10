@@ -152,7 +152,10 @@ export default function Opening({ first, second, onOpen }: { first: Bi; second: 
         </div>
         <p className="lkp-o-names" aria-hidden="true">
           <T en={first.en} ne={first.ne} style={nameFit(first.en, first.ne, GREAT_VIBES)} />
+          {/* the line may break between the names, not inside one */}
+          <wbr />
           <span className="lkp-o-amp">&amp;</span>
+          <wbr />
           <T en={second.en} ne={second.ne} style={nameFit(second.en, second.ne, GREAT_VIBES)} />
         </p>
         <div className="lkp-o-lamp" aria-hidden="true">
