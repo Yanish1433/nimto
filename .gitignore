@@ -26,3 +26,10 @@ npm-debug.log*
 
 # Cloudflare local secrets
 .dev.vars*
+
+# Local-only: AI crew notes, private plans, design sources, local Claude settings
+.zoro/
+.firstmate/
+.claude/
+design/
+nimto-mvp-plan.md
