@@ -1,6 +1,6 @@
 /* Mithila (premium): a Janakpur folk painting on handmade paper, recreated from the printed card.
    Inside the card every size is written in reference-card pixels: var(--r) is one pixel of the 756px wide
-   original, so the whole composition scales as one piece. On wide screens the card is a 480px column.
+   original, so the whole composition scales as one piece. On wide screens the card is a 640px column, as Mangal is.
    Colours: vermilion #C8102E, turmeric #F2B705, indigo #1F3A93, leaf #2E7D32, ink #1A1A1A, paper #F7F1E3.
    Flat paint, no gradient lettering. Everything is scoped under .mtp. */
 
@@ -31,7 +31,7 @@
 .mtp-w {
   position: relative;
   z-index: 1;
-  max-width: 480px;
+  max-width: 640px;
   margin: 0 auto;
   container-type: inline-size;
 }
@@ -658,7 +658,7 @@
   --tp-g-row-m: 32cqw;
   --tp-g-row: 32cqw;
 }
-/* The shared grid goes to 12 columns at 1024px of screen; this card is a phone-width column at every size. */
+/* The shared grid goes to 12 columns at 1024px of screen; this card is a narrow column at every size. */
 @media (min-width: 1024px) {
   .mtp-gallery .tp-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -882,7 +882,7 @@
 .mtp-o-sheet {
   --bh: min(44vh, 400px);
   position: relative;
-  max-width: 480px;
+  max-width: 640px;
   height: 100%;
   margin: 0 auto;
 }
