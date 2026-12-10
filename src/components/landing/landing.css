@@ -318,13 +318,48 @@ html.lenis body {
   justify-content: center;
 }
 .ld-phone {
+  --size: 1;
   position: relative;
   width: calc(min(72svh, 640px) * 0.462);
   min-width: 230px;
-  perspective: 1400px;
   transform: translateX(14%);
+  /* Only the phone and the hint take the pointer, not the empty room around the small phone. */
+  pointer-events: none;
 }
-.ld-phone > .nm-phone {
+.ld-phone[data-size="small"] {
+  --size: 0.58;
+}
+/* Small/normal is a `scale` on this wrapper, so it stacks with the tilt and entrance on .nm-phone, and the layout
+   width (which the live sample is fitted to) never changes. */
+.ld-phone__body {
+  position: relative;
+  perspective: 1400px;
+  pointer-events: auto;
+  scale: var(--size);
+  transform-origin: 50% 0;
+  transition: scale 0.5s var(--ld-ease);
+}
+.ld-phone__hit {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 13% / 6%;
+  background: transparent;
+  cursor: zoom-in;
+}
+.ld-phone[data-size="normal"] .ld-phone__hit {
+  cursor: zoom-out;
+}
+/* Divided by the scale so the ring is as thick on the small phone; the white band keeps it clear of the photo. */
+.ld-phone__hit.nm-focus:focus-visible {
+  outline-width: calc(3px / var(--size));
+  outline-offset: calc(3px / var(--size));
+  box-shadow: 0 0 0 calc(3px / var(--size)) var(--ld-white);
+}
+.ld-phone__body > .nm-phone {
   transform: rotateY(var(--ry)) rotateX(var(--rx)) scale(var(--sc, 1));
   transform-style: preserve-3d;
   transition: transform 0.35s var(--ld-ease);
@@ -342,7 +377,7 @@ html.lenis body {
   }
 }
 /* Touch: the scroll drives the tilt (PhoneHero), so no easing lag, and a touch on the sample never reaches its iframe. */
-.ld-hero.is-scroll-tilt .ld-phone > .nm-phone {
+.ld-hero.is-scroll-tilt .ld-phone__body > .nm-phone {
   transition: none;
 }
 @media (hover: none), (pointer: coarse) {
@@ -386,11 +421,13 @@ html.lenis body {
   border: 0;
   background: var(--ld-white);
 }
-.ld-stop {
+/* Wide screens: the two captions are placed on their own, the stop beside the phone and the hint under it. */
+.ld-phone__caps {
+  display: contents;
+}
+.ld-stop,
+.ld-hint {
   position: absolute;
-  left: -4%;
-  top: 22%;
-  transform: translateX(-100%);
   margin: 0;
   padding: 10px 16px;
   border-radius: 999px;
@@ -398,8 +435,20 @@ html.lenis body {
   color: var(--ld-white);
   font: 700 14px/1.2 var(--nm-font-body);
   white-space: nowrap;
-  opacity: 0;
   box-shadow: 0 10px 24px rgb(28 15 31 / 0.3);
+}
+.ld-stop {
+  left: -4%;
+  top: 22%;
+  transform: translateX(-100%);
+  opacity: 0;
+}
+.ld-hint {
+  left: 50%;
+  top: calc(100% + 14px);
+  transform: translateX(-50%);
+  cursor: pointer;
+  pointer-events: auto;
 }
 .ld-stop[data-live] {
   animation: ld-stop 0.5s var(--ld-ease) both;
@@ -483,15 +532,43 @@ html.lenis body {
     margin-inline: auto;
     transform: none;
   }
-  .ld-stop {
+  /* One pill under the phone: the tour stop, then the hint. It follows the phone's lower edge. */
+  .ld-phone__caps {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    position: absolute;
     left: 50%;
-    top: auto;
-    bottom: -52px;
+    top: calc(var(--size) * 100% + 14px);
     transform: translateX(-50%);
+    width: max-content;
+    max-width: calc(100vw - 32px);
+    padding: 0 6px;
+    border-radius: 22px;
+    background: rgb(28 15 31 / 0.9);
+    box-shadow: 0 10px 24px rgb(28 15 31 / 0.3);
+    pointer-events: auto;
+    transition: top 0.5s var(--ld-ease);
+  }
+  .ld-stop,
+  .ld-hint {
+    position: static;
+    transform: none;
+    padding: 10px 8px;
+    background: none;
+    box-shadow: none;
+    font-size: 13px;
+  }
+  .ld-hint {
+    color: var(--ld-marigold);
+  }
+  .ld-stop:not([data-live]) {
+    display: none;
   }
   @keyframes ld-stop {
-    from { opacity: 0; transform: translate(-50%, 8px); }
-    to { opacity: 1; transform: translate(-50%, 0); }
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: none; }
   }
   .ld-stop::after {
     display: none;
@@ -667,7 +744,7 @@ html.lenis body {
   .ld-hero__bg img,
   .ld-line > span,
   .ld-rise,
-  .ld-phone > .nm-phone,
+  .ld-phone__body > .nm-phone,
   .ld-stop,
   .ld-hero__glow,
   .ld-hero__more span::after {
@@ -675,6 +752,10 @@ html.lenis body {
   }
   .ld-stop {
     opacity: 1;
+  }
+  .ld-phone__body,
+  .ld-phone__caps {
+    transition: none;
   }
   .ld-hero__glow {
     opacity: 0.6;
@@ -692,6 +773,31 @@ html.lenis body {
   }
   .ld-phone {
     transform: none;
+  }
+  /* The small phone stays standing by the curtain and shrinks away from the headline. */
+  .ld-phone__body {
+    transform-origin: 50% 100%;
+  }
+  /* Beside the small phone the stop would lie across the headline column, so it sits above it. */
+  .ld-phone[data-size="small"] .ld-stop {
+    left: 50%;
+    top: calc((1 - var(--size)) * 100% - 52px);
+    transform: translateX(-50%);
+  }
+  .ld-phone[data-size="small"] .ld-stop[data-live] {
+    animation-name: ld-stop-above;
+  }
+  .ld-phone[data-size="small"] .ld-stop::after {
+    right: auto;
+    left: 50%;
+    top: 100%;
+    width: 2px;
+    height: 10px;
+    margin-left: -1px;
+  }
+  @keyframes ld-stop-above {
+    from { opacity: 0; transform: translate(-50%, 8px); }
+    to { opacity: 1; transform: translate(-50%, 0); }
   }
   .ld-hero__grid {
     grid-template-columns: minmax(0, 1fr);

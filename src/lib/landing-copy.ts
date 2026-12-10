@@ -15,6 +15,10 @@ export type LandingCopy = {
     sample: string;
     free: string;
     phoneAlt: string;
+    /** The phone's size toggle: its fixed button label, then the two visible hints. */
+    enlarge: string;
+    bigger: string;
+    smaller: string;
     stops: { names: string; date: string; events: string; where: string };
   };
   paper: { eyebrow: string; title: string; sub: string; alt: string; phone: string };
@@ -66,6 +70,9 @@ const en: LandingCopy = {
     sample: "See a sample",
     free: "Free to start, no card needed",
     phoneAlt: "A sample wedding site on a phone",
+    enlarge: "Show the sample bigger",
+    bigger: "See it bigger",
+    smaller: "Make it smaller",
     stops: { names: "Names in two languages", date: "Dates in BS & AD", events: "Every ceremony", where: "Venue, map and dress code" },
   },
   paper: {
@@ -183,6 +190,9 @@ const ne: LandingCopy = {
     sample: "नमुना हेर्नुहोस्",
     free: "सुरु गर्न निःशुल्क, कार्ड चाहिँदैन",
     phoneAlt: "फोनमा देखिएको बिहेको नमुना वेबसाइट",
+    enlarge: "नमुना ठूलो देखाउनुहोस्",
+    bigger: "ठूलो गरेर हेर्नुहोस्",
+    smaller: "सानो बनाउनुहोस्",
     stops: { names: "दुई भाषामा नाम", date: "वि.सं. र ई.सं. मिति", events: "हरेक रीत", where: "स्थान, नक्सा र पहिरन" },
   },
   paper: {
