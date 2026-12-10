@@ -3,6 +3,7 @@ import type { CSSProperties } from "react";
 import type { Wedding } from "@/lib/wedding";
 import Gallery from "../shared/Gallery";
 import LangToggle from "../shared/lang";
+import { nameFit, PARISIENNE } from "../shared/name-fit";
 import T from "../shared/T";
 import { dateParts, WORDS } from "../shared/date";
 import "../shared/shared.css";
@@ -93,13 +94,17 @@ export default function Mangal({ wedding, preview = false }: { wedding: Wedding;
           </p>
 
           <h1 className="mg-names mg-gold" aria-label={alt}>
-            <Pic name="spray" cqw={27} className="mg-spray mg-sp-l" />
-            <Pic name="spray" cqw={27} className="mg-spray mg-sp-r" />
-            <span className="mg-nm">
+            <span className="mg-spray mg-sp-l">
+              <Pic name="spray" cqw={24} />
+            </span>
+            <span className="mg-spray mg-sp-r">
+              <Pic name="spray" cqw={24} />
+            </span>
+            <span className="mg-nm" style={nameFit(couple.first.en, couple.first.ne, PARISIENNE)}>
               <T en={couple.first.en} ne={couple.first.ne} />
             </span>
             <span className="mg-nm mg-amp">&amp;</span>
-            <span className="mg-nm">
+            <span className="mg-nm" style={nameFit(couple.second.en, couple.second.ne, PARISIENNE)}>
               <T en={couple.second.en} ne={couple.second.ne} />
             </span>
           </h1>

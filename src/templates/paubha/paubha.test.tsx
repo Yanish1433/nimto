@@ -114,7 +114,7 @@ describe("Paubha", () => {
   it("shows English where there is no Nepali, and Nepali where there is no English", () => {
     const html = render({ ...base, groomParents: { en: "Mr. Zed", ne: "" }, couple: { ...base.couple, first: { en: "", ne: "रोजन" } } });
     expect(html).toContain("Son of Mr. Zed");
-    expect(html).toContain('class="pbh-nm pbh-nm-ne" lang="ne">रोजन');
+    expect(html).toMatch(/class="pbh-nm pbh-nm-ne" lang="ne"[^>]*>रोजन/);
   });
 
   it("shows a free-form date as plain text", () => {

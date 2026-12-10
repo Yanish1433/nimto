@@ -113,7 +113,7 @@ describe("Mithila", () => {
   it("shows English where there is no Nepali, and Nepali where there is no English", () => {
     const html = render({ ...base, groomParents: { en: "Mr. Zed", ne: "" }, couple: { ...base.couple, first: { en: "", ne: "नबिन" } } });
     expect(html).toContain("Son of Mr. Zed");
-    expect(html).toContain('class="mtp-nm mtp-nm-ne" lang="ne">नबिन');
+    expect(html).toMatch(/class="mtp-nm mtp-nm-ne" lang="ne"[^>]*>नबिन/);
   });
 
   it("shows a free-form date as plain text", () => {

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
+import { GREAT_VIBES, nameFit } from "../shared/name-fit";
 import T from "../shared/T";
 import { DONE_EVENT, INTRO_EVENT, latticeTiles, markOpened, openCard, ringBell } from "./motion-env";
 
@@ -150,9 +151,12 @@ export default function Opening({ first, second, onOpen }: { first: Bi; second: 
           <img src={`${ART}/bell-sm.webp`} width={160} height={318} alt="" decoding="async" />
         </div>
         <p className="lkp-o-names" aria-hidden="true">
-          <T en={first.en} ne={first.ne} />
+          <T en={first.en} ne={first.ne} style={nameFit(first.en, first.ne, GREAT_VIBES)} />
+          {/* the line may break between the names, not inside one */}
+          <wbr />
           <span className="lkp-o-amp">&amp;</span>
-          <T en={second.en} ne={second.ne} />
+          <wbr />
+          <T en={second.en} ne={second.ne} style={nameFit(second.en, second.ne, GREAT_VIBES)} />
         </p>
         <div className="lkp-o-lamp" aria-hidden="true">
           {/* eslint-disable-next-line @next/next/no-img-element -- the lamp before it is lit */}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { ALLURA, nameFit } from "../shared/name-fit";
 import T from "../shared/T";
 import { DONE_EVENT, markOpened, PAINT_MS, rollAt, ROLL_MS } from "./motion-env";
 
@@ -108,9 +109,9 @@ export default function Opening({ first, second }: { first: Bi; second: Bi }) {
     <div className="pbh-o" ref={box} role="dialog" aria-modal="true" aria-label="Wedding invitation">
       <button type="button" ref={button} className="pbh-o-open" aria-label="Unroll the scroll to open the invitation" onClick={() => api.current.open()}>
         <span className="pbh-o-names" aria-hidden="true">
-          <T en={first.en || first.ne} ne={first.ne} />
+          <T en={first.en || first.ne} ne={first.ne} style={nameFit(first.en || first.ne, first.ne, ALLURA)} />
           <span className="pbh-o-amp">&amp;</span>
-          <T en={second.en || second.ne} ne={second.ne} />
+          <T en={second.en || second.ne} ne={second.ne} style={nameFit(second.en || second.ne, second.ne, ALLURA)} />
         </span>
         <span className="pbh-o-hint">
           <span>Tap to unroll</span>

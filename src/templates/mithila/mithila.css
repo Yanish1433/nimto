@@ -508,6 +508,10 @@
 .mtp-nm {
   display: block;
   max-width: 100%;
+  /* A long word shrinks the name until it fits in 276 of the arch's 290 units. --w-en and --len-ne:
+     shared/name-fit.ts. 11px floor: the arch is only 123px wide on a 320px phone. */
+  --nm-box: calc(276 * var(--r));
+  font-size: min(1em, max(11px, var(--nm-box) / var(--w-en, 1)));
   overflow-wrap: anywhere;
   text-wrap: balance;
 }
@@ -531,6 +535,9 @@
   /* the arch narrows towards its foot */
   padding: 0 calc(22 * var(--r));
 }
+.mtp-names-xl .mtp-nm {
+  --nm-box: calc(236 * var(--r)); /* less this tier's side padding */
+}
 .mtp-names-xl .mtp-amp {
   font-size: calc(21 * var(--r));
 }
@@ -538,7 +545,8 @@
   font-size: calc(34 * var(--r));
 }
 .mtp .mtp-nm-ne {
-  font-size: 0.84em;
+  /* 1.06em a letter: Kalam bold */
+  font-size: min(0.84em, max(24px, var(--nm-box) / (var(--len-ne, 1) * 1.06)));
   font-weight: 700;
   line-height: 1.5;
 }
@@ -887,6 +895,7 @@
   margin: 0 auto;
 }
 .mtp-o-names {
+  container-type: inline-size;
   position: absolute;
   left: 12%;
   right: 12%;
@@ -901,8 +910,11 @@
   text-align: center;
   overflow-wrap: anywhere;
 }
+.mtp-o-names :is(.tp-en, .tp-both) {
+  font-size: min(1em, max(14px, 92cqw / var(--w-en, 1)));
+}
 .mtp-o-names .tp-ne {
-  font-size: 1.4rem;
+  font-size: min(1.4rem, max(24px, 92cqw / (var(--len-ne, 1) * 1.06)));
 }
 .mtp-o-amp {
   color: #c8102e;

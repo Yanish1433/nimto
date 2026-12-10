@@ -166,3 +166,14 @@ describe("text helpers", () => {
     expect(telHref("01 4123456")).toBe("tel:014123456");
   });
 });
+
+describe("long names", () => {
+  it("gives each name its own sizes, one per script", () => {
+    const html = render({
+      ...base,
+      couple: { first: { en: "Rajbhandari", ne: "राजभण्डारी" }, second: { en: "Riya", ne: "" } },
+    });
+    expect(html).toContain('class="mg-nm" style="--w-en:4.84;--len-ne:5"');
+    expect(html).toContain('class="mg-nm" style="--w-en:2.11;--len-ne:1"');
+  });
+});

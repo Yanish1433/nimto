@@ -92,10 +92,13 @@ function scenes(gsap: GSAP, ScrollTrigger: ST, root: HTMLElement, stops: (() => 
   // The names are written in, left to right; the wipe leaves room for the swashes and matras.
   const names = one(".mtp-names");
   if (names) {
+    const nms = $$(".mtp-nm");
     gsap.fromTo(
-      $$(".mtp-nm"),
+      nms,
       { clipPath: "inset(-20% 100% -20% 0%)" },
-      { clipPath: "inset(-20% -12% -20% -12%)", duration: 0.9, ease: "power2.inOut", stagger: 0.45, scrollTrigger: { trigger: names, start: "top 85%", once: true } },
+      { clipPath: "inset(-20% -12% -20% -12%)", duration: 0.9, ease: "power2.inOut", stagger: 0.45, scrollTrigger: { trigger: names, start: "top 85%", once: true },
+        // once written, no clip at all: the card ends like the static one (clearing it would bring back the start clip)
+        onComplete: () => void gsap.set(nms, { clipPath: "none" }) },
     );
   }
 

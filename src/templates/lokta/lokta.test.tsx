@@ -91,7 +91,7 @@ describe("Lokta", () => {
   it("shows English where there is no Nepali, and Nepali where there is no English", () => {
     const html = render({ ...base, groomParents: { en: "Mr. Zed", ne: "" }, couple: { ...base.couple, first: { en: "", ne: "सबिन" } } });
     expect(html).toContain("Son of Mr. Zed");
-    expect(html).toContain('class="lkp-nm lkp-nm-ne" lang="ne">सबिन');
+    expect(html).toMatch(/class="lkp-nm lkp-nm-ne" lang="ne"[^>]*>सबिन/);
   });
 
   it("shows a free-form date as plain text", () => {

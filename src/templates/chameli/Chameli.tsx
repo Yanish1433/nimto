@@ -4,6 +4,7 @@ import { appUrl } from "../../lib/site";
 import type { Wedding } from "@/lib/wedding";
 import Gallery from "../shared/Gallery";
 import LangToggle from "../shared/lang";
+import { ALEX_BRUSH, nameFit } from "../shared/name-fit";
 import T from "../shared/T";
 import { dateParts, WORDS } from "../shared/date";
 import { ChameliDefs, Cluster, HeartRule, MapTile, Spray, Sprig } from "./ChameliArt";
@@ -61,7 +62,7 @@ export default function Chameli({ wedding }: { wedding: Wedding }) {
             <T en="Together with their families" ne="आफ्ना परिवारसहित" />
           </p>
           <h1 className="ch-names" aria-label={names}>
-            <span className="ch-name">
+            <span className="ch-name" style={nameFit(couple.first.en, couple.first.ne, ALEX_BRUSH)}>
               <T en={couple.first.en} ne={couple.first.ne} />
             </span>
             <span className="ch-and" aria-hidden="true">
@@ -69,7 +70,7 @@ export default function Chameli({ wedding }: { wedding: Wedding }) {
               <T {...WORDS.and} />
               <i />
             </span>
-            <span className="ch-name">
+            <span className="ch-name" style={nameFit(couple.second.en, couple.second.ne, ALEX_BRUSH)}>
               <T en={couple.second.en} ne={couple.second.ne} />
             </span>
           </h1>
@@ -148,7 +149,11 @@ export default function Chameli({ wedding }: { wedding: Wedding }) {
             <Cluster className="ch-cluster ch-cluster--l" />
             <Cluster className="ch-cluster ch-cluster--r" />
             <figcaption className="ch-caption">
-              <T en={`${couple.first.en} and ${couple.second.en}`} ne={`${couple.first.ne} र ${couple.second.ne}`} />
+              <T
+                en={`${couple.first.en} and ${couple.second.en}`}
+                ne={`${couple.first.ne} र ${couple.second.ne}`}
+                style={nameFit(`${couple.first.en} and ${couple.second.en}`, `${couple.first.ne} र ${couple.second.ne}`, ALEX_BRUSH)}
+              />
             </figcaption>
           </figure>
         </section>

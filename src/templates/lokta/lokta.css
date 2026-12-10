@@ -331,7 +331,10 @@
   margin: -0.28em auto;
   padding: 0.28em 0.2em;
   font-family: var(--font-vibes), "Great Vibes", cursive;
-  font-size: calc(104 * var(--r));
+  /* A long word shrinks the name until it fits in 480 of the 512 units between the pillars (0.4em is the padding;
+     the rest is room for kerning, which the width table does not see).
+     --w-en and --len-ne: shared/name-fit.ts. 14px floor: fifteen capitals on a 320px card. */
+  font-size: min(calc(104 * var(--r)), max(14px, 480 * var(--r) / (var(--w-en, 1) + 0.4)));
   line-height: 0.82;
   background: linear-gradient(180deg, #fdeeb4 15%, #e5bd62 55%, #b5842f 85%);
   -webkit-background-clip: text;
@@ -339,7 +342,8 @@
   color: transparent;
 }
 .lkp [lang="ne"].lkp-nm-ne {
-  font-size: calc(68 * var(--r));
+  /* 0.95em a letter: Tiro */
+  font-size: min(calc(68 * var(--r)), max(24px, 480 * var(--r) / (var(--len-ne, 1) * 0.95 + 0.4)));
   line-height: 1.55;
 }
 .lkp-ampline {
@@ -930,11 +934,16 @@ span.lkp-contact-phone {
   font-family: var(--font-vibes), "Great Vibes", cursive;
   font-size: clamp(24px, min(7.4cqw, 9.7cqh), 48px);
   line-height: 1.4;
+  overflow-wrap: anywhere;
   color: #fbe9a8;
+}
+/* Long names shrink inside the plaque: 84cqw less its padding and border. 0.94: kerning, as on the card. */
+.lkp-o-names :is(.tp-en, .tp-both) {
+  font-size: min(1em, max(14px, (84cqw - 48px) * 0.94 / var(--w-en, 1)));
 }
 .lkp-o-names .tp-ne {
   font-family: var(--font-tiro), "Tiro Devanagari Hindi", serif;
-  font-size: 0.7em;
+  font-size: min(0.7em, max(24px, (84cqw - 48px) / (var(--len-ne, 1) * 0.95)));
   line-height: 1.6;
 }
 .lkp-o-amp {
