@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { shareMetadata } from "@/lib/share-metadata";
+import { missingShareMetadata, shareMetadata } from "@/lib/share-metadata";
 import { getWeddingBySlug } from "@/lib/wedding";
 import { templates } from "@/templates";
 
 export async function generateMetadata({ params }: PageProps<"/w/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const wedding = await getWeddingBySlug(slug);
-  if (!wedding) return {};
+  if (!wedding) return missingShareMetadata(slug);
   return shareMetadata(wedding);
 }
 

@@ -10,6 +10,8 @@ export const OG_SIZE = { width: 1200, height: 630 };
 export type OgCard = {
   background: string;
   font: { name: string; file: string };
+  // Where the text goes and in which colours; scripts/og-static.mjs uses it too.
+  style: CardStyle;
   render(wedding: Wedding, backgroundSrc: string): ReactElement;
 };
 
@@ -36,8 +38,10 @@ export function dateLines(date: Wedding["date"]): { ad: string; bs: string } {
 
 // Every card is the template's painted background with the names (Latin: the renderer cannot shape Devanagari)
 // and the date over it.
-export function makeCard({ id, font, box, names, date }: CardStyle): OgCard {
+export function makeCard(style: CardStyle): OgCard {
+  const { id, font, box, names, date } = style;
   return {
+    style,
     background: `/og-cards/${id}.png`,
     font: { name: font, file: `/og-cards/fonts/${font}.ttf` },
     render(wedding, backgroundSrc) {

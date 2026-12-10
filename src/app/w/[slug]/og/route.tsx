@@ -1,14 +1,17 @@
 import { ImageResponse } from "next/og";
 import { ogAsset } from "../../../../lib/og-asset";
 import { ogCacheKey, withCardCache } from "../../../../lib/og-cache";
+import { ogDynamic } from "../../../../lib/share-metadata";
 import { getWeddingBySlug, type Wedding } from "../../../../lib/wedding";
 import { ogCardFor } from "../../../../templates/og";
 import { DATE_FONT, OG_SIZE, type OgCard } from "../../../../templates/og/card";
 import { genericCard } from "../../../../templates/og/generic";
 
 // The share image of one wedding, in its template's look, at <slug>.<root>/og (the middleware rewrites that here).
+// Off unless OG_DYNAMIC=1: drawing needs far more CPU than Cloudflare's free plan allows, so pages point at the
+// ready-made pictures in public/og-cards/static instead (src/lib/share-metadata.ts).
 // A route handler and not opengraph-image.tsx: that file's URL carries the internal /w/<slug> path, which is a 404
-// on every public host. page.tsx points og:image here, with ?v= so apps refetch after an edit.
+// on every public host. When on, og:image points here, with ?v= so apps refetch after an edit.
 //
 // getWeddingBySlug asks Supabase with the anon key, so row-level security decides: only a published wedding comes
 // back. Anything else, or a failure, gets the plain Nimto card.
@@ -54,6 +57,7 @@ async function drawCard(slug: string, requestUrl: string): Promise<Response> {
 }
 
 export async function GET(request: Request, { params }: RouteContext<"/w/[slug]/og">) {
+  if (!ogDynamic()) return new Response("Not found", { status: 404 });
   const { slug } = await params;
   return withCardCache(ogCacheKey(slug, request.url), () => drawCard(slug, request.url));
 }

@@ -1,6 +1,6 @@
-import { describe, expect, it } from "vitest";
-import { existsSync } from "node:fs";
-import { shareMetadata } from "../../lib/share-metadata";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { existsSync, statSync } from "node:fs";
+import { missingShareMetadata, shareMetadata } from "../../lib/share-metadata";
 import { sampleWeddings } from "../../lib/sample-wedding";
 import { TEMPLATE_IDS } from "../../lib/wedding-row";
 import type { TemplateId } from "../../lib/wedding";
@@ -61,15 +61,33 @@ describe("date lines", () => {
 
 describe("share metadata", () => {
   const wedding = sampleWeddings.find((w) => w.template === "mangal")!;
+  const image = (url: string, alt = "Aryan & Riya's wedding invitation") => [expect.objectContaining({ url, width: 1200, height: 630, alt })];
+  afterEach(() => vi.unstubAllEnvs());
 
-  it("points at /og on the wedding's own host, with a per-wedding alt and a large card", () => {
+  it("points at the template's ready-made picture on the wedding's own host, with the couple in the alt text", () => {
+    vi.stubEnv("OG_DYNAMIC", "");
     const meta = shareMetadata({ ...wedding, updatedAt: "2026-12-10T10:00:00Z" });
     expect(String(meta.metadataBase)).toContain("//aryan-riya.");
-    expect(meta.openGraph?.images).toEqual([expect.objectContaining({ url: `/og?v=1-${Date.parse("2026-12-10T10:00:00Z")}`, width: 1200, height: 630, alt: "Aryan & Riya's wedding invitation" })]);
-    expect(meta.twitter).toMatchObject({ card: "summary_large_image" });
+    expect(meta.openGraph?.images).toEqual(image("/og-cards/static/mangal.png?v=1"));
+    expect(meta.twitter).toMatchObject({ card: "summary_large_image", images: image("/og-cards/static/mangal.png?v=1") });
   });
 
-  it("versions a sample, which has no edit time", () => {
-    expect(shareMetadata(wedding).openGraph?.images).toEqual([expect.objectContaining({ url: "/og?v=1" })]);
+  it("uses the generic picture for a template without a card, and for no published wedding", () => {
+    vi.stubEnv("OG_DYNAMIC", "");
+    expect(shareMetadata({ ...wedding, template: "janti" as TemplateId }).openGraph?.images).toEqual(image("/og-cards/static/generic.png?v=1"));
+    const missing = missingShareMetadata("nobody-here");
+    expect(missing.openGraph?.images).toEqual(image("/og-cards/static/generic.png?v=1", "Nimto wedding invitation"));
+    expect(missing.title).toBeUndefined();
+  });
+
+  it("points at the drawn card when OG_DYNAMIC is 1, versioned by the last edit", () => {
+    vi.stubEnv("OG_DYNAMIC", "1");
+    const edited = "2026-12-10T10:00:00Z";
+    expect(shareMetadata({ ...wedding, updatedAt: edited }).openGraph?.images).toEqual(image(`/og?v=1-${Date.parse(edited)}`));
+    expect(shareMetadata(wedding).openGraph?.images).toEqual(image("/og?v=1"));
+  });
+
+  it("has a committed picture, under 300 KB, for every template and the generic one", () => {
+    for (const id of [...TEMPLATE_IDS, "generic"]) expect(statSync(`public/og-cards/static/${id}.png`).size, id).toBeLessThan(300_000);
   });
 });
