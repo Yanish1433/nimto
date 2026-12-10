@@ -8,6 +8,9 @@ const CARD_VERSION = 1;
 
 // OG_DYNAMIC=1 draws a card per couple (src/app/w/[slug]/og). That needs a paid Workers plan, so it is off and the
 // preview is the template's ready-made picture (scripts/og-static.mjs), with no names on it.
+// To switch it on, give the Worker the variable at run time: "vars": { "OG_DYNAMIC": "1" } in wrangler.jsonc, or
+// --var OG_DYNAMIC:1 on the deploy step of scripts/deploy.mjs. Setting it only in the build's environment does nothing.
+// It is read on every request, so keep it inside the function (and never NEXT_PUBLIC_, which is fixed at build time).
 export function ogDynamic(): boolean {
   return process.env.OG_DYNAMIC === "1";
 }
