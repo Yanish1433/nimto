@@ -5,6 +5,7 @@ import Dabu from "./dabu/Dabu";
 import Gulab from "./gulab/Gulab";
 import Lokta from "./lokta/Lokta";
 import Mangal from "./mangal/Mangal";
+import Mithila from "./mithila/Mithila";
 import Sindoor from "./sindoor/Sindoor";
 
 export type TemplateEntry = {
@@ -28,10 +29,12 @@ export const templates: Record<TemplateId, TemplateEntry> = {
   mangal: { id: "mangal", name: "Mangal", premium: true, swatch: ["#7d0f1e", "#e2b257", "#f29a1c"], component: Mangal },
   // Premium too (0009_premium_lokta.sql).
   lokta: { id: "lokta", name: "Lokta", premium: true, swatch: ["#173a2b", "#e5bd62", "#4a2d1c"], component: Lokta },
+  // Premium too (0010_premium_mithila.sql).
+  mithila: { id: "mithila", name: "Mithila", premium: true, swatch: ["#c8102e", "#f2b705", "#1f3a93"], component: Mithila },
 };
 
 // New weddings start here (supabase/migrations/0005_free_templates.sql sets the same default).
 export const DEFAULT_TEMPLATE: TemplateId = "chameli";
 
 // What the editor's design picker lists, in order.
-export const pickerTemplates: TemplateEntry[] = (["dabu", "chameli", "gulab", "mangal", "lokta"] as const).map((id) => templates[id]);
+export const pickerTemplates: TemplateEntry[] = (["dabu", "chameli", "gulab", "mangal", "lokta", "mithila"] as const).map((id) => templates[id]);

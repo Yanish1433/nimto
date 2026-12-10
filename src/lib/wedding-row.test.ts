@@ -143,6 +143,7 @@ describe("weddingFromRow", () => {
   it("shows sindoor for a template the database allows but the app can't render yet", () => {
     // 0003_publish.sql allows janti ahead of its template (N9, N10).
     expect(weddingFromRow({ ...full, template: "lokta" }).template).toBe("lokta");
+    expect(weddingFromRow({ ...full, template: "mithila" }).template).toBe("mithila");
     expect(weddingFromRow({ ...full, template: "janti" }).template).toBe("sindoor");
     expect(weddingFromRow({ ...full, template: "dabu" }).template).toBe("dabu");
     expect(weddingFromRow({ ...full, template: "chameli" }).template).toBe("chameli");
