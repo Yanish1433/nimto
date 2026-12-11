@@ -34,6 +34,7 @@ import { EventsEditor, SectionsEditor } from "./lists";
 import { MangalFields } from "./mangal-fields";
 import { LivePreview } from "./live-preview";
 import { PhotosEditor } from "./photos";
+import { PremiumUnlock, type PaymentProps } from "./premium-unlock";
 import "../../../app.css";
 import {
   DesignPicker,
@@ -47,6 +48,7 @@ export function EditorView({
   templates,
   legacy = null,
   intent = null,
+  payment = { esewa: false, khalti: false, test: false },
 }: {
   wedding: EditorWedding;
   templates: TemplateOption[];
@@ -54,6 +56,7 @@ export function EditorView({
   legacy?: { id: string; name: string } | null;
   // A design picked on the marketing site, waiting for the couple to confirm.
   intent?: { design: string; claimed: boolean } | null;
+  payment?: PaymentProps;
 }) {
   // Set when the design is applied from the banner, so the picker below starts again on it.
   const [applied, setApplied] = useState<string | null>(null);
@@ -156,6 +159,7 @@ export function EditorView({
             isPaid={wedding.is_paid}
             options={templates}
           />
+          <PremiumUnlock weddingId={wedding.id} isPaid={wedding.is_paid} payment={payment} />
         </Card>
 
         <Card title="The couple" id="couple" step={2}>

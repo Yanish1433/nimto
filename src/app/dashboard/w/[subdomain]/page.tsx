@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import { editorPath, loginPath, parseDesign } from "@/lib/design-intent";
 import { isValidSlug } from "@/lib/host";
+import { paymentOptions } from "@/lib/payments/config";
 import { supabaseEnv } from "@/lib/supabase/env";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { pickerTemplates, templates } from "@/templates";
@@ -55,5 +57,17 @@ export default async function EditorPage({ params, searchParams }: PageProps<"/d
   const current = (data as EditorWedding).template;
   const shown = current in templates ? templates[current as keyof typeof templates] : templates.sindoor;
   const legacy = options.some((o) => o.id === shown.id) ? null : { id: shown.id, name: shown.name };
-  return <EditorView wedding={data as EditorWedding} templates={options} legacy={legacy} intent={design && { design, claimed }} />;
+  // Set by the way back from eSewa or Khalti (src/lib/payments/settle.ts).
+  const one = (v: string | string[] | undefined) => (typeof v === "string" ? v : undefined);
+  const available = paymentOptions((await headers()).get("host"));
+  const payment = { ...available, result: one(query.payment), reference: one(query.ref) };
+  return (
+    <EditorView
+      wedding={data as EditorWedding}
+      templates={options}
+      legacy={legacy}
+      intent={design && { design, claimed }}
+      payment={payment}
+    />
+  );
 }
