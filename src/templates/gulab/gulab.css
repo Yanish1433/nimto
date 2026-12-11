@@ -338,6 +338,16 @@
 .gl-cover-front {
   pointer-events: none;
 }
+/* Zoomed: the box takes the arch clip, so the clip does not grow with the picture. */
+.gl-cover .tp-clip {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  clip-path: url(#gl-clip-cover);
+}
+.gl-cover .tp-clip .gl-cover-img {
+  clip-path: none;
+}
 
 /* Ceremonies: white arch-topped cards. */
 .gl-events {

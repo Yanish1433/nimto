@@ -14,6 +14,7 @@ import LoktaMotion from "./LoktaMotion";
 import { INIT_SCRIPT } from "./motion-env";
 import Opening from "./Opening";
 import "./lokta.css";
+import Framed from "../shared/Framed";
 
 // Great Vibes: the names (Latin only; a name in Devanagari falls back to Tiro with its own size and line height).
 // Cormorant Garamond: English body text. Tiro Devanagari Hindi: all Nepali text.
@@ -228,8 +229,10 @@ export default function Lokta({ wedding, preview = false }: { wedding: Wedding; 
             {cover && (
               <section className="lkp-section" aria-label={alt}>
                 <div className="lkp-cover lkp-rv">
-                  {/* eslint-disable-next-line @next/next/no-img-element -- already compressed on upload; sized by width/height so nothing shifts */}
-                  <img src={cover.url} width={cover.width} height={cover.height} alt={alt} loading="lazy" decoding="async" />
+                  <Framed photo={cover}>
+                    {/* eslint-disable-next-line @next/next/no-img-element -- already compressed on upload; sized by width/height so nothing shifts */}
+                    <img src={cover.url} width={cover.width} height={cover.height} alt={alt} loading="lazy" decoding="async" />
+                  </Framed>
                 </div>
               </section>
             )}

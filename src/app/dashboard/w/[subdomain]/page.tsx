@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
+import { selectWithFraming } from "@/lib/framing";
 import { isValidSlug } from "@/lib/host";
 import { safeNext } from "@/lib/safe-next";
 import { supabaseEnv } from "@/lib/supabase/env";
@@ -25,19 +26,22 @@ export default async function EditorPage({ params }: PageProps<"/dashboard/w/[su
 
   // Published weddings are readable by everyone, so "can read" is not "may edit": the inner join on
   // wedding_members (whose RLS shows a user only their own weddings' members) keeps only a member's wedding.
-  const { data, error } = await supabase
-    .from("weddings")
-    .select(`${EDITOR_COLUMNS}, wedding_members!inner()`)
-    .eq("subdomain", subdomain)
-    .eq("wedding_members.user_id", auth.user.id)
-    // The same order as the move action and the guest page: sort, then id (see bySortThenId).
-    .order("sort", { referencedTable: "events" })
-    .order("id", { referencedTable: "events" })
-    .order("sort", { referencedTable: "sections" })
-    .order("id", { referencedTable: "sections" })
-    .order("sort", { referencedTable: "photos" })
-    .order("id", { referencedTable: "photos" })
-    .maybeSingle();
+  const userId = auth.user.id;
+  const { data, error } = await selectWithFraming(`${EDITOR_COLUMNS}, wedding_members!inner()`, (columns) =>
+    supabase
+      .from("weddings")
+      .select(columns)
+      .eq("subdomain", subdomain)
+      .eq("wedding_members.user_id", userId)
+      // The same order as the move action and the guest page: sort, then id (see bySortThenId).
+      .order("sort", { referencedTable: "events" })
+      .order("id", { referencedTable: "events" })
+      .order("sort", { referencedTable: "sections" })
+      .order("id", { referencedTable: "sections" })
+      .order("sort", { referencedTable: "photos" })
+      .order("id", { referencedTable: "photos" })
+      .maybeSingle(),
+  );
   if (error) {
     console.error("[editor] load failed", { code: error.code, message: error.message, details: error.details, hint: error.hint });
     throw new Error("Could not load your wedding");
@@ -48,8 +52,8 @@ export default async function EditorPage({ params }: PageProps<"/dashboard/w/[su
   // The picker lists the current designs only. A wedding on a retired one (Sindoor) or on an id the app
   // can't render yet (lokta, janti: shown as Sindoor, like weddingFromRow) gets it named as its current design.
   const options: TemplateOption[] = pickerTemplates.map(({ id, name, premium, swatch }) => ({ id, name, premium, swatch }));
-  const current = (data as EditorWedding).template;
+  const current = (data as unknown as EditorWedding).template;
   const shown = current in templates ? templates[current as keyof typeof templates] : templates.sindoor;
   const legacy = options.some((o) => o.id === shown.id) ? null : { id: shown.id, name: shown.name };
-  return <EditorView wedding={data as EditorWedding} templates={options} legacy={legacy} />;
+  return <EditorView wedding={data as unknown as EditorWedding} templates={options} legacy={legacy} />;
 }

@@ -342,6 +342,9 @@
   overflow: hidden;
   padding: 5px;
 }
+.ch-arch-inner .tp-clip {
+  border-radius: 999px 999px 0 0;
+}
 .ch-arch-inner img {
   display: block;
   width: 100%;

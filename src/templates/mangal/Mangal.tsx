@@ -13,6 +13,7 @@ import { INIT_SCRIPT } from "./motion-env";
 import Opening from "./Opening";
 import { clockBoth, clockOf, ordinal, telHref, whatsappHref } from "./text";
 import "./mangal.css";
+import Framed from "../shared/Framed";
 
 // Fonts, for this template only:
 // Parisienne: the names (Latin only; Nepali names fall back to Tiro, which has its own size and line height).
@@ -195,8 +196,10 @@ export default function Mangal({ wedding, preview = false }: { wedding: Wedding;
             <section className="mg-section" aria-label={alt}>
               <div className="mg-cover">
                 <div className="mg-ph">
-                  {/* eslint-disable-next-line @next/next/no-img-element -- already compressed on upload; sized by width/height so nothing shifts */}
-                  <img src={cover.url} width={cover.width} height={cover.height} alt={alt} loading="lazy" decoding="async" />
+                  <Framed photo={cover}>
+                    {/* eslint-disable-next-line @next/next/no-img-element -- already compressed on upload; sized by width/height so nothing shifts */}
+                    <img src={cover.url} width={cover.width} height={cover.height} alt={alt} loading="lazy" decoding="async" />
+                  </Framed>
                 </div>
               </div>
             </section>

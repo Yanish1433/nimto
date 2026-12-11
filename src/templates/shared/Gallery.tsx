@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import type { WeddingPhoto } from "@/lib/wedding";
+import Framed from "./Framed";
 import { areaName, galleryVars, MAX_GALLERY } from "./gallery-layout";
 
 // The photo gallery shared by the templates, and a simple lightbox on tap. Any count from 1 to 10 gets its own
@@ -32,8 +33,10 @@ export default function Gallery({ photos: all, label }: { photos: WeddingPhoto[]
         {photos.map((p, i) => (
           <li key={`${p.url}-${i}`} className="tp-cell" style={{ gridArea: areaName(i) }}>
             <button type="button" className="tp-tile" onClick={() => setOpen(i)} aria-label={`${label} ${i + 1} of ${n}, open larger`}>
-              {/* eslint-disable-next-line @next/next/no-img-element -- already compressed on upload */}
-              <img src={p.url} alt="" width={p.width} height={p.height} loading="lazy" decoding="async" />
+              <Framed photo={p}>
+                {/* eslint-disable-next-line @next/next/no-img-element -- already compressed on upload */}
+                <img src={p.url} alt="" width={p.width} height={p.height} loading="lazy" decoding="async" />
+              </Framed>
             </button>
           </li>
         ))}

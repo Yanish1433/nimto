@@ -1,4 +1,5 @@
 // Delete one photo (row first, which RLS limits to members; then its stored file) or move it in the gallery.
+import { FRAMING_MISSING, isFramingMissing, parseFraming } from "@/lib/framing";
 import { PHOTO_COLUMNS, STORAGE_MISSING } from "@/lib/photos";
 import { photoStorage } from "@/lib/photo-storage";
 import { supabaseEnv } from "@/lib/supabase/env";
@@ -28,10 +29,12 @@ export async function DELETE(_req: Request, ctx: RouteContext<"/api/photos/[id]"
   return Response.json({ ok: true });
 }
 
+// PATCH {framing: {x, y, zoom} | null}: how the photo sits in its slot (null resets it).
 // PATCH {direction: "up" | "down"}: swap this gallery photo with its neighbour.
 export async function PATCH(request: Request, ctx: RouteContext<"/api/photos/[id]">) {
   const { id } = await ctx.params;
-  const body = (await request.json().catch(() => null)) as { direction?: unknown } | null;
+  const body = (await request.json().catch(() => null)) as { direction?: unknown; framing?: unknown } | null;
+  if (body && body.framing !== undefined) return saveFraming(id, body.framing);
   const dir = body?.direction;
   if (!UUID.test(id) || (dir !== "up" && dir !== "down")) return fail("That move isn't allowed.", 400);
   const supabase = await signedIn();
@@ -56,4 +59,17 @@ export async function PATCH(request: Request, ctx: RouteContext<"/api/photos/[id
   );
   if (results.some((r) => r?.error)) return fail("Couldn't move that photo. Try again.", 500);
   return Response.json({ ok: true, photos: list.map((p, i) => ({ ...p, sort: i + 1 })) });
+}
+
+// RLS limits the update to the wedding's members; the grant (0013) to these three columns.
+async function saveFraming(id: string, value: unknown) {
+  const columns = parseFraming(value);
+  if (!UUID.test(id) || !columns) return fail("That framing isn't allowed.", 400);
+  const supabase = await signedIn();
+  if (!supabase) return fail("You've been signed out. Sign in again.", 401);
+  const { data, error } = await supabase.from("photos").update(columns).eq("id", id).select("id");
+  if (isFramingMissing(error)) return fail(FRAMING_MISSING, 503);
+  if (error) return fail("Couldn't save the framing. Try again.", 500);
+  if (!data?.length) return fail("This photo isn't in your wedding any more.", 404);
+  return Response.json({ ok: true, framing: columns });
 }

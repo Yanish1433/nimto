@@ -157,6 +157,9 @@
   aspect-ratio: 3 / 4;
   background: var(--db-wood);
 }
+.db-window-photo .db-pane .tp-clip {
+  height: 100%;
+}
 .db-window-photo .db-pane img {
   display: block;
   width: 100%;

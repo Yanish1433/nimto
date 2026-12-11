@@ -10,6 +10,7 @@ import { dateParts, WORDS } from "../shared/date";
 import { ChameliDefs, Cluster, HeartRule, MapTile, Spray, Sprig } from "./ChameliArt";
 import "../shared/shared.css";
 import "./chameli.css";
+import Framed from "../shared/Framed";
 
 // Only this template's fonts and weights; they load only when it renders. Alex Brush has no Devanagari, so
 // Nepali falls through to Tiro Devanagari Hindi in the stack (chameli.css).
@@ -142,8 +143,10 @@ export default function Chameli({ wedding }: { wedding: Wedding }) {
           <figure className="ch-arch">
             <div className="ch-arch-outer">
               <div className="ch-arch-inner">
-                {/* eslint-disable-next-line @next/next/no-img-element -- already compressed on upload */}
-                <img src={cover.url} alt={names} width={cover.width} height={cover.height} decoding="async" />
+                <Framed photo={cover}>
+                  {/* eslint-disable-next-line @next/next/no-img-element -- already compressed on upload */}
+                  <img src={cover.url} alt={names} width={cover.width} height={cover.height} decoding="async" />
+                </Framed>
               </div>
             </div>
             <Cluster className="ch-cluster ch-cluster--l" />

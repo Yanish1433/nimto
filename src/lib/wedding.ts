@@ -3,7 +3,9 @@ import { isValidSlug } from "./host";
 import { sampleWeddings } from "./sample-wedding";
 import { supabaseEnv } from "./supabase/env";
 import { createSupabasePublicClient } from "./supabase/server";
+import { selectWithFraming } from "./framing";
 import { WEDDING_COLUMNS, weddingFromRow, type WeddingRow } from "./wedding-row";
+import type { Framing } from "./framing";
 
 // Text in both scripts. Nepali is shown with lang="ne" so Devanagari renders with the right font.
 export type Bilingual = { en: string; ne: string };
@@ -21,7 +23,8 @@ export type TemplateId = "sindoor" | "dabu" | "chameli" | "gulab" | "mangal" | "
 // A phone number a guest may call or message. Shown on the public page.
 export type Contact = { name: string; phone: string };
 
-export type WeddingPhoto = { url: string; width: number; height: number };
+// framing: how the couple placed the picture in its slot (src/lib/framing.ts). Absent: the template's default.
+export type WeddingPhoto = { url: string; width: number; height: number; framing?: Framing };
 
 export type Wedding = {
   slug: string;
@@ -54,12 +57,10 @@ export const getWeddingBySlug = cache(async (slug: string): Promise<Wedding | nu
   if (sample) return sample;
   if (!supabaseEnv() || !isValidSlug(slug)) return null;
 
-  const { data, error } = await createSupabasePublicClient()
-    .from("weddings")
-    .select(WEDDING_COLUMNS)
-    .eq("subdomain", slug)
-    .eq("status", "published")
-    .maybeSingle<WeddingRow>();
+  const client = createSupabasePublicClient();
+  const { data, error } = await selectWithFraming(WEDDING_COLUMNS, (columns) =>
+    client.from("weddings").select(columns).eq("subdomain", slug).eq("status", "published").maybeSingle<WeddingRow>(),
+  );
   if (error) throw new Error(`Could not load wedding "${slug}": ${error.message}`);
   return data ? weddingFromRow(data) : null;
 });

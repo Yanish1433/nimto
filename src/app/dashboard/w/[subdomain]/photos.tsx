@@ -2,9 +2,12 @@
 
 import { useId, useRef, useState } from "react";
 import { compressPhoto } from "@/lib/compress-photo";
+import { framingFromRow, framingStyle } from "@/lib/framing";
 import { canAddGallery, galleryCap, PAID_GALLERY_CAP, photoUrl, type EditorPhoto, type PhotoKind } from "@/lib/photos";
 import { smallButton } from "./autosave";
 import { markPreviewStale } from "./live-preview";
+import { PhotoAdjust } from "./photo-adjust";
+import { coverSlot, gallerySlot } from "@/templates/photo-slots";
 
 // Upload with progress: the file is compressed in the browser ("Shrinking"), then sent with XMLHttpRequest
 // because fetch cannot report upload progress ("Uploading 40%"), then listed ("Done").
@@ -45,8 +48,10 @@ async function call(url: string, init: RequestInit): Promise<{ ok: boolean; erro
 
 const byOrder = (a: EditorPhoto, b: EditorPhoto) => a.sort - b.sort || a.id.localeCompare(b.id);
 
-export function PhotosEditor({ weddingId, initial, isPaid }: { weddingId: string; initial: EditorPhoto[]; isPaid: boolean }) {
+export function PhotosEditor({ weddingId, initial, isPaid, template }: { weddingId: string; initial: EditorPhoto[]; isPaid: boolean; template: string }) {
   const [photos, setPhotos] = useState(initial);
+  // The photo being framed, and the design whose slot shape the sheet shows.
+  const [adjusting, setAdjusting] = useState<{ id: string; design: string } | null>(null);
   const [jobs, setJobs] = useState<Job[]>([]);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -56,6 +61,12 @@ export function PhotosEditor({ weddingId, initial, isPaid }: { weddingId: string
   const cover = photos.find((p) => p.kind === "cover");
   const gallery = photos.filter((p) => p.kind === "gallery").sort(byOrder);
   const cap = galleryCap(isPaid);
+  const framed = photos.find((p) => p.id === adjusting?.id);
+  const framedAt = framed?.kind === "gallery" ? gallery.indexOf(framed) : -1;
+
+  // The design picker saves without reloading the page, so its checked radio is newer than `template`.
+  const adjust = (id: string) =>
+    setAdjusting({ id, design: document.querySelector<HTMLInputElement>('[aria-labelledby="design-heading"] input:checked')?.value ?? template });
 
   const patch = (id: number, change: Partial<Job>) => setJobs((j) => j.map((x) => (x.id === id ? { ...x, ...change } : x)));
 
@@ -78,6 +89,7 @@ export function PhotosEditor({ weddingId, initial, isPaid }: { weddingId: string
         setPhotos((p) => [...p.filter((x) => (kind === "cover" ? x.kind !== "cover" : true)), photo]);
         setJobs((j) => j.filter((x) => x.id !== id)); // done: it shows in the grid
         markPreviewStale();
+        if (files.length === 1) adjust(photo.id); // one new photo: offer to frame it straight away
       } catch (err) {
         patch(id, { stage: "Failed", error: err instanceof Error ? err.message : "Couldn't upload that photo." });
       }
@@ -105,7 +117,8 @@ export function PhotosEditor({ weddingId, initial, isPaid }: { weddingId: string
       body: JSON.stringify({ direction }),
     });
     if (result.ok && result.photos) {
-      setPhotos((p) => [...p.filter((x) => x.kind !== "gallery"), ...result.photos!]);
+      // The reorder answer has no framing: keep what each photo already had.
+      setPhotos((p) => [...p.filter((x) => x.kind !== "gallery"), ...result.photos!.map((n) => ({ ...p.find((x) => x.id === n.id), ...n }))]);
       markPreviewStale();
     }
     else setMessage(result.error ?? "Couldn't move that photo.");
@@ -137,13 +150,20 @@ export function PhotosEditor({ weddingId, initial, isPaid }: { weddingId: string
       <div>
         <h3 className="font-semibold">Cover photo</h3>
         {cover ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={photoUrl(cover.r2_key)} alt="Your cover photo" width={cover.width} height={cover.height} className="mt-2 max-h-56 w-auto rounded-md border-2 border-masi/30" />
+          <div className="mt-2 w-fit max-w-full overflow-hidden rounded-md border-2 border-masi/30">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={photoUrl(cover.r2_key)} alt="Your cover photo" width={cover.width} height={cover.height} className="block max-h-56 w-auto max-w-full object-cover" style={framingStyle(framingFromRow(cover))} />
+          </div>
         ) : (
           <p className="mt-2 grid h-32 place-items-center rounded-md border-2 border-dashed border-masi/40 text-caption">Upload your photo</p>
         )}
         <div className="mt-2 flex flex-wrap gap-2">
           {picker(coverId, "cover", cover ? "Replace cover photo" : "Choose cover photo", false)}
+          {cover && (
+            <button type="button" className={`${smallButton} min-h-11`} disabled={busy} onClick={() => adjust(cover.id)}>
+              Adjust cover photo
+            </button>
+          )}
           {cover && (
             <button type="button" className={`${smallButton} text-sindoor`} disabled={busy} onClick={() => remove(cover)}>
               Remove cover photo
@@ -162,9 +182,14 @@ export function PhotosEditor({ weddingId, initial, isPaid }: { weddingId: string
           <ul className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-3">
             {gallery.map((p, i) => (
               <li key={p.id} className="space-y-2">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={photoUrl(p.r2_key)} alt={`Gallery photo ${i + 1}`} loading="lazy" width={p.width} height={p.height} className="aspect-square w-full rounded-md border-2 border-masi/30 object-cover" />
+                <div className="aspect-square overflow-hidden rounded-md border-2 border-masi/30">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={photoUrl(p.r2_key)} alt={`Gallery photo ${i + 1}`} loading="lazy" width={p.width} height={p.height} className="size-full object-cover" style={framingStyle(framingFromRow(p))} />
+                </div>
                 <div className="flex flex-wrap gap-1">
+                  <button type="button" className={`${smallButton} min-h-11 w-full`} disabled={busy} onClick={() => adjust(p.id)} aria-label={`Adjust photo ${i + 1}`}>
+                    Adjust
+                  </button>
                   <button type="button" className={smallButton} disabled={busy || i === 0} onClick={() => move(p, "up")} aria-label={`Move photo ${i + 1} earlier`}>
                     ←
                   </button>
@@ -201,6 +226,19 @@ export function PhotosEditor({ weddingId, initial, isPaid }: { weddingId: string
             </li>
           ))}
         </ul>
+      )}
+      {framed && adjusting && (
+        <PhotoAdjust
+          key={framed.id}
+          photo={framed}
+          title={framedAt < 0 ? "Adjust cover photo" : `Adjust photo ${framedAt + 1}`}
+          slot={framedAt < 0 ? coverSlot(adjusting.design, framed) : gallerySlot(adjusting.design, framedAt, gallery.length)}
+          onSaved={(framing) => {
+            setPhotos((p) => p.map((x) => (x.id === framed.id ? { ...x, ...framing } : x)));
+            markPreviewStale();
+          }}
+          onClose={() => setAdjusting(null)}
+        />
       )}
       {message && (
         <p role="alert" className="text-caption font-semibold text-sindoor">
