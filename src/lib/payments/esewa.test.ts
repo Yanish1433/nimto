@@ -11,7 +11,7 @@ const cfg: EsewaConfig = {
   statusUrl: "https://status.example/",
 };
 const REF = "11111111-1111-4111-8111-111111111111";
-const row: PaymentRow = { ref: REF, provider: "esewa", provider_ref: null, amount: 149900, status: "pending", subdomain: "a-b" };
+const row: PaymentRow = { ref: REF, provider: "esewa", provider_ref: null, amount: 149900, status: "pending", live: false, subdomain: "a-b" };
 
 // A success redirect's data, signed the way eSewa's docs describe.
 async function response(over: Record<string, string> = {}, key = cfg.secretKey) {

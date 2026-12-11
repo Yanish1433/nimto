@@ -1,6 +1,10 @@
 // Every way back from eSewa or Khalti ends here: look the payment up, ask the provider, record it, and send
 // the couple to their editor. Works without a session (the payment's reference and the server's secret are
-// enough), and takes nothing but that reference from the request.
+// enough), and takes nothing but that reference from the request (and its Host header, which can only turn
+// test mode off).
+//
+// The provider's status API (eSewa status check, Khalti lookup) is the sole authority for "paid". Nothing in a
+// return address, not even eSewa's signed data (its test key is public), ever marks a payment paid.
 import "server-only";
 import { supabaseEnv } from "../supabase/env";
 import { createSupabasePublicClient } from "../supabase/server";
@@ -22,7 +26,7 @@ export function unverified(status: number): Response {
   return new Response(html, { status, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
 }
 
-export async function settle(key: string): Promise<Response> {
+export async function settle(key: string, requestHost: string | null): Promise<Response> {
   const secret = confirmSecret();
   if (!secret || !supabaseEnv()) return unverified(503);
   const supabase = createSupabasePublicClient();
@@ -36,7 +40,7 @@ export async function settle(key: string): Promise<Response> {
 
   let result: Result = "ok";
   if (payment.status !== "paid") {
-    const verdict = await ask(payment);
+    const verdict = await ask(payment, requestHost);
     if (verdict.state === "paid") {
       const { error: confirmError } = await supabase.rpc("confirm_payment", {
         p_ref: payment.ref,
@@ -52,6 +56,15 @@ export async function settle(key: string): Promise<Response> {
       }
     } else {
       result = verdict.state;
+      // A "no" from the provider frees the wedding to start again at once. "pending" never does.
+      if (verdict.state !== "pending" && payment.status === "pending") {
+        const { error: failError } = await supabase.rpc("mark_payment_failed", {
+          p_ref: payment.ref,
+          p_secret: secret,
+          p_raw: verdict.raw,
+        });
+        if (failError) console.error("[payments] could not mark failed", { ref: payment.ref, code: failError.code, message: failError.message });
+      }
     }
   }
 
@@ -64,11 +77,16 @@ export async function settle(key: string): Promise<Response> {
   return new Response(null, { status: 303, headers: { Location: url.toString(), "Cache-Control": "no-store" } });
 }
 
-async function ask(payment: PaymentRow): Promise<Verdict> {
+// The mode comes from the settings as they are now, and the row must have been started in that same mode: a test
+// payment is never confirmed as live, nor the other way round. The row's label is not trusted on its own (the
+// owner can call start_payment directly): it can only get a payment refused.
+async function ask(payment: PaymentRow, requestHost: string | null): Promise<Verdict> {
+  const unasked: Verdict = { state: "pending", raw: null };
+  const sameMode = <T extends { test: boolean }>(cfg: T | null): cfg is T => cfg !== null && payment.live === !cfg.test;
   if (payment.provider === "esewa") {
-    const cfg = esewaConfig();
-    return cfg ? checkEsewa(cfg, payment) : { state: "pending", raw: null };
+    const cfg = esewaConfig(requestHost);
+    return sameMode(cfg) ? checkEsewa(cfg, payment) : unasked;
   }
-  const cfg = khaltiConfig();
-  return cfg ? checkKhalti(cfg, payment) : { state: "pending", raw: null };
+  const cfg = khaltiConfig(requestHost);
+  return sameMode(cfg) ? checkKhalti(cfg, payment) : unasked;
 }

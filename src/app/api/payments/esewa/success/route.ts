@@ -4,9 +4,10 @@ import { readEsewaResponse } from "@/lib/payments/esewa";
 import { settle, unverified } from "@/lib/payments/settle";
 
 export async function GET(request: Request) {
-  const cfg = esewaConfig();
+  const host = request.headers.get("host");
+  const cfg = esewaConfig(host);
   if (!cfg) return unverified(404);
   const data = new URL(request.url).searchParams.get("data");
   const ref = data ? await readEsewaResponse(data, cfg) : null;
-  return ref ? settle(ref) : unverified(400);
+  return ref ? settle(ref, host) : unverified(400);
 }

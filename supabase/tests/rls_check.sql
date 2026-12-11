@@ -789,6 +789,9 @@ begin
       pay jsonb;
       pay_b jsonb;
       wid_b uuid;
+      pay_c jsonb;
+      again jsonb;
+      wid_c uuid;
       bad int := 0;
       attempt text;
     begin
@@ -800,8 +803,8 @@ begin
       perform set_config('request.jwt.claims', owner_claims, true);
       wid := public.create_wedding('rls-check-pay-a');
       wid_b := public.create_wedding('rls-check-pay-b');
-      pay := public.start_payment(wid, 'esewa');
-      pay_b := public.start_payment(wid_b, 'khalti');
+      pay := public.start_payment(wid, 'esewa', false);
+      pay_b := public.start_payment(wid_b, 'khalti', false);
       names := array_append(names, 'start_payment sets the price itself and unlocks nothing');
       results := array_append(results, (pay ->> 'amount')::int = 149900
         and exists (select 1 from public.weddings where id = wid and not is_paid));
@@ -851,7 +854,7 @@ begin
       perform set_config('request.jwt.claims', other_claims, true);
       denied := false;
       begin
-        perform public.start_payment(wid, 'esewa');
+        perform public.start_payment(wid, 'esewa', false);
       exception when insufficient_privilege then denied := true;
       end;
       names := array_append(names, 'nobody can start a payment for someone else''s wedding'); results := array_append(results, denied);
@@ -861,7 +864,7 @@ begin
       perform set_config('request.jwt.claims', anon_claims, true);
       denied := false;
       begin
-        perform public.start_payment(wid, 'esewa');
+        perform public.start_payment(wid, 'esewa', false);
       exception when insufficient_privilege then denied := true;
       end;
       names := array_append(names, 'anon cannot start a payment'); results := array_append(results, denied);
@@ -893,6 +896,63 @@ begin
         exists (select 1 from public.weddings where id = wid and is_paid)
         and exists (select 1 from public.weddings where id = wid_b and not is_paid)
         and exists (select 1 from public.payments where ref = pay ->> 'ref' and status = 'paid' and raw ->> 'status' = 'COMPLETE'));
+
+      -- One open payment per wedding, and 10 a day.
+      perform set_config('role', 'authenticated', true);
+      perform set_config('request.jwt.claims', owner_claims, true);
+      wid_c := public.create_wedding('rls-check-pay-c');
+      pay_c := public.start_payment(wid_c, 'esewa', false);
+      again := public.start_payment(wid_c, 'khalti', false);
+      names := array_append(names, 'a second start within 15 minutes returns the open payment');
+      results := array_append(results, coalesce((again ->> 'in_progress')::boolean, false) and again ->> 'ref' = pay_c ->> 'ref');
+
+      bad := 0;
+      foreach attempt in array array['wrong', '', null] loop
+        begin
+          perform public.mark_payment_failed(pay_c ->> 'ref', attempt, null);
+        exception when insufficient_privilege then bad := bad + 1;
+        end;
+      end loop;
+      names := array_append(names, 'a couple cannot mark a payment failed without the secret'); results := array_append(results, bad = 3);
+
+      perform set_config('role', admin_role, true);
+      update public.payments set created_at = now() - interval '16 minutes' where ref = pay_c ->> 'ref';
+      perform set_config('role', 'authenticated', true);
+      again := public.start_payment(wid_c, 'esewa', false);
+      names := array_append(names, 'a pending payment older than 15 minutes does not block');
+      results := array_append(results, again ->> 'in_progress' is null and again ->> 'ref' <> pay_c ->> 'ref');
+
+      perform public.mark_payment_failed(again ->> 'ref', secret, '{"status":"CANCELED"}');
+      again := public.start_payment(wid_c, 'esewa', false);
+      names := array_append(names, 'a payment the provider refused does not block');
+      results := array_append(results, again ->> 'in_progress' is null);
+
+      -- 3 rows so far; make it 10.
+      for i in 4..10 loop
+        perform public.mark_payment_failed(again ->> 'ref', secret, null);
+        again := public.start_payment(wid_c, 'esewa', false);
+      end loop;
+      perform public.mark_payment_failed(again ->> 'ref', secret, null);
+      denied := false;
+      begin
+        perform public.start_payment(wid_c, 'esewa', false);
+      exception when sqlstate 'NMT10' then denied := true;
+      end;
+      perform set_config('role', admin_role, true);
+      names := array_append(names, 'the 11th payment of a day is refused');
+      results := array_append(results, denied and (select count(*) from public.payments where wedding_id = wid_c) = 10);
+
+      perform public.confirm_payment(again ->> 'ref', 'esewa', 149900, secret, null);
+      perform public.mark_payment_failed(again ->> 'ref', secret, null);
+      names := array_append(names, 'a failed payment can still be confirmed, and a paid one cannot be failed');
+      results := array_append(results,
+        exists (select 1 from public.weddings where id = wid_c and is_paid)
+        and exists (select 1 from public.payments where ref = again ->> 'ref' and status = 'paid'));
+
+      names := array_append(names, 'start_payment has one signature, with the mode');
+      results := array_append(results,
+        (select count(*) from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = 'start_payment') = 1
+        and to_regprocedure('public.start_payment(uuid, text, boolean)') is not null);
 
       delete from public.payment_config;
       perform set_config('role', 'anon', true);

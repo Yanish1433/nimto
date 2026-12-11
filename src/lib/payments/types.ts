@@ -7,6 +7,7 @@ export type PaymentRow = {
   provider_ref: string | null;
   amount: number;
   status: "pending" | "paid" | "failed";
+  live: boolean; // the mode it was started in
   subdomain: string | null;
 };
 

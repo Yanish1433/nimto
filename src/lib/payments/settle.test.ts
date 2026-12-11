@@ -2,13 +2,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createSupabasePublicClient, createSupabaseServerClient } from "../supabase/server";
 import { startEsewaPayment, startKhaltiPayment } from "../../app/dashboard/w/[subdomain]/payment-actions";
 import { settle } from "./settle";
+import { GET as check } from "../../app/api/payments/check/[ref]/route";
 import type { PaymentRow } from "./types";
 
 vi.mock("server-only", () => ({}));
+vi.mock("next/headers", () => ({ headers: async () => new Headers({ host: "nimto.example.com" }) }));
+const HOST = "nimto.example.com";
 vi.mock("../supabase/server", () => ({ createSupabaseServerClient: vi.fn(), createSupabasePublicClient: vi.fn() }));
 
 const REF = "11111111-1111-4111-8111-111111111111";
-const row: PaymentRow = { ref: REF, provider: "esewa", provider_ref: null, amount: 149900, status: "pending", subdomain: "asha-bikash" };
+const row: PaymentRow = { ref: REF, provider: "esewa", provider_ref: null, amount: 149900, status: "pending", live: false, subdomain: "asha-bikash" };
 const complete = { status: "COMPLETE", product_code: "EPAYTEST", transaction_uuid: REF, total_amount: 1499.0, ref_id: "X" };
 
 type Rpc = { data?: unknown; error?: { code: string; message: string } | null };
@@ -31,6 +34,9 @@ beforeEach(() => {
   vi.stubEnv("ESEWA_SECRET_KEY", "");
   vi.stubEnv("ESEWA_PRODUCT_CODE", "");
   vi.stubEnv("KHALTI_SECRET_KEY", "");
+  vi.stubEnv("KHALTI_MODE", "");
+  // These stand for a staging copy; "test mode away from localhost" below takes it away again.
+  vi.stubEnv("PAYMENT_ALLOW_TEST", "1");
   vi.stubGlobal("fetch", () => {
     throw new Error("no network in tests");
   });
@@ -46,7 +52,7 @@ describe("settle", () => {
   it("confirms a completed payment with the row's own values and returns to its wedding", async () => {
     const rpc = database({ get_payment: { data: row }, confirm_payment: { data: true } });
     provider(complete);
-    const res = await settle(REF);
+    const res = await settle(REF, HOST);
     expect(res.status).toBe(303);
     expect(res.headers.get("Location")).toBe("https://nimto.example.com/dashboard/w/asha-bikash?payment=ok#premium");
     expect(rpc.mock.calls[1]).toEqual([
@@ -59,30 +65,92 @@ describe("settle", () => {
     for (const [status, result] of [["NOT_FOUND", "cancelled"], ["FULL_REFUND", "failed"], ["PENDING", `pending&ref=${REF}`]]) {
       const rpc = database({ get_payment: { data: row } });
       provider({ ...complete, status });
-      expect((await settle(REF)).headers.get("Location")).toContain(`?payment=${result}#premium`);
-      expect(called(rpc)).toEqual(["get_payment"]);
+      expect((await settle(REF, HOST)).headers.get("Location")).toContain(`?payment=${result}#premium`);
+      expect(called(rpc)).toEqual(status === "PENDING" ? ["get_payment"] : ["get_payment", "mark_payment_failed"]);
     }
+  });
+
+  it("does not mark failed when the provider gives no answer, or the row is not pending", async () => {
+    let rpc = database({ get_payment: { data: row } });
+    expect((await settle(REF, HOST)).headers.get("Location")).toContain("payment=pending");
+    expect(called(rpc)).toEqual(["get_payment"]);
+    rpc = database({ get_payment: { data: { ...row, status: "failed" } } });
+    provider({ ...complete, status: "CANCELED" });
+    await settle(REF, HOST);
+    expect(called(rpc)).toEqual(["get_payment"]);
   });
 
   it("does not ask again about a paid payment", async () => {
     const rpc = database({ get_payment: { data: { ...row, status: "paid" } } });
-    expect((await settle(REF)).headers.get("Location")).toContain("payment=ok");
+    expect((await settle(REF, HOST)).headers.get("Location")).toContain("payment=ok");
     expect(called(rpc)).toEqual(["get_payment"]);
   });
 
   it("says pending when the money arrived but could not be recorded", async () => {
     database({ get_payment: { data: row }, confirm_payment: { error: { code: "XX000", message: "down" } } });
     provider(complete);
-    expect((await settle(REF)).headers.get("Location")).toContain("payment=pending");
+    expect((await settle(REF, HOST)).headers.get("Location")).toContain("payment=pending");
   });
 
   it("shows the plain page, with no redirect, for an unknown payment or an unready database", async () => {
     database({ get_payment: { data: null } });
-    expect((await settle(REF)).status).toBe(404);
+    expect((await settle(REF, HOST)).status).toBe(404);
     database({ get_payment: { error: { code: "PGRST202", message: "function not found" } } });
-    expect((await settle(REF)).status).toBe(503);
+    expect((await settle(REF, HOST)).status).toBe(503);
     vi.stubEnv("PAYMENT_CONFIRM_SECRET", "");
-    expect((await settle(REF)).status).toBe(503);
+    expect((await settle(REF, HOST)).status).toBe(503);
+  });
+});
+
+describe("test mode away from localhost", () => {
+  beforeEach(() => vi.stubEnv("PAYMENT_ALLOW_TEST", ""));
+
+  it("never confirms, and does not even ask the provider", async () => {
+    const rpc = database({ get_payment: { data: row } });
+    const fetched = vi.fn(async () => Response.json(complete));
+    vi.stubGlobal("fetch", fetched);
+    expect((await settle(REF, HOST)).headers.get("Location")).toContain("payment=pending");
+    expect(called(rpc)).toEqual(["get_payment"]);
+    expect(fetched).not.toHaveBeenCalled();
+  });
+
+  it("confirms once PAYMENT_ALLOW_TEST=1 says so", async () => {
+    vi.stubEnv("PAYMENT_ALLOW_TEST", "1");
+    const rpc = database({ get_payment: { data: row } });
+    provider(complete);
+    await settle(REF, HOST);
+    expect(called(rpc)).toEqual(["get_payment", "confirm_payment"]);
+  });
+});
+
+describe("a payment started in the other mode", () => {
+  const nothingConfirmed = async (live: boolean) => {
+    const rpc = database({ get_payment: { data: { ...row, live } } });
+    expect((await settle(REF, HOST)).headers.get("Location")).toContain("payment=pending");
+    expect(called(rpc)).toEqual(["get_payment"]);
+  };
+
+  it("is not confirmed: a row labelled live while the app is in test", async () => {
+    provider(complete);
+    await nothingConfirmed(true);
+  });
+
+  it("is not confirmed: a test row once the app is live", async () => {
+    vi.stubEnv("ESEWA_MODE", "live");
+    vi.stubEnv("ESEWA_PRODUCT_CODE", "EPAYTEST");
+    vi.stubEnv("ESEWA_SECRET_KEY", "live-key");
+    provider(complete);
+    await nothingConfirmed(false);
+  });
+});
+
+describe("the check route", () => {
+  it("is never cached", async () => {
+    database({ get_payment: { data: { ...row, status: "paid" } } });
+    for (const ref of [REF, "nonsense"]) {
+      const res = await check(new Request(`https://${HOST}/api/payments/check/${ref}`), { params: Promise.resolve({ ref }) });
+      expect(res.headers.get("Cache-Control")).toBe("no-store");
+    }
   });
 });
 
@@ -118,6 +186,28 @@ describe("starting a payment", () => {
   it("says who may pay when the database refuses", async () => {
     database({ start_payment: { error: { code: "42501", message: "no" } } });
     expect(await startEsewaPayment(WID)).toEqual({ ok: false, error: "Only the wedding's owner can pay for it." });
+  });
+
+  it("records the mode it starts in", async () => {
+    const rpc = database(started);
+    await startEsewaPayment(WID);
+    expect(rpc.mock.calls[0]).toEqual(["start_payment", { p_wedding: WID, p_provider: "esewa", p_live: false }]);
+  });
+
+  it("starts nothing in test mode away from localhost", async () => {
+    vi.stubEnv("PAYMENT_ALLOW_TEST", "");
+    const rpc = database(started);
+    expect(await startEsewaPayment(WID)).toMatchObject({ ok: false });
+    expect(rpc).not.toHaveBeenCalled();
+  });
+
+  it("points to the payment already open, and keeps the other refusals apart", async () => {
+    database({ start_payment: { data: { in_progress: true, ref: REF } } });
+    expect(await startEsewaPayment(WID)).toEqual({ ok: false, error: "A payment is in progress —", checkRef: REF });
+    database({ start_payment: { error: { code: "NMT10", message: "too many" } } });
+    expect(await startEsewaPayment(WID)).toMatchObject({ error: expect.stringContaining("Too many") });
+    database({ start_payment: { error: { code: "P0001", message: "already paid" } } });
+    expect(await startEsewaPayment(WID)).toMatchObject({ error: expect.stringContaining("already unlocked") });
   });
 
   it("stores Khalti's pidx before sending anyone to pay", async () => {

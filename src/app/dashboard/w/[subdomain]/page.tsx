@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import { isValidSlug } from "@/lib/host";
@@ -55,6 +56,7 @@ export default async function EditorPage({ params, searchParams }: PageProps<"/d
   // Set by the way back from eSewa or Khalti (src/lib/payments/settle.ts).
   const query = await searchParams;
   const one = (v: string | string[] | undefined) => (typeof v === "string" ? v : undefined);
-  const payment = { ...paymentOptions(), result: one(query.payment), reference: one(query.ref) };
+  const available = paymentOptions((await headers()).get("host"));
+  const payment = { ...available, result: one(query.payment), reference: one(query.ref) };
   return <EditorView wedding={data as EditorWedding} templates={options} legacy={legacy} payment={payment} />;
 }

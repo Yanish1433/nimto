@@ -34,6 +34,7 @@ function submitForm(url: string, fields: Record<string, string>) {
 export function PremiumUnlock({ weddingId, isPaid, payment }: { weddingId: string; isPaid: boolean; payment: PaymentProps }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [openRef, setOpenRef] = useState("");
 
   // Back from the provider's page, the browser may restore this one as it was left.
   useEffect(() => {
@@ -45,21 +46,31 @@ export function PremiumUnlock({ weddingId, isPaid, payment }: { weddingId: strin
   async function pay(provider: "esewa" | "khalti") {
     setBusy(true);
     setError("");
+    setOpenRef("");
     try {
       if (provider === "esewa") {
         const res = await startEsewaPayment(weddingId);
         if (res.ok) return submitForm(res.url, res.fields);
         setError(res.error);
+        setOpenRef(res.checkRef ?? "");
       } else {
         const res = await startKhaltiPayment(weddingId);
         if (res.ok) return window.location.assign(res.url);
         setError(res.error);
+        setOpenRef(res.checkRef ?? "");
       }
     } catch {
       setError("Couldn't start the payment. Check your connection, then try again.");
     }
     setBusy(false);
   }
+
+  // A full page load on purpose: the route asks the provider and redirects back here.
+  const checkLink = (ref: string, label: string) => (
+    <a className="underline underline-offset-4" href={`/api/payments/check/${encodeURIComponent(ref)}`}>
+      {label}
+    </a>
+  );
 
   // "ok" in the address bar is only believed when the database agrees.
   if (isPaid) {
@@ -77,12 +88,7 @@ export function PremiumUnlock({ weddingId, isPaid, payment }: { weddingId: strin
       {message && (
         <p role="status" className="font-semibold text-sindoor">
           {message}{" "}
-          {payment.result === "pending" && payment.reference && (
-            // A full page load on purpose: the route asks the provider and redirects back here.
-            <a className="underline underline-offset-4" href={`/api/payments/check/${encodeURIComponent(payment.reference)}`}>
-              Check again
-            </a>
-          )}
+          {payment.result === "pending" && payment.reference && checkLink(payment.reference, "Check again")}
         </p>
       )}
       <div>
@@ -104,6 +110,7 @@ export function PremiumUnlock({ weddingId, isPaid, payment }: { weddingId: strin
       {payment.test && <p className="text-caption">Test mode: no real money moves.</p>}
       <p aria-live="polite" className="min-h-6 text-caption font-semibold text-sindoor">
         {busy ? <span className="text-masi">Opening the payment page…</span> : error}
+        {!busy && openRef && <> {checkLink(openRef, "check it")}</>}
       </p>
     </div>
   );

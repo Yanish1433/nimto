@@ -4,7 +4,7 @@ import type { KhaltiConfig } from "./config";
 import type { PaymentRow } from "./types";
 
 const cfg: KhaltiConfig = { test: true, secretKey: "test-key", baseUrl: "https://dev.khalti.com/api/v2/" };
-const row: PaymentRow = { ref: "r1", provider: "khalti", provider_ref: "PIDX1", amount: 149900, status: "pending", subdomain: "a-b" };
+const row: PaymentRow = { ref: "r1", provider: "khalti", provider_ref: "PIDX1", amount: 149900, status: "pending", live: false, subdomain: "a-b" };
 const completed = { pidx: "PIDX1", total_amount: 149900, status: "Completed", transaction_id: "T1", fee: 0, refunded: false };
 
 const answer = (body: object, status = 200) => {

@@ -4,7 +4,8 @@ import { settle, unverified } from "@/lib/payments/settle";
 
 const REF = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-export async function GET(_request: Request, { params }: { params: Promise<{ ref: string }> }) {
+export async function GET(request: Request, { params }: { params: Promise<{ ref: string }> }) {
   const { ref } = await params;
-  return REF.test(ref) ? settle(ref) : unverified(404);
+  // Both answers carry Cache-Control: no-store.
+  return REF.test(ref) ? settle(ref, request.headers.get("host")) : unverified(404);
 }
