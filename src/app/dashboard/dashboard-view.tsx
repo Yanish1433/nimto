@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { marketingFontVars } from "@/components/marketing/fonts";
+import { editorPath, type PickedDesign } from "@/lib/design-intent";
 import "../app.css";
 import { signOut } from "./actions";
 import { ClaimForm } from "./claim-form";
@@ -11,10 +12,13 @@ export function DashboardView({
   email,
   weddings,
   rootDomain,
+  design = null,
 }: {
   email: string;
   weddings: DashboardWedding[];
   rootDomain: string;
+  // Picked on the marketing site. Nothing is changed until the couple chooses where it goes.
+  design?: PickedDesign | null;
 }) {
   const proto = rootDomain.startsWith("localhost") ? "http" : "https";
   return (
@@ -49,6 +53,11 @@ export function DashboardView({
           >
             Your weddings
           </h1>
+          {design && weddings.length > 0 && (
+            <p className="mt-3 text-white">
+              You picked <strong>{design.name}</strong>. Choose the wedding to use it on, or claim a new address below.
+            </p>
+          )}
           {weddings.length === 0 ? (
             <p className="mt-3 text-white/90">
               No wedding yet. Claim an address below to start one.
@@ -73,10 +82,10 @@ export function DashboardView({
                       {w.status === "published" ? "Published" : "Draft"}
                     </span>
                     <Link
-                      href={`/dashboard/w/${w.subdomain}`}
+                      href={editorPath(w.subdomain, design?.id)}
                       className="app-btn inline-flex min-h-11 items-center px-4 py-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f2a20c]"
                     >
-                      Edit
+                      {design ? "Use here" : "Edit"}
                     </Link>
                   </span>
                 </li>
@@ -92,7 +101,7 @@ export function DashboardView({
           <h2 id="claim-heading" className="font-display text-h3 leading-tight">
             Claim your wedding address
           </h2>
-          <ClaimForm rootDomain={rootDomain} />
+          <ClaimForm rootDomain={rootDomain} design={design} />
         </section>
       </main>
     </div>

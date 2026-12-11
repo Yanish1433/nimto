@@ -6,7 +6,7 @@ import type { Lang } from "./lang";
 
 export type LandingCopy = {
   meta: { title: string; description: string };
-  nav: { templates: string; about: string; contact: string; signIn: string; cta: string; menu: string; close: string; skip: string; switchTo: string; langLabel: string };
+  nav: { templates: string; about: string; contact: string; signIn: string; cta: string; create: string; menu: string; close: string; skip: string; switchTo: string; langLabel: string };
   hero: {
     l1: string;
     l2: string;
@@ -37,7 +37,7 @@ export type LandingCopy = {
     phone: { site: string; open: string; map: string; dress: string };
   };
   steps: { eyebrow: string; title: string; items: { h: string; p: string; field: string; value: string }[] };
-  designs: { eyebrow: string; title: string; sub: string; open: string; items: { name: string; note: string }[] };
+  designs: { eyebrow: string; title: string; sub: string; open: string; use: string; items: { name: string; note: string }[] };
   plans: { title: string; free: { h: string; tag: string; items: string[] }; premium: { h: string; tag: (designs: number) => string; names: Record<string, string>; items: string[] }; cta: string };
   cta: { title: string; sub: string; button: string; note: string; alt: string };
   footer: { blurb: string; legal: string; made: string; place: string; product: string; company: string; start: string; contactUs: string };
@@ -56,6 +56,7 @@ const en: LandingCopy = {
     contact: "Contact",
     signIn: "Sign in",
     cta: "Create your nimto",
+    create: "Create",
     menu: "Menu",
     close: "Close",
     skip: "Skip to content",
@@ -128,6 +129,7 @@ const en: LandingCopy = {
     title: "Seven designs, ready to open.",
     sub: "Each one is a full wedding site. Open it, then make it yours.",
     open: "Open the sample",
+    use: "Use this design",
     items: [
       { name: "Chameli", note: "White and green with gold. Jasmine sprigs and a framed arch." },
       { name: "Gulab Arch", note: "Deep rose and gold, with a swash-lined arch and ribbon corners." },
@@ -176,6 +178,7 @@ const ne: LandingCopy = {
     contact: "सम्पर्क",
     signIn: "साइन इन",
     cta: "निम्तो बनाउनुहोस्",
+    create: "बनाऔँ",
     menu: "मेनु",
     close: "बन्द",
     skip: "सामग्रीमा जानुहोस्",
@@ -248,6 +251,7 @@ const ne: LandingCopy = {
     title: "सातवटा डिजाइन, खोलेर हेर्न तयार।",
     sub: "प्रत्येक पूरा बिहेको वेबसाइट हो। खोल्नुहोस्, अनि आफ्नो बनाउनुहोस्।",
     open: "नमुना खोल्नुहोस्",
+    use: "यो डिजाइन रोज्नुहोस्",
     items: [
       { name: "चमेली", note: "सेतो, हरियो र सुनौलो। चमेलीका हाँगा र चौकटमा कमान।" },
       { name: "गुलाब आर्च", note: "गाढा गुलाबी र सुनौलो, कमान र रिबनका कुना।" },

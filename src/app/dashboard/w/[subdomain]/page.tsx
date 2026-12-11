@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
+import { editorPath, loginPath, parseDesign } from "@/lib/design-intent";
 import { isValidSlug } from "@/lib/host";
-import { safeNext } from "@/lib/safe-next";
 import { supabaseEnv } from "@/lib/supabase/env";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { pickerTemplates, templates } from "@/templates";
@@ -11,10 +11,14 @@ import { EDITOR_COLUMNS, type EditorWedding, type TemplateOption } from "./edito
 
 export const metadata: Metadata = { title: "Edit your wedding · Nimto" };
 
-export default async function EditorPage({ params }: PageProps<"/dashboard/w/[subdomain]">) {
+export default async function EditorPage({ params, searchParams }: PageProps<"/dashboard/w/[subdomain]">) {
   await connection();
   const { subdomain } = await params;
-  const login = `/login?next=${encodeURIComponent(safeNext(`/dashboard/w/${encodeURIComponent(subdomain)}`))}`;
+  const query = await searchParams;
+  // Only preselected in the editor; opening a link never changes a wedding's design.
+  const design = parseDesign(query.design);
+  const claimed = query.claimed === "1";
+  const login = loginPath(editorPath(subdomain, design, claimed));
   // Without Supabase env nobody can be signed in, so this is the signed-out path.
   if (!supabaseEnv()) redirect(login);
 
@@ -51,5 +55,5 @@ export default async function EditorPage({ params }: PageProps<"/dashboard/w/[su
   const current = (data as EditorWedding).template;
   const shown = current in templates ? templates[current as keyof typeof templates] : templates.sindoor;
   const legacy = options.some((o) => o.id === shown.id) ? null : { id: shown.id, name: shown.name };
-  return <EditorView wedding={data as EditorWedding} templates={options} legacy={legacy} />;
+  return <EditorView wedding={data as EditorWedding} templates={options} legacy={legacy} intent={design && { design, claimed }} />;
 }

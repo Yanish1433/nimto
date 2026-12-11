@@ -1,13 +1,16 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import Link from "next/link";
 import { SLUG_RESERVED, SLUG_RULE } from "@/lib/auth-messages";
+import type { PickedDesign } from "@/lib/design-intent";
 import { isReservedSlug, isValidSlug } from "@/lib/host";
+import { PREMIUM_LOCKED } from "@/lib/publish";
 import { claimWedding, type ClaimState } from "./actions";
 
 const initial: ClaimState = { status: "idle" };
 
-export function ClaimForm({ rootDomain }: { rootDomain: string }) {
+export function ClaimForm({ rootDomain, design = null }: { rootDomain: string; design?: PickedDesign | null }) {
   const [state, action, pending] = useActionState(claimWedding, initial);
   const [value, setValue] = useState("");
   const slug = value.trim().toLowerCase();
@@ -27,6 +30,25 @@ export function ClaimForm({ rootDomain }: { rootDomain: string }) {
 
   return (
     <form action={action} className="mt-4 space-y-3" noValidate>
+      {design && (
+        <div className="rounded-xl border-2 border-sindoor bg-patra p-3">
+          <input type="hidden" name="design" value={design.id} />
+          <p>
+            Design: <strong>{design.name}</strong>
+          </p>
+          {design.premium && (
+            <p className="text-caption">
+              {PREMIUM_LOCKED}. Until your site is unlocked it starts on the free Chameli design.
+            </p>
+          )}
+          <Link
+            href="/dashboard"
+            className="inline-flex min-h-11 items-center text-caption font-semibold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sindoor"
+          >
+            Start without it
+          </Link>
+        </div>
+      )}
       <label htmlFor="subdomain" className="block font-semibold">
         Your address
       </label>

@@ -85,6 +85,7 @@
 .ck .mk-btn:focus-visible,
 .fin .mk-btn:focus-visible,
 .fin .mk-textlink:focus-visible,
+.ds .mk-btn:focus-visible,
 .ds .mk-textlink:focus-visible {
   outline-color: var(--mk-marigold);
 }
