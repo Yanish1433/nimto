@@ -1,8 +1,8 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { SLUG_RULE } from "@/lib/auth-messages";
-import { isValidSlug } from "@/lib/host";
+import { SLUG_RESERVED, SLUG_RULE } from "@/lib/auth-messages";
+import { isReservedSlug, isValidSlug } from "@/lib/host";
 import { claimWedding, type ClaimState } from "./actions";
 
 const initial: ClaimState = { status: "idle" };
@@ -11,7 +11,8 @@ export function ClaimForm({ rootDomain }: { rootDomain: string }) {
   const [state, action, pending] = useActionState(claimWedding, initial);
   const [value, setValue] = useState("");
   const slug = value.trim().toLowerCase();
-  const valid = isValidSlug(slug);
+  const reserved = isReservedSlug(slug);
+  const valid = isValidSlug(slug) && !reserved;
 
   // Live feedback while typing; the server's answer once submitted.
   let hint: { text: string; tone: "ok" | "bad" | "plain" };
@@ -19,6 +20,7 @@ export function ClaimForm({ rootDomain }: { rootDomain: string }) {
   else if (state.status === "claimed" && slug === state.subdomain)
     hint = { text: `${state.subdomain}.${rootDomain} is yours.`, tone: "ok" };
   else if (!slug) hint = { text: SLUG_RULE, tone: "plain" };
+  else if (reserved) hint = { text: SLUG_RESERVED, tone: "bad" };
   else if (valid)
     hint = { text: `${slug}.${rootDomain} looks good.`, tone: "ok" };
   else hint = { text: SLUG_RULE, tone: "bad" };

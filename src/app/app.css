@@ -195,3 +195,20 @@
     transition: none !important;
   }
 }
+
+/* The design picker's small phone preview pops up from below. */
+@keyframes design-preview-pop {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.92);
+  }
+}
+.design-preview {
+  transform-origin: bottom center;
+  animation: design-preview-pop 0.22s cubic-bezier(0.2, 0.8, 0.3, 1.2);
+}
+@media (prefers-reduced-motion: reduce) {
+  .design-preview {
+    animation: none;
+  }
+}

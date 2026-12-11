@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useLang } from "@/components/landing/LangProvider";
+import { scrollToTop } from "@/components/landing/SmoothScroll";
 import Logo from "./Logo";
 
 export default function SiteHeader() {
@@ -48,7 +49,20 @@ export default function SiteHeader() {
         <a className="mk-skip" href="#top">
           {t.nav.skip}
         </a>
-        <Link href="/" className="mk-nav__logo nm-focus" aria-label="Nimto home">
+        <Link
+          href="/"
+          className="mk-nav__logo nm-focus"
+          aria-label="Nimto home"
+          onClick={(e) => {
+            setOpen(false);
+            // Already on the landing page: a link to the same page does not scroll, so take the visitor
+            // back to the hero ourselves (and drop any #section from the address).
+            if (pathname !== "/" || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+            e.preventDefault();
+            if (window.location.hash) history.replaceState(history.state, "", "/");
+            scrollToTop();
+          }}
+        >
           <Logo />
         </Link>
         <nav aria-label="Main" className="mk-nav__links">

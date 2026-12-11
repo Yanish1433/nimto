@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useState } from "react";
+import { useCallback, useId, useRef, useState } from "react";
 import {
   liveMissingMessage,
   missingMessage,
@@ -11,6 +11,7 @@ import {
 import { weddingHost, weddingUrl } from "@/lib/site";
 import { setWeddingStatus, setWeddingTemplate } from "./actions";
 import { linkButton, smallButton } from "./autosave";
+import { DesignPreview } from "./design-preview";
 import type { TemplateOption } from "./editor-types";
 
 const primaryButton =
@@ -276,6 +277,11 @@ export function DesignPicker({
   const id = useId();
   const [chosen, setChosen] = useState(initial);
   const [note, setNote] = useState<Note>({ kind: "idle" });
+  // The design shown in the small pop-up preview, if any.
+  const [previewing, setPreviewing] = useState<string | null>(null);
+  const picker = useRef<HTMLFieldSetElement>(null);
+  const closePreview = useCallback(() => setPreviewing(null), []);
+  const previewed = options.find((o) => o.id === previewing);
 
   const busy = note.kind === "busy";
 
@@ -285,6 +291,7 @@ export function DesignPicker({
     if (busy) return;
     const before = chosen;
     setChosen(template);
+    setPreviewing(template);
     setNote({ kind: "busy" });
     const result = await setWeddingTemplate(weddingId, template);
     if (result.ok) {
@@ -296,7 +303,7 @@ export function DesignPicker({
   }
 
   return (
-    <fieldset aria-describedby={`${id}-note`}>
+    <fieldset ref={picker} aria-describedby={`${id}-note`}>
       <legend className="sr-only">Choose a design</legend>
       {legacy && chosen === legacy.id && (
         <p className="mb-3 text-caption">
@@ -309,54 +316,78 @@ export function DesignPicker({
           const locked = t.premium && !isPaid;
           const selected = chosen === t.id;
           return (
-            <label
-              key={t.id}
-              className={`flex items-start gap-3 rounded-md border-2 p-3 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-sindoor ${
-                selected ? "border-sindoor" : "border-masi/40"
-              } ${locked ? "bg-lokta/60" : "bg-patra"}`}
-            >
-              <input
-                type="radio"
-                name={`${id}-template`}
-                value={t.id}
-                checked={selected}
-                disabled={locked}
-                aria-disabled={busy || undefined}
-                onChange={() => pick(t.id)}
-                aria-describedby={`${id}-${t.id}-about`}
-                className="mt-1 size-5 accent-sindoor focus-visible:outline-none"
-              />
-              <span className="min-w-0">
-                <span className="block font-semibold">{t.name}</span>
-                <span className="mt-1 flex gap-1" aria-hidden="true">
-                  {t.swatch.map((c) => (
-                    <span
-                      key={c}
-                      className="size-5 rounded-full border border-masi/40"
-                      style={{ background: c }}
-                    />
-                  ))}
+            <div key={t.id} className="relative">
+              <label
+                className={`flex h-full items-start gap-3 rounded-md border-2 p-3 pr-24 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-sindoor ${
+                  selected ? "border-sindoor" : "border-masi/40"
+                } ${locked ? "bg-lokta/60" : "bg-patra"}`}
+              >
+                <input
+                  type="radio"
+                  name={`${id}-template`}
+                  value={t.id}
+                  checked={selected}
+                  disabled={locked}
+                  aria-disabled={busy || undefined}
+                  onChange={() => pick(t.id)}
+                  aria-describedby={`${id}-${t.id}-about`}
+                  className="mt-1 size-5 accent-sindoor focus-visible:outline-none"
+                />
+                <span className="min-w-0">
+                  <span className="block font-semibold">{t.name}</span>
+                  <span className="mt-1 flex gap-1" aria-hidden="true">
+                    {t.swatch.map((c) => (
+                      <span
+                        key={c}
+                        className="size-5 rounded-full border border-masi/40"
+                        style={{ background: c }}
+                      />
+                    ))}
+                  </span>
+                  <span
+                    id={`${id}-${t.id}-about`}
+                    className="mt-1 block text-caption"
+                  >
+                    {locked ? (
+                      <span className="font-semibold">
+                        Locked. {PREMIUM_LOCKED}.
+                      </span>
+                    ) : t.premium ? (
+                      "Premium, unlocked"
+                    ) : (
+                      "Free"
+                    )}
+                  </span>
                 </span>
-                <span
-                  id={`${id}-${t.id}-about`}
-                  className="mt-1 block text-caption"
-                >
-                  {locked ? (
-                    <span className="font-semibold">
-                      Locked. {PREMIUM_LOCKED}.
-                    </span>
-                  ) : t.premium ? (
-                    "Premium, unlocked"
-                  ) : (
-                    "Free"
-                  )}
-                </span>
-              </span>
-            </label>
+              </label>
+              {/* Outside the label, so it previews without picking; locked designs can be previewed too. */}
+              <button
+                type="button"
+                onClick={() => setPreviewing((p) => (p === t.id ? null : t.id))}
+                aria-pressed={previewing === t.id}
+                aria-label={`Preview ${t.name}`}
+                className="absolute top-3 right-3 rounded-full border border-masi/40 bg-patra px-3 py-1 text-caption font-semibold aria-pressed:border-sindoor aria-pressed:text-sindoor focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sindoor"
+              >
+                Preview
+              </button>
+            </div>
           );
         })}
       </div>
       <NoteLine id={`${id}-note`} note={note} />
+      <DesignPreview
+        design={
+          previewed
+            ? {
+                id: previewed.id,
+                name: previewed.name,
+                locked: previewed.premium && !isPaid,
+              }
+            : null
+        }
+        onClose={closePreview}
+        keepOpenWithin={picker}
+      />
     </fieldset>
   );
 }

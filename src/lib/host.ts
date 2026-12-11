@@ -25,6 +25,11 @@ function hostname(value: string): string {
   return value.trim().toLowerCase().replace(/:\d*$/, "").replace(/\.$/, "");
 }
 
+// Words the app keeps for itself; the database refuses them too (0001_weddings.sql).
+export function isReservedSlug(slug: string): boolean {
+  return RESERVED.has(slug);
+}
+
 export function isValidSlug(slug: string): boolean {
   return slug.length >= 3 && slug.length <= 40 && SLUG.test(slug);
 }
