@@ -31,6 +31,7 @@ import type {
 } from "./editor-types";
 import { EventsEditor, SectionsEditor } from "./lists";
 import { MangalFields } from "./mangal-fields";
+import { LivePreview } from "./live-preview";
 import { PhotosEditor } from "./photos";
 import "../../../app.css";
 import {
@@ -94,7 +95,8 @@ export function EditorView({
     <div
       className={`${marketingFontVars} app-root app-bg relative min-h-screen`}
     >
-      <main className="mx-auto max-w-2xl px-4 pb-16 pt-8 text-body leading-relaxed sm:px-6">
+      <div className="mx-auto flex max-w-[1180px] items-start justify-center gap-10 px-4 sm:px-6">
+      <main className="w-full min-w-0 max-w-2xl pb-24 pt-8 text-body leading-relaxed">
         <Link
           href="/dashboard"
           className="inline-flex min-h-11 items-center font-semibold text-white underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f2a20c]"
@@ -245,6 +247,8 @@ export function EditorView({
           <PublishBottom p={publish} />
         </Card>
       </main>
+      <LivePreview subdomain={wedding.subdomain} />
+      </div>
     </div>
   );
 }

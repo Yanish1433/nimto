@@ -16,9 +16,11 @@ export const metadata: Metadata = {
 
 // The couple's own page, draft or not, as guests will see it. Same rules as the editor:
 // app host only (the middleware sends /dashboard on a wedding host to a 404), signed in, member only.
-export default async function PreviewPage({ params }: PageProps<"/dashboard/w/[subdomain]/preview">) {
+export default async function PreviewPage({ params, searchParams }: PageProps<"/dashboard/w/[subdomain]/preview">) {
   await connection();
   const { subdomain } = await params;
+  // embed=1: the editor's live preview frame, which has its own controls, so no bar.
+  const embed = (await searchParams).embed === "1";
   const login = `/login?next=${encodeURIComponent(safeNext(`/dashboard/w/${encodeURIComponent(subdomain)}/preview`))}`;
   // Without Supabase env nobody can be signed in, so this is the signed-out path.
   if (!supabaseEnv()) redirect(login);
@@ -42,7 +44,7 @@ export default async function PreviewPage({ params }: PageProps<"/dashboard/w/[s
   const Template = templates[wedding.template].component;
   return (
     <>
-      <PreviewBar subdomain={data.subdomain} published={data.status === "published"} />
+      {!embed && <PreviewBar subdomain={data.subdomain} published={data.status === "published"} />}
       <Template wedding={wedding} preview />
     </>
   );

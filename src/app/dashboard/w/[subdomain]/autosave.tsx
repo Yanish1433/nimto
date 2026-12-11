@@ -10,6 +10,7 @@ import {
   type SaveState,
 } from "@/lib/autosaver";
 import { safeNext } from "@/lib/safe-next";
+import { markPreviewStale } from "./live-preview";
 
 export type { SaveState };
 
@@ -23,7 +24,16 @@ export function useAutosave(
   const [state, setState] = useState<SaveState>({ kind: "idle" });
   // One Autosaver for the field's life; it always calls the latest save function.
   const [saver] = useState(
-    () => new Autosaver(initial, save, setState, options),
+    () =>
+      new Autosaver(
+        initial,
+        save,
+        (next) => {
+          setState(next);
+          if (next.kind === "saved") markPreviewStale();
+        },
+        options,
+      ),
   );
   useEffect(() => {
     saver.replaceSave(save);

@@ -4,6 +4,7 @@ import { useId, useRef, useState } from "react";
 import { compressPhoto } from "@/lib/compress-photo";
 import { canAddGallery, galleryCap, PAID_GALLERY_CAP, photoUrl, type EditorPhoto, type PhotoKind } from "@/lib/photos";
 import { smallButton } from "./autosave";
+import { markPreviewStale } from "./live-preview";
 
 // Upload with progress: the file is compressed in the browser ("Shrinking"), then sent with XMLHttpRequest
 // because fetch cannot report upload progress ("Uploading 40%"), then listed ("Done").
@@ -76,6 +77,7 @@ export function PhotosEditor({ weddingId, initial, isPaid }: { weddingId: string
         if (kind === "gallery") count++;
         setPhotos((p) => [...p.filter((x) => (kind === "cover" ? x.kind !== "cover" : true)), photo]);
         setJobs((j) => j.filter((x) => x.id !== id)); // done: it shows in the grid
+        markPreviewStale();
       } catch (err) {
         patch(id, { stage: "Failed", error: err instanceof Error ? err.message : "Couldn't upload that photo." });
       }
@@ -86,7 +88,10 @@ export function PhotosEditor({ weddingId, initial, isPaid }: { weddingId: string
     setBusy(true);
     setMessage("");
     const result = await call(`/api/photos/${photo.id}`, { method: "DELETE" });
-    if (result.ok) setPhotos((p) => p.filter((x) => x.id !== photo.id));
+    if (result.ok) {
+      setPhotos((p) => p.filter((x) => x.id !== photo.id));
+      markPreviewStale();
+    }
     else setMessage(result.error ?? "Couldn't delete that photo.");
     setBusy(false);
   }
@@ -99,7 +104,10 @@ export function PhotosEditor({ weddingId, initial, isPaid }: { weddingId: string
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ direction }),
     });
-    if (result.ok && result.photos) setPhotos((p) => [...p.filter((x) => x.kind !== "gallery"), ...result.photos!]);
+    if (result.ok && result.photos) {
+      setPhotos((p) => [...p.filter((x) => x.kind !== "gallery"), ...result.photos!]);
+      markPreviewStale();
+    }
     else setMessage(result.error ?? "Couldn't move that photo.");
     setBusy(false);
   }

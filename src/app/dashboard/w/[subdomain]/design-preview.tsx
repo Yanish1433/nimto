@@ -42,7 +42,7 @@ export function DesignPreview({
       aria-label={`Preview of ${design.name}`}
       // The key replays the pop-in when another design is picked.
       key={design.id}
-      className="design-preview fixed right-4 bottom-4 z-50 w-[188px] rounded-xl border-2 border-masi/30 bg-patra p-2.5 shadow-[0_18px_40px_-12px_rgba(40,20,10,0.45)] max-sm:right-1/2 max-sm:translate-x-1/2"
+      className="design-preview fixed right-4 bottom-4 z-50 w-[188px] rounded-xl border-2 border-masi/30 bg-patra p-2.5 shadow-[0_18px_40px_-12px_rgba(40,20,10,0.45)] max-sm:right-1/2 max-sm:bottom-20 max-sm:translate-x-1/2"
     >
       <div className="mb-2 flex items-center justify-between gap-2">
         <p className="min-w-0 text-caption leading-tight">

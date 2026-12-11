@@ -12,6 +12,7 @@ import { weddingHost, weddingUrl } from "@/lib/site";
 import { setWeddingStatus, setWeddingTemplate } from "./actions";
 import { linkButton, smallButton } from "./autosave";
 import { DesignPreview } from "./design-preview";
+import { markPreviewStale } from "./live-preview";
 import type { TemplateOption } from "./editor-types";
 
 const primaryButton =
@@ -291,11 +292,11 @@ export function DesignPicker({
     if (busy) return;
     const before = chosen;
     setChosen(template);
-    setPreviewing(template);
     setNote({ kind: "busy" });
     const result = await setWeddingTemplate(weddingId, template);
     if (result.ok) {
       setNote({ kind: "ok", text: "Saved" });
+      markPreviewStale();
     } else {
       setChosen(before);
       setNote({ kind: "error", text: result.error });

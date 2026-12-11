@@ -14,6 +14,7 @@ import {
   saveEventField,
   saveSectionField,
 } from "./actions";
+import { markPreviewStale } from "./live-preview";
 import { AutoField, inputClass, smallButton } from "./autosave";
 import type { EditorEvent, EditorSection, SaveResult } from "./editor-types";
 
@@ -40,7 +41,10 @@ function useRows<T extends Row>(initial: T[]) {
     setError("");
     try {
       const result = await action();
-      if (result.ok) apply();
+      if (result.ok) {
+        apply();
+        markPreviewStale();
+      }
       else setError(result.error === "Couldn't save, retrying" ? "Couldn't save. Try again." : result.error);
       return result.ok;
     } catch {
