@@ -13,8 +13,21 @@ site would unlock premium for free. The app enforces this: test mode (the defaul
   `127.0.0.1` or `[::1]`, or
 - `PAYMENT_ALLOW_TEST=1` is set. This is for a staging copy only. **Never set it in production.**
 
-Anywhere else, a provider in test mode is off: no button, and no payment is confirmed. Each payment also records
-the mode it was started in (`payments.live`), and one started in test is never confirmed in live, or the reverse.
+Anywhere else, a provider in test mode is off: no real button, and no payment is confirmed (eSewa shows the demo
+below instead). Each payment also records the mode it was started in (`payments.live`), and one started in test is
+never confirmed in live, or the reverse.
+
+## Demo mode (live site)
+
+Where test mode is not allowed and `ESEWA_MODE` is unset or `test`, the premium box shows **Try eSewa (test)**.
+This is the default on the live site and needs no setup, secret or migration.
+
+- A wedding's member is sent to eSewa's test page, signed with the public sandbox values (never a live key).
+- The way back is `/api/payments/esewa/demo/<subdomain>/done` or `/cancelled`. It only redirects to the editor,
+  which says it was a test. Nothing is written to the database, and premium stays locked.
+- While the demo shows, no real button does, Khalti's included.
+
+Set `ESEWA_MODE=off` to hide eSewa entirely (no demo, test or live).
 
 ## Setup
 
@@ -45,9 +58,9 @@ the mode it was started in (`payments.live`), and one started in test is never c
 
 | Name | Default in test mode | Notes |
 | --- | --- | --- |
-| `PAYMENT_CONFIRM_SECRET` | none | Required. Without it there are no buttons. |
+| `PAYMENT_CONFIRM_SECRET` | none | Required. Without it there are no real buttons (the demo needs none). |
 | `PAYMENT_ALLOW_TEST` | unset | `1` allows test mode away from localhost. Staging only. |
-| `ESEWA_MODE` | `test` | `test` or `live` |
+| `ESEWA_MODE` | `test` | `test`, `live` or `off`. Unset or `test` away from localhost is the demo. |
 | `ESEWA_PRODUCT_CODE` | `EPAYTEST` | Required in live |
 | `ESEWA_SECRET_KEY` | eSewa's public test key | Required in live; a Worker secret |
 | `KHALTI_MODE` | `test` | `test` or `live` |
@@ -100,7 +113,8 @@ money really arrived. Try it even if the row says `failed`.
 
 1. Get a merchant product code and secret key from eSewa, and a live secret key from https://admin.khalti.com.
 2. `npx wrangler secret put ESEWA_SECRET_KEY`, `ESEWA_PRODUCT_CODE`, `KHALTI_SECRET_KEY`.
-3. Set `ESEWA_MODE=live` and `KHALTI_MODE=live` the same way.
+3. Set `ESEWA_MODE=live` and `KHALTI_MODE=live` the same way. If Khalti goes live before eSewa, set
+   `ESEWA_MODE=off`, or the eSewa demo hides the Khalti button.
 4. Remove test rows if you like (`delete from public.payments where not live;`), and set `is_paid = false` on weddings that were
    unlocked with test money.
 5. Make one small real payment end to end before telling anyone.

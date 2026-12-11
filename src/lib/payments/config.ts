@@ -2,7 +2,8 @@
 // .dev.vars; scripts/deploy-guard.mjs refuses them in .env* files, which the build would compile in.
 //
 // Test mode is allowed only on a developer's own machine, or where PAYMENT_ALLOW_TEST=1 says so (staging):
-// eSewa's test account is public, so test mode on the live site would unlock premium for free.
+// eSewa's test account is public, so test mode on the live site would unlock premium for free. There eSewa runs
+// as a demo instead: the same test page, but no payment row and no way to unlock anything.
 import "server-only";
 import { appUrl } from "../site";
 
@@ -12,6 +13,8 @@ export type KhaltiConfig = { test: boolean; secretKey: string; baseUrl: string }
 // eSewa's own published sandbox values (developer.esewa.com.np/pages/Epay): public, safe to commit.
 export const ESEWA_TEST_PRODUCT_CODE = "EPAYTEST";
 export const ESEWA_TEST_SECRET_KEY = "8gBm/:&EnhH.1/q";
+const ESEWA_TEST_FORM_URL = "https://rc-epay.esewa.com.np/api/epay/main/v2/form";
+const ESEWA_TEST_STATUS_URL = "https://rc.esewa.com.np/api/epay/transaction/status/";
 
 export function isLocalHost(url: string): boolean {
   try {
@@ -31,7 +34,7 @@ function testAllowed(requestHost: string | null): boolean {
   return isLocalHost(appUrl()) && isLocalHost(`http://${requestHost}`);
 }
 
-// Unset means test. Anything but "test" or "live" is a mistake, and turns that provider off.
+// Unset means test. Anything but "test" or "live" ("off", or a mistake) turns that provider off.
 function mode(value: string | undefined): "test" | "live" | null {
   const m = value?.trim() || "test";
   return m === "test" || m === "live" ? m : null;
@@ -50,8 +53,19 @@ export function esewaConfig(requestHost: string | null): EsewaConfig | null {
     test,
     productCode,
     secretKey,
-    formUrl: test ? "https://rc-epay.esewa.com.np/api/epay/main/v2/form" : "https://epay.esewa.com.np/api/epay/main/v2/form",
-    statusUrl: test ? "https://rc.esewa.com.np/api/epay/transaction/status/" : "https://esewa.com.np/api/epay/transaction/status/",
+    formUrl: test ? ESEWA_TEST_FORM_URL : "https://epay.esewa.com.np/api/epay/main/v2/form",
+    statusUrl: test ? ESEWA_TEST_STATUS_URL : "https://esewa.com.np/api/epay/transaction/status/",
+  };
+}
+
+// For the demo only: always the public sandbox values, whatever ESEWA_SECRET_KEY or ESEWA_PRODUCT_CODE hold.
+export function esewaDemoConfig(): EsewaConfig {
+  return {
+    test: true,
+    productCode: ESEWA_TEST_PRODUCT_CODE,
+    secretKey: ESEWA_TEST_SECRET_KEY,
+    formUrl: ESEWA_TEST_FORM_URL,
+    statusUrl: ESEWA_TEST_STATUS_URL,
   };
 }
 
@@ -69,12 +83,16 @@ export function confirmSecret(): string | null {
   return process.env.PAYMENT_CONFIRM_SECRET || null;
 }
 
-export type PaymentOptions = { esewa: boolean; khalti: boolean; test: boolean };
+export type PaymentOptions = { esewa: boolean; khalti: boolean; test: boolean; demo: boolean };
 
-// Which buttons the editor shows. Without the confirm secret a payment could not be recorded, so none do.
+// Which buttons the editor shows. Without the confirm secret a payment could not be recorded, so no real one
+// does. The demo records nothing, so it needs no secret; it stands alone, never beside a real button.
 export function paymentOptions(requestHost: string | null): PaymentOptions {
+  if (mode(process.env.ESEWA_MODE) === "test" && !testAllowed(requestHost)) {
+    return { esewa: false, khalti: false, test: false, demo: true };
+  }
   const ready = confirmSecret() !== null;
   const esewa = ready ? esewaConfig(requestHost) : null;
   const khalti = ready ? khaltiConfig(requestHost) : null;
-  return { esewa: esewa !== null, khalti: khalti !== null, test: Boolean(esewa?.test || khalti?.test) };
+  return { esewa: esewa !== null, khalti: khalti !== null, test: Boolean(esewa?.test || khalti?.test), demo: false };
 }

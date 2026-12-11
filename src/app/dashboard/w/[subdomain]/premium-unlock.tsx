@@ -2,10 +2,10 @@
 
 // The one place a couple pays, and where they land on the way back (#premium).
 import { useEffect, useState } from "react";
-import type { PaymentOptions } from "@/lib/payments/config";
-import { PRICE_RS } from "@/lib/payments/price";
+import type { PaymentOptions } from "../../../../lib/payments/config";
+import { PRICE_RS } from "../../../../lib/payments/price";
 import { smallButton } from "./autosave";
-import { startEsewaPayment, startKhaltiPayment } from "./payment-actions";
+import { startEsewaDemo, startEsewaPayment, startKhaltiPayment } from "./payment-actions";
 
 export type PaymentProps = PaymentOptions & { result?: string; reference?: string };
 
@@ -13,6 +13,8 @@ const MESSAGES: Record<string, string> = {
   pending: "Your payment isn't confirmed yet. If you paid, check again in a moment; if you didn't, nothing was charged.",
   cancelled: "Payment cancelled. Nothing was charged.",
   failed: "Payment failed. Your wedding is not unlocked.",
+  demo: "That was a test payment. Nothing was charged and your wedding is not unlocked. Real payments are coming soon.",
+  "demo-cancelled": "Test payment cancelled. Nothing was charged.",
 };
 
 // eSewa takes a form post from the browser. The server built and signed every field.
@@ -43,12 +45,16 @@ export function PremiumUnlock({ weddingId, isPaid, payment }: { weddingId: strin
     return () => window.removeEventListener("pageshow", reset);
   }, []);
 
-  async function pay(provider: "esewa" | "khalti") {
+  async function pay(provider: "esewa" | "khalti" | "demo") {
     setBusy(true);
     setError("");
     setOpenRef("");
     try {
-      if (provider === "esewa") {
+      if (provider === "demo") {
+        const res = await startEsewaDemo(weddingId);
+        if (res.ok) return submitForm(res.url, res.fields);
+        setError(res.error);
+      } else if (provider === "esewa") {
         const res = await startEsewaPayment(weddingId);
         if (res.ok) return submitForm(res.url, res.fields);
         setError(res.error);
@@ -81,7 +87,7 @@ export function PremiumUnlock({ weddingId, isPaid, payment }: { weddingId: strin
     ) : null;
   }
   const message = payment.result ? MESSAGES[payment.result] : undefined;
-  if (!payment.esewa && !payment.khalti && !message) return null;
+  if (!payment.esewa && !payment.khalti && !payment.demo && !message) return null;
 
   return (
     <div id="premium" className="scroll-mt-4 space-y-3 rounded-md border-2 border-sindoor p-4">
@@ -96,6 +102,11 @@ export function PremiumUnlock({ weddingId, isPaid, payment }: { weddingId: strin
         <p className="text-caption">One payment for this wedding: every premium design and a gallery of up to 10 photos.</p>
       </div>
       <div className="flex flex-wrap gap-3">
+        {payment.demo && (
+          <button type="button" className={smallButton} disabled={busy} onClick={() => pay("demo")}>
+            Try eSewa (test)
+          </button>
+        )}
         {payment.esewa && (
           <button type="button" className={smallButton} disabled={busy} onClick={() => pay("esewa")}>
             Pay with eSewa
@@ -108,6 +119,12 @@ export function PremiumUnlock({ weddingId, isPaid, payment }: { weddingId: strin
         )}
       </div>
       {payment.test && <p className="text-caption">Test mode: no real money moves.</p>}
+      {payment.demo && (
+        <p className="text-caption">
+          Payments are in test mode. You&apos;ll pay with eSewa&apos;s test account (ID 9711111111, password Test@123, MPIN
+          1122, token 123456). No money is taken and premium stays locked. Real payments are coming soon.
+        </p>
+      )}
       <p aria-live="polite" className="min-h-6 text-caption font-semibold text-sindoor">
         {busy ? <span className="text-masi">Opening the payment page…</span> : error}
         {!busy && openRef && <> {checkLink(openRef, "check it")}</>}
