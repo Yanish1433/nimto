@@ -17,12 +17,12 @@ const ARCH = "999px 999px 0 0";
 export const PHOTO_SLOTS: Record<TemplateId, TemplatePhotoSlots> = {
   sindoor: { cover: { aspect: 3 / 4, y: 0.5 }, gallery: { width: 350, row: 192, gap: 10, inset: 0 } }, // shows no photos
   dabu: { cover: { aspect: 3 / 4, y: 0.5 }, gallery: { width: 350, row: 192, gap: 12, inset: 0 } },
-  chameli: { cover: { aspect: 3 / 4, y: 0.3, radius: ARCH }, gallery: { width: 310, row: 192, gap: 10, inset: 6 } },
+  chameli: { cover: { aspect: 3 / 4, y: 0.3, radius: ARCH }, gallery: { width: 302, row: 192, gap: 10, inset: 6 } },
   gulab: { cover: { aspect: 600 / 760, y: 0.5, radius: ARCH }, gallery: { width: 350, row: 192, gap: 11, inset: 5 } },
-  mangal: { cover: { aspect: 4 / 5, y: 0.3, radius: ARCH }, gallery: { width: 80, row: 38, gap: 2.4, inset: 1.7, radius: "3rem 3rem 4px 4px" } },
-  lokta: { cover: { aspect: 4 / 5, y: 0.3 }, gallery: { width: 80, row: 38, gap: 3, inset: 1.7 } },
-  mithila: { cover: { aspect: null, y: 0.5 }, gallery: { width: 80, row: 32, gap: 2.6, inset: 1.5 } },
-  paubha: { cover: { aspect: null, y: 0.5 }, gallery: { width: 80, row: 32, gap: 2.4, inset: 1.4 } },
+  mangal: { cover: { aspect: 4 / 5, y: 0.3, radius: ARCH }, gallery: { width: 70, row: 38, gap: 2.4, inset: 1.7, radius: "3rem 3rem 4px 4px" } },
+  lokta: { cover: { aspect: 4 / 5, y: 0.3 }, gallery: { width: 84, row: 38, gap: 3, inset: 1.7 } },
+  mithila: { cover: { aspect: null, y: 0.5 }, gallery: { width: 73, row: 32, gap: 2.6, inset: 1.5 } },
+  paubha: { cover: { aspect: null, y: 0.5 }, gallery: { width: 76, row: 32, gap: 2.4, inset: 1.4 } },
 };
 
 // Designs that show a cover at its own ratio (Mithila, Paubha) still stop at these, so a panorama is not a thin

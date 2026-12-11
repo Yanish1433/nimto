@@ -518,6 +518,10 @@
   border-radius: 9cqw 9cqw 1.2cqw 1.2cqw;
   box-shadow: 0 4px 12px rgb(0 0 0 / 0.35);
 }
+/* .mg img sets height: auto; a tile is filled, whatever the photo's shape. */
+.mg-gallery .tp-tile img {
+  height: 100%;
+}
 .mg-gallery .tp-tile .tp-clip,
 .mg-gallery .tp-tile img {
   border-radius: 7.8cqw 7.8cqw 0.6cqw 0.6cqw;
