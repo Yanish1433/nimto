@@ -38,6 +38,20 @@ describe("deployProblems", () => {
     expect(deployProblems({ envFiles: [{ name: ".env", text }], env: goodEnv })).toEqual([]);
   });
 
+  it("refuses a payment secret in any .env file, without repeating it", () => {
+    for (const key of ["PAYMENT_CONFIRM_SECRET", "KHALTI_SECRET_KEY", "ESEWA_SECRET_KEY"]) {
+      const problems = deployProblems({ envFiles: [{ name: ".env.local", text: `${key}="s3cretvalue"` }], env: goodEnv });
+      expect(problems).toHaveLength(1);
+      expect(problems[0]).toContain(`.env.local sets ${key}`);
+      expect(problems[0]).not.toContain("s3cretvalue");
+    }
+  });
+
+  it("allows empty payment keys and eSewa's public test key", () => {
+    const text = 'PAYMENT_CONFIRM_SECRET=\nKHALTI_SECRET_KEY="" # not yet\nESEWA_SECRET_KEY="8gBm/:&EnhH.1/q"';
+    expect(deployProblems({ envFiles: [{ name: ".env", text }], env: goodEnv })).toEqual([]);
+  });
+
   it("requires both public Supabase values", () => {
     const problems = deployProblems({ envFiles: [], env: {} });
     expect(problems).toHaveLength(2);

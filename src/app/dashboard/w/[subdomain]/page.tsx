@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import { isValidSlug } from "@/lib/host";
+import { paymentOptions } from "@/lib/payments/config";
 import { safeNext } from "@/lib/safe-next";
 import { supabaseEnv } from "@/lib/supabase/env";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -11,7 +12,7 @@ import { EDITOR_COLUMNS, type EditorWedding, type TemplateOption } from "./edito
 
 export const metadata: Metadata = { title: "Edit your wedding · Nimto" };
 
-export default async function EditorPage({ params }: PageProps<"/dashboard/w/[subdomain]">) {
+export default async function EditorPage({ params, searchParams }: PageProps<"/dashboard/w/[subdomain]">) {
   await connection();
   const { subdomain } = await params;
   const login = `/login?next=${encodeURIComponent(safeNext(`/dashboard/w/${encodeURIComponent(subdomain)}`))}`;
@@ -51,5 +52,9 @@ export default async function EditorPage({ params }: PageProps<"/dashboard/w/[su
   const current = (data as EditorWedding).template;
   const shown = current in templates ? templates[current as keyof typeof templates] : templates.sindoor;
   const legacy = options.some((o) => o.id === shown.id) ? null : { id: shown.id, name: shown.name };
-  return <EditorView wedding={data as EditorWedding} templates={options} legacy={legacy} />;
+  // Set by the way back from eSewa or Khalti (src/lib/payments/settle.ts).
+  const query = await searchParams;
+  const one = (v: string | string[] | undefined) => (typeof v === "string" ? v : undefined);
+  const payment = { ...paymentOptions(), result: one(query.payment), reference: one(query.ref) };
+  return <EditorView wedding={data as EditorWedding} templates={options} legacy={legacy} payment={payment} />;
 }

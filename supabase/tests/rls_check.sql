@@ -782,6 +782,129 @@ begin
     end;
     names := array_append(names, 'a signed-in user cannot add a premium account'); results := array_append(results, denied);
 
+    -- ------------------------------------------------------------ payments (0014_payments.sql)
+    -- The secret used here is a throwaway: the block's rollback also puts the real hash back.
+    declare
+      secret constant text := 'rls-check-secret-not-the-real-one';
+      pay jsonb;
+      pay_b jsonb;
+      wid_b uuid;
+      bad int := 0;
+      attempt text;
+    begin
+      perform set_config('role', admin_role, true);
+      insert into public.payment_config (id, secret_sha256) values (1, sha256(convert_to(secret, 'UTF8')))
+        on conflict (id) do update set secret_sha256 = excluded.secret_sha256;
+
+      perform set_config('role', 'authenticated', true);
+      perform set_config('request.jwt.claims', owner_claims, true);
+      wid := public.create_wedding('rls-check-pay-a');
+      wid_b := public.create_wedding('rls-check-pay-b');
+      pay := public.start_payment(wid, 'esewa');
+      pay_b := public.start_payment(wid_b, 'khalti');
+      names := array_append(names, 'start_payment sets the price itself and unlocks nothing');
+      results := array_append(results, (pay ->> 'amount')::int = 149900
+        and exists (select 1 from public.weddings where id = wid and not is_paid));
+
+      denied := false;
+      begin
+        update public.weddings set is_paid = true where id = wid;
+      exception when insufficient_privilege then denied := true;
+      end;
+      names := array_append(names, 'a couple cannot mark their own wedding paid'); results := array_append(results, denied);
+
+      -- A wrong, empty or missing secret, for each secret-protected function.
+      foreach attempt in array array['wrong', '', null] loop
+        begin
+          perform public.confirm_payment(pay ->> 'ref', 'esewa', 149900, attempt, null);
+        exception when insufficient_privilege then bad := bad + 1;
+        end;
+        begin
+          perform public.get_payment(pay ->> 'ref', attempt);
+        exception when insufficient_privilege then bad := bad + 1;
+        end;
+        begin
+          perform public.set_payment_provider_ref(pay ->> 'ref', 'x', attempt);
+        exception when insufficient_privilege then bad := bad + 1;
+        end;
+      end loop;
+      names := array_append(names, 'a wrong, empty or null secret is refused and nothing is paid');
+      results := array_append(results, bad = 9 and exists (select 1 from public.weddings where id = wid and not is_paid));
+
+      bad := 0;
+      foreach attempt in array array[
+        'select 1 from public.payments',
+        'select 1 from public.payment_config',
+        'insert into public.payment_config (id, secret_sha256) values (1, sha256(''x''::bytea))',
+        'update public.payment_config set secret_sha256 = sha256(''x''::bytea)',
+        'insert into public.payments (provider, ref, amount, status) values (''esewa'', ''forged'', 1, ''paid'')',
+        'update public.payments set status = ''paid''',
+        'select public.check_payment_secret(''x'')'
+      ] loop
+        begin
+          execute attempt;
+        exception when insufficient_privilege then bad := bad + 1;
+        end;
+      end loop;
+      names := array_append(names, 'a couple cannot touch payments, payment_config or the secret check'); results := array_append(results, bad = 7);
+
+      perform set_config('request.jwt.claims', other_claims, true);
+      denied := false;
+      begin
+        perform public.start_payment(wid, 'esewa');
+      exception when insufficient_privilege then denied := true;
+      end;
+      names := array_append(names, 'nobody can start a payment for someone else''s wedding'); results := array_append(results, denied);
+
+      -- The server, with no session.
+      perform set_config('role', 'anon', true);
+      perform set_config('request.jwt.claims', anon_claims, true);
+      denied := false;
+      begin
+        perform public.start_payment(wid, 'esewa');
+      exception when insufficient_privilege then denied := true;
+      end;
+      names := array_append(names, 'anon cannot start a payment'); results := array_append(results, denied);
+
+      bad := 0;
+      begin
+        perform public.confirm_payment(pay ->> 'ref', 'esewa', 100, secret, null);
+      exception when raise_exception then bad := bad + 1;
+      end;
+      begin
+        perform public.confirm_payment(pay ->> 'ref', 'khalti', 149900, secret, null);
+      exception when raise_exception then bad := bad + 1;
+      end;
+      begin
+        perform public.confirm_payment('no-such-ref', 'esewa', 149900, secret, null);
+      exception when raise_exception then bad := bad + 1;
+      end;
+      names := array_append(names, 'a wrong amount, provider or reference is refused'); results := array_append(results, bad = 3);
+
+      perform public.set_payment_provider_ref(pay_b ->> 'ref', 'rls-check-pidx', secret);
+      names := array_append(names, 'the server finds a payment by the provider''s reference');
+      results := array_append(results, public.get_payment('rls-check-pidx', secret) ->> 'subdomain' = 'rls-check-pay-b');
+
+      perform public.confirm_payment(pay ->> 'ref', 'esewa', 149900, secret, '{"status":"COMPLETE"}');
+      perform public.confirm_payment(pay ->> 'ref', 'esewa', 149900, secret, '{"status":"AGAIN"}');
+      perform set_config('role', admin_role, true);
+      names := array_append(names, 'confirming pays that wedding only, once');
+      results := array_append(results,
+        exists (select 1 from public.weddings where id = wid and is_paid)
+        and exists (select 1 from public.weddings where id = wid_b and not is_paid)
+        and exists (select 1 from public.payments where ref = pay ->> 'ref' and status = 'paid' and raw ->> 'status' = 'COMPLETE'));
+
+      delete from public.payment_config;
+      perform set_config('role', 'anon', true);
+      denied := false;
+      begin
+        perform public.confirm_payment(pay_b ->> 'ref', 'khalti', 149900, secret, null);
+      exception when insufficient_privilege then denied := true;
+      end;
+      names := array_append(names, 'with no secret configured, nothing can be confirmed'); results := array_append(results, denied);
+      perform set_config('role', admin_role, true);
+    end;
+
     raise exception using errcode = 'RLSCK', message = 'rls_check: rolling back';
   exception when sqlstate 'RLSCK' then
     null; -- expected: everything above is rolled back
