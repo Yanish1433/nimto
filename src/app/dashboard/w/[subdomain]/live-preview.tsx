@@ -11,25 +11,55 @@ export function markPreviewStale() {
 // The phone the template lays itself out in (the same 390 x 844 as the landing page's sample).
 const PHONE_W = 390;
 const PHONE_H = 844;
-// After the last save in a burst, wait this long before reloading, so typing a name reloads once.
-const RELOAD_AFTER_MS = 350;
+// Saves that land together (autosave already waits for a pause in typing) reload once.
+const RELOAD_AFTER_MS = 120;
+// The crossfade from the old version to the new one, and the longest a swap waits for the new one's fonts.
+const FADE_MS = 160;
+const FONTS_WAIT_MS = 600;
+
+// live: the version on screen. next: a newer one loading unseen on top of it, or fading in. Each number is one iframe.
+type Frames = { live: number; next: number | null; fading: boolean; ready: boolean };
+
+function scrollY(frame: HTMLIFrameElement | undefined): number | null {
+  try {
+    return frame?.contentWindow?.scrollY ?? null;
+  } catch {
+    return null; // Not readable (it navigated somewhere else).
+  }
+}
+
+function scrollTo(frame: HTMLIFrameElement, top: number) {
+  try {
+    if (top) frame.contentWindow?.scrollTo({ top, behavior: "instant" });
+  } catch {
+    // A page we cannot read keeps its own position.
+  }
+}
 
 /**
  * The couple's own page as guests will see it, in a phone beside the form. It is the editor's preview page in
- * an iframe (embed mode: no bar), reloaded after every save, keeping the scroll position. Wide screens keep it
- * beside the form; narrower ones get a "Live preview" button that opens it as a sheet.
+ * an iframe (embed mode: no bar). After a save the new version loads in a second, unseen iframe, is scrolled to
+ * the same place and then takes over, so the phone never goes blank. Wide screens keep it beside the form;
+ * narrower ones get a "Live preview" button that opens it as a sheet.
  */
 export function LivePreview({ subdomain }: { subdomain: string }) {
-  const frame = useRef<HTMLIFrameElement>(null);
+  const els = useRef(new Map<number, HTMLIFrameElement>());
+  // The newest version asked for. A load that is not this one is out of date and is dropped.
+  const latest = useRef(0);
   const keepY = useRef(0);
   const [wide, setWide] = useState<boolean | null>(null);
   const [open, setOpen] = useState(false);
-  const [updating, setUpdating] = useState(true);
+  const [frames, setFrames] = useState<Frames>({ live: 0, next: null, fading: false, ready: false });
   // The phone's width in the sheet: as big as the screen allows, both ways (rotation and narrow phones too).
   const [sheetW, setSheetW] = useState(300);
   const src = `/dashboard/w/${encodeURIComponent(subdomain)}/preview?embed=1`;
   // The iframe only loads once someone can see it.
   const shown = wide === true || open;
+  // Nothing is mounted while hidden, so the next look starts with one frame on the newest version.
+  if (!shown && (frames.ready || frames.next !== null)) {
+    setFrames({ live: frames.next ?? frames.live, next: null, fading: false, ready: false });
+  }
+  const updating = !frames.ready || (frames.next !== null && !frames.fading);
 
   useEffect(() => {
     const mq = window.matchMedia("(min-width: 1100px)");
@@ -50,17 +80,25 @@ export function LivePreview({ subdomain }: { subdomain: string }) {
   }, []);
 
   const reload = useCallback(() => {
-    const win = frame.current?.contentWindow;
-    if (!win) return;
-    try {
-      keepY.current = win.scrollY;
-      setUpdating(true);
-      win.location.reload();
-    } catch {
-      // Not readable (it navigated somewhere else): start it again at the preview.
-      if (frame.current) frame.current.src = src;
-    }
-  }, [src]);
+    const version = ++latest.current;
+    setFrames((f) => {
+      // A version already fading in has loaded: it is the one on screen now.
+      const live = f.fading && f.next !== null ? f.next : f.live;
+      const y = scrollY(els.current.get(live));
+      if (y !== null) keepY.current = y;
+      // A newer number replaces the unseen iframe, which drops whatever it was still loading.
+      return { ...f, live, next: version, fading: false };
+    });
+  }, []);
+
+  // The new version has faded in: drop the old one.
+  useEffect(() => {
+    if (!frames.fading) return;
+    const timer = setTimeout(() => {
+      setFrames((f) => (f.fading && f.next !== null ? { ...f, live: f.next, next: null, fading: false } : f));
+    }, FADE_MS);
+    return () => clearTimeout(timer);
+  }, [frames.fading]);
 
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -88,14 +126,46 @@ export function LivePreview({ subdomain }: { subdomain: string }) {
     };
   }, [open, wide]);
 
-  function onLoad() {
-    const win = frame.current?.contentWindow;
-    try {
-      if (win && keepY.current) win.scrollTo({ top: keepY.current, behavior: "instant" });
-    } catch {
-      // Ignore: a page we cannot read keeps its own position.
+  // One stable ref for both iframes; each says which version it is.
+  const attach = useCallback((el: HTMLIFrameElement | null) => {
+    if (!el) return;
+    const version = Number(el.dataset.version);
+    els.current.set(version, el);
+    return () => {
+      els.current.delete(version);
+    };
+  }, []);
+
+  async function onLoad(event: React.SyntheticEvent<HTMLIFrameElement>) {
+    const frame = event.currentTarget;
+    const version = Number(frame.dataset.version);
+    if (version === frames.live) {
+      scrollTo(frame, keepY.current);
+      setFrames((f) => (f.live === version ? { ...f, ready: true } : f));
+      return;
     }
-    setUpdating(false);
+    if (version !== latest.current) return;
+    // Read where the visible one is now, in case the couple scrolled it while this one loaded.
+    const place = () => {
+      keepY.current = scrollY(els.current.get(frames.live)) ?? keepY.current;
+      scrollTo(frame, keepY.current);
+    };
+    place();
+    // Text moves when the fonts arrive, so wait for them (not for ever) and one frame before showing it.
+    try {
+      await Promise.race([frame.contentDocument?.fonts.ready, new Promise((r) => setTimeout(r, FONTS_WAIT_MS))]);
+    } catch {
+      // Not readable: show it as it is.
+    }
+    requestAnimationFrame(() => {
+      if (version !== latest.current || !els.current.has(version)) return;
+      place();
+      const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      setFrames((f) => {
+        if (f.next !== version) return f;
+        return still ? { live: version, next: null, fading: false, ready: true } : { ...f, fading: true, ready: true };
+      });
+    });
   }
 
   const phone = (width: number) => {
@@ -103,18 +173,29 @@ export function LivePreview({ subdomain }: { subdomain: string }) {
     return (
       <div className="relative">
         <div
-          className="overflow-hidden rounded-[34px] border-[6px] border-[#1c0f1f] bg-white shadow-[0_24px_60px_-20px_rgba(0,0,0,0.55)]"
+          className="relative overflow-hidden rounded-[34px] border-[6px] border-[#1c0f1f] bg-white shadow-[0_24px_60px_-20px_rgba(0,0,0,0.55)]"
           style={{ width: width + 12, height: PHONE_H * scale + 12 }}
         >
-          {shown && (
-            <iframe
-              ref={frame}
-              src={src}
-              title="Live preview of your invitation"
-              onLoad={onLoad}
-              style={{ width: PHONE_W, height: PHONE_H, transform: `scale(${scale})`, transformOrigin: "0 0", border: 0 }}
-            />
-          )}
+          {shown &&
+            // Oldest first and keyed by version: React never moves a mounted iframe (moving one reloads it).
+            [frames.live, ...(frames.next === null ? [] : [frames.next])].map((version) => {
+              const unseen = version !== frames.live;
+              return (
+                <iframe
+                  key={version}
+                  ref={attach}
+                  data-version={version}
+                  src={src}
+                  title="Live preview of your invitation"
+                  onLoad={onLoad}
+                  aria-hidden={unseen || undefined}
+                  tabIndex={unseen ? -1 : undefined}
+                  inert={unseen}
+                  className={`absolute top-0 left-0 ${unseen ? `transition-opacity ease-out motion-reduce:transition-none ${frames.fading ? "opacity-100" : "opacity-0"}` : ""}`}
+                  style={{ width: PHONE_W, height: PHONE_H, transform: `scale(${scale})`, transformOrigin: "0 0", border: 0, transitionDuration: `${FADE_MS}ms` }}
+                />
+              );
+            })}
         </div>
         <p
           aria-live="polite"

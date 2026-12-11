@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import DeviceFrame from "@/components/ui/DeviceFrame";
 import Screenshot from "@/components/ui/Screenshot";
+import { dashboardPath } from "@/lib/design-intent";
 import { weddingHost, weddingUrl } from "@/lib/site";
 import { sampleSlugFor, showcases } from "@/lib/template-showcase";
 import { pickerTemplates } from "@/templates";
@@ -89,11 +90,16 @@ export default function TemplatesPage() {
                     </dd>
                   </div>
                 </dl>
-                {slug && (
-                  <a href={weddingUrl(slug)} className="nm-btn nm-btn--secondary">
-                    See it live at {weddingHost(slug)}
-                  </a>
-                )}
+                <div className="mk-tpl__actions">
+                  <Link href={dashboardPath(s.templateId)} prefetch={false} className="nm-btn nm-btn--primary">
+                    Use this design<span className="sr-only">: {s.name}</span>
+                  </Link>
+                  {slug && (
+                    <a href={weddingUrl(slug)} className="nm-btn nm-btn--secondary">
+                      See it live at {weddingHost(slug)}
+                    </a>
+                  )}
+                </div>
               </div>
             </div>
           </section>

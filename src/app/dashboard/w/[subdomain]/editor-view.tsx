@@ -16,6 +16,7 @@ import {
 import { marketingFontVars } from "@/components/marketing/fonts";
 import { missingForPublish } from "@/lib/publish";
 import { saveWeddingDate, saveWeddingField } from "./actions";
+import { DesignIntent } from "./design-intent";
 import {
   AutoField,
   inputClass,
@@ -45,12 +46,17 @@ export function EditorView({
   wedding,
   templates,
   legacy = null,
+  intent = null,
 }: {
   wedding: EditorWedding;
   templates: TemplateOption[];
   // The design the wedding shows when the picker doesn't list it (Sindoor).
   legacy?: { id: string; name: string } | null;
+  // A design picked on the marketing site, waiting for the couple to confirm.
+  intent?: { design: string; claimed: boolean } | null;
 }) {
+  // Set when the design is applied from the banner, so the picker below starts again on it.
+  const [applied, setApplied] = useState<string | null>(null);
   const field = (column: string) => (value: string) =>
     saveWeddingField(wedding.id, column, value);
   const [status, setStatus] = useState(wedding.status);
@@ -136,12 +142,15 @@ export function EditorView({
 
         <Card title="Design" id="design" step={1}>
           {/* An id the picker doesn't list renders as `legacy` (Sindoor), like weddingFromRow. */}
+          <DesignIntent intent={intent} wedding={wedding} options={templates} onApplied={setApplied} />
           <DesignPicker
+            key={applied ?? "stored"}
             weddingId={wedding.id}
             initial={
-              templates.some((t) => t.id === wedding.template)
+              applied ??
+              (templates.some((t) => t.id === wedding.template)
                 ? wedding.template
-                : (legacy?.id ?? templates[0].id)
+                : (legacy?.id ?? templates[0].id))
             }
             legacy={legacy}
             isPaid={wedding.is_paid}

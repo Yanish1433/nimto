@@ -78,8 +78,10 @@ export default function SiteHeader() {
         <button type="button" className="mk-lang nm-focus" lang={lang === "en" ? "ne" : "en"} aria-label={t.nav.langLabel} onClick={() => setLang(lang === "en" ? "ne" : "en")}>
           {t.nav.switchTo}
         </button>
-        <Link href="/login" className="nm-btn nm-btn--primary mk-nav__cta">
-          {t.nav.cta}
+        {/* The dashboard sends a signed-out visitor to sign-in, so one link and one label serve both. */}
+        <Link href="/dashboard" prefetch={false} className="nm-btn nm-btn--primary mk-nav__cta" onClick={() => setOpen(false)}>
+          <span className="mk-nav__cta-long">{t.nav.cta}</span>
+          <span className="mk-nav__cta-short">{t.nav.create}</span>
         </Link>
         <button
           type="button"
@@ -105,7 +107,7 @@ export default function SiteHeader() {
           <Link href="/login" className="mk-menu__link nm-focus">
             {t.nav.signIn}
           </Link>
-          <Link href="/login" className="nm-btn nm-btn--primary mk-menu__cta">
+          <Link href="/dashboard" prefetch={false} className="nm-btn nm-btn--primary mk-menu__cta">
             {t.nav.cta}
           </Link>
         </nav>

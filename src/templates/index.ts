@@ -7,6 +7,7 @@ import Lokta from "./lokta/Lokta";
 import Mangal from "./mangal/Mangal";
 import Mithila from "./mithila/Mithila";
 import Paubha from "./paubha/Paubha";
+import { PICKER_IDS } from "./picker-ids";
 import Sindoor from "./sindoor/Sindoor";
 
 export type TemplateEntry = {
@@ -40,4 +41,4 @@ export const templates: Record<TemplateId, TemplateEntry> = {
 export const DEFAULT_TEMPLATE: TemplateId = "chameli";
 
 // What the editor's design picker lists, in order.
-export const pickerTemplates: TemplateEntry[] = (["dabu", "chameli", "gulab", "mangal", "lokta", "mithila", "paubha"] as const).map((id) => templates[id]);
+export const pickerTemplates: TemplateEntry[] = PICKER_IDS.map((id) => templates[id]);

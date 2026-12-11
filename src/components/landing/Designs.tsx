@@ -1,12 +1,14 @@
 "use client";
 
+import Link from "next/link";
 import Backdrop from "./Backdrop";
 import { useCallback, useEffect, useRef, useState } from "react";
 import DeviceFrame from "@/components/ui/DeviceFrame";
 import Screenshot from "@/components/ui/Screenshot";
+import { dashboardPath } from "@/lib/design-intent";
 import { useLang } from "./LangProvider";
 
-type Item = { name: string; note: string; src: string; url: string };
+type Item = { id: string; name: string; note: string; src: string; url: string };
 
 // Full-bleed sindoor. The three free designs and premium Mangal, Lokta, Mithila and Paubha sit in a centred carousel: one design in the middle, its neighbours
 // dimmed on either side. ← → buttons, the arrow keys (while the section is on screen) and a swipe all move it, and
@@ -16,13 +18,13 @@ export default function Designs({ urls }: { urls: [string, string, string, strin
   const root = useRef<HTMLElement>(null);
   const [idx, setIdx] = useState(0);
   const items: Item[] = [
-    { ...t.designs.items[0], src: "/marketing/chameli", url: urls[0] },
-    { ...t.designs.items[1], src: "/marketing/gulab", url: urls[1] },
-    { ...t.designs.items[2], src: "/marketing/dabu", url: urls[2] },
-    { ...t.designs.items[3], src: "/marketing/mangal", url: urls[3] },
-    { ...t.designs.items[4], src: "/marketing/lokta", url: urls[4] },
-    { ...t.designs.items[5], src: "/marketing/mithila", url: urls[5] },
-    { ...t.designs.items[6], src: "/marketing/paubha", url: urls[6] },
+    { ...t.designs.items[0], id: "chameli", src: "/marketing/chameli", url: urls[0] },
+    { ...t.designs.items[1], id: "gulab", src: "/marketing/gulab", url: urls[1] },
+    { ...t.designs.items[2], id: "dabu", src: "/marketing/dabu", url: urls[2] },
+    { ...t.designs.items[3], id: "mangal", src: "/marketing/mangal", url: urls[3] },
+    { ...t.designs.items[4], id: "lokta", src: "/marketing/lokta", url: urls[4] },
+    { ...t.designs.items[5], id: "mithila", src: "/marketing/mithila", url: urls[5] },
+    { ...t.designs.items[6], id: "paubha", src: "/marketing/paubha", url: urls[6] },
   ];
   const n = items.length;
   const go = useCallback((d: number) => setIdx((i) => (i + d + n) % n), [n]);
@@ -104,6 +106,9 @@ export default function Designs({ urls }: { urls: [string, string, string, strin
                 <div className="ds__meta">
                   <h3>{d.name}</h3>
                   <p>{d.note}</p>
+                  <Link href={dashboardPath(d.id)} prefetch={false} className="nm-btn mk-btn mk-btn--marigold ds__use" tabIndex={active ? 0 : -1}>
+                    {t.designs.use}
+                  </Link>
                   <a href={d.url} className="mk-textlink mk-textlink--on-dark" tabIndex={active ? 0 : -1}>
                     {t.designs.open} →
                   </a>

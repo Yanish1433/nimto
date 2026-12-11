@@ -101,7 +101,11 @@
 .mk-nav__link[aria-current="page"]::after {
   transform: scaleX(1);
 }
+/* The main action stays in the bar at every width; a short label on phones. */
 .mk-nav .mk-nav__cta {
+  min-height: 44px;
+}
+.mk-nav .mk-nav__cta-long {
   display: none;
 }
 .mk-nav__toggle {
@@ -110,10 +114,17 @@
 .mk-nav__icon {
   display: none;
 }
-/* Narrow phones: tighter gaps and a 44px icon button, so logo, language and menu fit at 320. */
-@media (max-width: 389.98px) {
+/* Phones: tight gaps and a 44px icon button, so logo, language, Create and menu fit in one row. */
+@media (max-width: 479.98px) {
   .mk-nav__row {
-    gap: var(--nm-s-3);
+    gap: var(--nm-s-2);
+  }
+  .mk-nav .mk-nav__cta {
+    padding: 0 var(--nm-s-3);
+    font-size: 15px;
+  }
+  .mk-nav .mk-lang {
+    padding: 0 10px;
   }
   .mk-nav .mk-nav__toggle {
     width: 44px;
@@ -130,6 +141,29 @@
     height: 1px;
     overflow: hidden;
     clip-path: inset(50%);
+  }
+}
+/* Narrowest phones (down to 320): smaller side margins and type. Every target stays at least 44px. */
+@media (max-width: 389.98px) {
+  .mk-nav .mk-nav__row {
+    width: calc(100% - 24px);
+    gap: 6px;
+  }
+  .mk-nav .mk-logo {
+    gap: 6px;
+  }
+  .mk-nav .mk-logo__name {
+    font-size: 20px;
+  }
+  .mk-nav .mk-lang {
+    min-width: 44px;
+    padding: 0 8px;
+    font-size: 13px;
+  }
+  .mk-nav .mk-nav__cta {
+    min-width: 44px;
+    padding: 0 10px;
+    font-size: 14px;
   }
 }
 .mk-menu {
@@ -158,8 +192,11 @@
   margin-top: var(--nm-s-6);
 }
 @media (min-width: 640px) {
-  .mk-nav .mk-nav__cta {
-    display: inline-flex;
+  .mk-nav .mk-nav__cta-long {
+    display: inline;
+  }
+  .mk-nav .mk-nav__cta-short {
+    display: none;
   }
   .mk-menu__cta {
     display: none;
@@ -968,6 +1005,11 @@
 }
 .mk-tpl__facts dd {
   margin: var(--nm-s-1) 0 0;
+}
+.mk-tpl__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--nm-s-3);
 }
 .mk-prose {
   max-width: 40em;
