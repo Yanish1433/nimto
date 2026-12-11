@@ -13,6 +13,7 @@ import MithilaMotion from "./MithilaMotion";
 import { INIT_SCRIPT } from "./motion-env";
 import Opening from "./Opening";
 import "./mithila.css";
+import Framed from "../shared/Framed";
 
 // Kaushan Script: the names, a brush hand (Latin only; a Devanagari name falls back to Kalam with its own size).
 // Kalam: all Nepali text, hand-drawn like the painting. Lora: English body text.
@@ -204,8 +205,10 @@ export default function Mithila({ wedding, preview = false }: { wedding: Wedding
               <section className="mtp-section" aria-label={alt}>
                 <Divider />
                 <div className="mtp-cover mtp-rv">
-                  {/* eslint-disable-next-line @next/next/no-img-element -- already compressed on upload; sized by width/height so nothing shifts */}
-                  <img src={cover.url} width={cover.width} height={cover.height} alt={alt} loading="lazy" decoding="async" />
+                  <Framed photo={cover} own>
+                    {/* eslint-disable-next-line @next/next/no-img-element -- already compressed on upload; sized by width/height so nothing shifts */}
+                    <img src={cover.url} width={cover.width} height={cover.height} alt={alt} loading="lazy" decoding="async" />
+                  </Framed>
                 </div>
               </section>
             )}

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
+import { selectWithFraming } from "@/lib/framing";
 import { isValidSlug } from "@/lib/host";
 import { safeNext } from "@/lib/safe-next";
 import { supabaseEnv } from "@/lib/supabase/env";
@@ -31,12 +32,15 @@ export default async function PreviewPage({ params, searchParams }: PageProps<"/
   if (!isValidSlug(subdomain)) notFound();
 
   // Published weddings are readable by everyone: the inner join on wedding_members keeps only a member's wedding.
-  const { data, error } = await supabase
-    .from("weddings")
-    .select(`${WEDDING_COLUMNS}, status, wedding_members!inner()`)
-    .eq("subdomain", subdomain)
-    .eq("wedding_members.user_id", auth.user.id)
-    .maybeSingle<WeddingRow & { status: string }>();
+  const userId = auth.user.id;
+  const { data, error } = await selectWithFraming(`${WEDDING_COLUMNS}, status, wedding_members!inner()`, (columns) =>
+    supabase
+      .from("weddings")
+      .select(columns)
+      .eq("subdomain", subdomain)
+      .eq("wedding_members.user_id", userId)
+      .maybeSingle<WeddingRow & { status: string }>(),
+  );
   if (error) throw new Error("Could not load your wedding");
   if (!data) notFound();
 

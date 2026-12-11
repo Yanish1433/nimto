@@ -8,6 +8,7 @@ import T from "../shared/T";
 import { dateParts, WORDS } from "../shared/date";
 import "../shared/shared.css";
 import "./gulab.css";
+import Framed from "../shared/Framed";
 
 // Fonts, chosen for this template only (they load only when it renders):
 // Pinyon Script: copperplate engraving script for the names, close to a printed invitation.
@@ -102,8 +103,10 @@ export default function Gulab({ wedding }: { wedding: Wedding }) {
         <section className="gl-section gl-cover-section" aria-label={`${couple.first.en} and ${couple.second.en}`}>
           <div className="gl-cover">
             <CoverFrame />
-            {/* eslint-disable-next-line @next/next/no-img-element -- already compressed on upload; sized by width/height so nothing shifts */}
-            <img className="gl-cover-img" src={cover.url} width={cover.width} height={cover.height} alt={`${couple.first.en} and ${couple.second.en}`} decoding="async" />
+            <Framed photo={cover}>
+              {/* eslint-disable-next-line @next/next/no-img-element -- already compressed on upload; sized by width/height so nothing shifts */}
+              <img className="gl-cover-img" src={cover.url} width={cover.width} height={cover.height} alt={`${couple.first.en} and ${couple.second.en}`} decoding="async" />
+            </Framed>
           </div>
         </section>
       )}

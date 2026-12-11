@@ -10,6 +10,7 @@ import T from "../shared/T";
 import { dateParts, WORDS } from "../shared/date";
 import "../shared/shared.css";
 import "./dabu.css";
+import Framed from "../shared/Framed";
 
 // Only this template's fonts and weights; they load only when this template renders.
 // Yatra One: a sturdy, chiselled display face with real Devanagari, like carved wood. Hind for reading.
@@ -88,8 +89,10 @@ export default function Dabu({ wedding }: { wedding: Wedding }) {
       {cover && (
         <section className="db-cover" aria-label={namesEn}>
           <Window photo>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={cover.url} alt={`${namesEn}, together`} width={cover.width} height={cover.height} />
+            <Framed photo={cover}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={cover.url} alt={`${namesEn}, together`} width={cover.width} height={cover.height} />
+            </Framed>
           </Window>
         </section>
       )}

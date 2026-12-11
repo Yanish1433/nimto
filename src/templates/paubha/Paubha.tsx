@@ -13,6 +13,7 @@ import { INIT_SCRIPT } from "./motion-env";
 import Opening from "./Opening";
 import PaubhaMotion from "./PaubhaMotion";
 import "./paubha.css";
+import Framed from "../shared/Framed";
 
 // Allura: the names, a looping gold hand (Latin only; a Devanagari name falls back to the serif with its own size).
 // Noto Serif Devanagari: all Nepali text. EB Garamond: English body text.
@@ -165,8 +166,10 @@ export default function Paubha({ wedding, preview = false }: { wedding: Wedding;
                     <section className="pbh-ivory pbh-sec" aria-label={alt}>
                       <Divider />
                       <div className="pbh-cover">
-                        {/* eslint-disable-next-line @next/next/no-img-element -- already compressed on upload; sized by width/height so nothing shifts */}
-                        <img src={cover.url} width={cover.width} height={cover.height} alt={alt} loading="lazy" decoding="async" />
+                        <Framed photo={cover} own>
+                          {/* eslint-disable-next-line @next/next/no-img-element -- already compressed on upload; sized by width/height so nothing shifts */}
+                          <img src={cover.url} width={cover.width} height={cover.height} alt={alt} loading="lazy" decoding="async" />
+                        </Framed>
                       </div>
                     </section>
                   )}

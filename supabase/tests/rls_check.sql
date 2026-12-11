@@ -1,4 +1,4 @@
--- RLS proof for 0001_weddings.sql, 0002_content_limits.sql, 0003_publish.sql, 0004_photos.sql, 0005_free_templates.sql, 0006_photo_bucket.sql, 0009_premium_lokta.sql, 0010_premium_mithila.sql, 0011_premium_paubha.sql and 0012_premium_accounts.sql. Paste into
+-- RLS proof for 0001_weddings.sql, 0002_content_limits.sql, 0003_publish.sql, 0004_photos.sql, 0005_free_templates.sql, 0006_photo_bucket.sql, 0009_premium_lokta.sql, 0010_premium_mithila.sql, 0011_premium_paubha.sql, 0012_premium_accounts.sql, 0013_photo_framing.sql and 0014_payments.sql. Paste into
 -- Supabase > SQL Editor > Run (after all the migrations).
 -- Returns one row per check; every `pass` must be true.
 --
@@ -781,6 +781,85 @@ begin
     exception when insufficient_privilege then denied := true;
     end;
     names := array_append(names, 'a signed-in user cannot add a premium account'); results := array_append(results, denied);
+
+    -- ------------------------------------------------------------ photo framing (0013_photo_framing.sql)
+    -- The owner's own wedding from the group above, still a draft.
+    perform set_config('role', 'authenticated', true);
+    perform set_config('request.jwt.claims', owner_claims, true);
+    insert into public.photos (wedding_id, kind, r2_key, width, height)
+    values (wid, 'cover', 'w/' || wid || '/00000000-0000-4000-8000-0000000000d3.webp', 1600, 1000);
+
+    update public.photos set focus_x = 0.25, focus_y = 1, zoom = 2.5 where wedding_id = wid;
+    select count(*) into n from public.photos where wedding_id = wid and focus_x = 0.25 and focus_y = 1 and zoom = 2.5;
+    names := array_append(names, 'owner can frame a photo'); results := array_append(results, n = 1);
+
+    -- A non-member, on the draft: the update matches nothing.
+    perform set_config('request.jwt.claims', other_claims, true);
+    update public.photos set focus_x = 0.9, zoom = 3 where wedding_id = wid;
+    perform set_config('role', admin_role, true);
+    select count(*) into n from public.photos where wedding_id = wid and focus_x = 0.25 and zoom = 2.5;
+    names := array_append(names, 'a non-member cannot frame a photo of a draft'); results := array_append(results, n = 1);
+
+    perform set_config('role', 'authenticated', true);
+    perform set_config('request.jwt.claims', owner_claims, true);
+    update public.weddings set couple_first_en = 'Ram', couple_second_en = 'Sita', date_ad = '2027-04-22' where id = wid;
+    perform public.set_wedding_status(wid, 'published');
+    perform set_config('request.jwt.claims', other_claims, true);
+    update public.photos set focus_x = 0.9, zoom = 3 where wedding_id = wid;
+    perform set_config('role', admin_role, true);
+    select count(*) into n from public.photos where wedding_id = wid and focus_x = 0.25 and zoom = 2.5;
+    names := array_append(names, 'a non-member cannot frame a photo of a published wedding'); results := array_append(results, n = 1);
+
+    perform set_config('role', 'anon', true);
+    perform set_config('request.jwt.claims', anon_claims, true);
+    denied := false;
+    begin
+      update public.photos set zoom = 3 where wedding_id = wid;
+    exception when insufficient_privilege then denied := true;
+    end;
+    select count(*) into n from public.photos where wedding_id = wid and zoom = 2.5;
+    names := array_append(names, 'anon cannot frame a photo but reads the framing'); results := array_append(results, denied and n = 1);
+
+    perform set_config('role', 'authenticated', true);
+    perform set_config('request.jwt.claims', owner_claims, true);
+    denied := false;
+    begin
+      update public.photos set focus_x = 2 where wedding_id = wid;
+    exception when check_violation then denied := true;
+    end;
+    names := array_append(names, 'focus_x = 2 is refused'); results := array_append(results, denied);
+
+    denied := false;
+    begin
+      update public.photos set focus_y = -0.1 where wedding_id = wid;
+    exception when check_violation then denied := true;
+    end;
+    names := array_append(names, 'focus_y below 0 is refused'); results := array_append(results, denied);
+
+    denied := false;
+    begin
+      update public.photos set zoom = 0.5 where wedding_id = wid;
+    exception when check_violation then denied := true;
+    end;
+    names := array_append(names, 'zoom = 0.5 is refused'); results := array_append(results, denied);
+
+    update public.photos set focus_x = null, focus_y = null, zoom = null where wedding_id = wid;
+    select count(*) into n from public.photos where wedding_id = wid and focus_x is null and focus_y is null and zoom is null;
+    names := array_append(names, 'owner can reset the framing'); results := array_append(results, n = 1);
+
+    denied := false;
+    begin
+      update public.photos set r2_key = 'w/' || wid || '/00000000-0000-4000-8000-0000000000d4.webp' where wedding_id = wid;
+    exception when insufficient_privilege then denied := true;
+    end;
+    names := array_append(names, 'owner still cannot change r2_key'); results := array_append(results, denied);
+
+    denied := false;
+    begin
+      update public.photos set wedding_id = wid where wedding_id = wid;
+    exception when insufficient_privilege then denied := true;
+    end;
+    names := array_append(names, 'owner still cannot change wedding_id'); results := array_append(results, denied);
 
     -- ------------------------------------------------------------ payments (0014_payments.sql)
     -- The secret used here is a throwaway: the block's rollback also puts the real hash back.

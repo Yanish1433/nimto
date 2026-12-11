@@ -1,4 +1,5 @@
 import { formatBsNepali, parseBsIso } from "./bs-date";
+import { framingFromRow, type FramingColumns } from "./framing";
 import { photoUrl } from "./photos";
 import type { Contact, TemplateId, Wedding } from "./wedding";
 
@@ -21,7 +22,7 @@ export type SectionRow = {
   sort: number;
 };
 
-export type PhotoRow = { kind: string; r2_key: string; width: number; height: number; sort: number; id?: string };
+export type PhotoRow = { kind: string; r2_key: string; width: number; height: number; sort: number; id?: string } & FramingColumns;
 
 export type WeddingRow = {
   subdomain: string;
@@ -116,7 +117,10 @@ function firstOfType(sections: SectionRow[], type: string): SectionRow | undefin
   return sections.filter((s) => s.type === type).sort(bySortThenId)[0];
 }
 
-const toPhoto = (p: PhotoRow) => ({ url: photoUrl(p.r2_key), width: p.width, height: p.height });
+const toPhoto = (p: PhotoRow) => {
+  const framing = framingFromRow(p);
+  return { url: photoUrl(p.r2_key), width: p.width, height: p.height, ...(framing && { framing }) };
+};
 
 export function photosFromRows(rows: PhotoRow[]): NonNullable<Wedding["photos"]> {
   const cover = rows.find((p) => p.kind === "cover");

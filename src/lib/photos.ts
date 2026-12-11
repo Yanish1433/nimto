@@ -65,7 +65,18 @@ export function sniffImage(bytes: Uint8Array): { ext: PhotoExt; type: string } |
 
 export const inRange = (n: unknown): n is number => typeof n === "number" && Number.isInteger(n) && n >= 1 && n <= MAX_DIMENSION;
 
-export type EditorPhoto = { id: string; kind: PhotoKind; r2_key: string; width: number; height: number; sort: number };
+export type EditorPhoto = {
+  id: string;
+  kind: PhotoKind;
+  r2_key: string;
+  width: number;
+  height: number;
+  sort: number;
+  // 0013_photo_framing.sql; absent or null: not framed.
+  focus_x?: number | null;
+  focus_y?: number | null;
+  zoom?: number | null;
+};
 export const PHOTO_COLUMNS = "id, kind, r2_key, width, height, sort";
 
 export const STORAGE_MISSING = "Photo storage is not set up";

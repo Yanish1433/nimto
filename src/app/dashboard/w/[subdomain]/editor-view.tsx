@@ -245,6 +245,7 @@ export function EditorView({
             weddingId={wedding.id}
             initial={wedding.photos ?? []}
             isPaid={wedding.is_paid}
+            template={wedding.template}
           />
         </Card>
 
