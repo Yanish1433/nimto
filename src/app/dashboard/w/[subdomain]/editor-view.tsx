@@ -48,7 +48,7 @@ export function EditorView({
   templates,
   legacy = null,
   intent = null,
-  payment = { esewa: false, khalti: false, test: false },
+  payment = { esewa: false, khalti: false, test: false, demo: false },
 }: {
   wedding: EditorWedding;
   templates: TemplateOption[];
