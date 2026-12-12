@@ -724,7 +724,11 @@ begin
     names := array_append(names, 'a malformed path is denied'); results := array_append(results, denied);
 
     perform set_config('request.jwt.claims', other_claims, true);
-    delete from storage.objects where bucket_id = 'wedding-photos' and name = 'w/' || wid || '/00000000-0000-4000-8000-0000000000a2.webp';
+    -- Supabase's storage.protect_delete() trigger now refuses any direct delete; that refusal counts too.
+    begin
+      delete from storage.objects where bucket_id = 'wedding-photos' and name = 'w/' || wid || '/00000000-0000-4000-8000-0000000000a2.webp';
+    exception when others then null;
+    end;
     perform set_config('role', admin_role, true);
     select count(*) into n from storage.objects where bucket_id = 'wedding-photos' and name = 'w/' || wid || '/00000000-0000-4000-8000-0000000000a2.webp';
     names := array_append(names, 'a non-member cannot delete another wedding photo file'); results := array_append(results, n = 1);
